@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BarList } from "@/src/components/dashboard/bar-list";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MetricRing } from "@/src/components/dashboard/metric-ring";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
@@ -11,6 +13,12 @@ import { useHistoryStore } from "@/src/features/history/store";
 import { useAudit } from "../hooks/use-audit";
 import { useAuditStore } from "../store";
 import type { AuditStrategy } from "../types";
+
+// recharts is heavy — lazy-load it (and only on the dashboard, after an audit).
+const VitalsChart = dynamic(() => import("./vitals-chart").then((m) => m.VitalsChart), {
+  ssr: false,
+  loading: () => <div className="skeleton h-40 rounded-md" aria-hidden />,
+});
 
 const DEFAULT_URL = "https://example.com";
 
@@ -51,8 +59,11 @@ export function AuditWorkspace() {
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
       {/* Hero / control bar */}
-      <div className="panel animate-rise relative min-w-0 overflow-hidden p-5 sm:p-6">
-        <div className="bg-accent/10 pointer-events-none absolute -top-24 -right-16 size-56 rounded-full blur-3xl" />
+      <div className="panel relative min-w-0 overflow-hidden p-5 sm:p-6">
+        <div
+          className="pointer-events-none absolute -top-24 -right-16 size-56 rounded-full opacity-60"
+          style={{ background: "radial-gradient(closest-side, rgba(197,246,78,0.12), transparent)" }}
+        />
         <div className="relative grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1fr)_320px] 2xl:items-end">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -89,15 +100,19 @@ export function AuditWorkspace() {
               required
             />
             <div className="flex items-center gap-2">
-              <select
-                aria-label="Strategy"
-                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 shrink-0 rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-3"
-                value={strategy}
-                onChange={(event) => setStrategy(event.target.value as AuditStrategy)}
-              >
-                <option value="mobile">Mobile</option>
-                <option value="desktop">Desktop</option>
-              </select>
+              <Select value={strategy} onValueChange={(value) => setStrategy(value as AuditStrategy)}>
+                <SelectTrigger
+                  aria-label="Strategy"
+                  className="h-10 w-auto shrink-0 capitalize"
+                  data-size="default"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="mobile">Mobile</SelectItem>
+                  <SelectItem value="desktop">Desktop</SelectItem>
+                </SelectContent>
+              </Select>
               <Button type="submit" disabled={audit.isPending} className="h-10 flex-1">
                 {audit.isPending ? "Running Lighthouse…" : "Run audit"}
               </Button>
@@ -149,7 +164,7 @@ export function AuditWorkspace() {
             </SectionPanel>
 
             <SectionPanel title="Performance Timeline" eyebrow="Budget pressure">
-              <BarList points={report.timeline} />
+              <VitalsChart points={report.timeline} />
             </SectionPanel>
           </div>
 
@@ -203,18 +218,9 @@ export function AuditWorkspace() {
 
 function EmptyState() {
   return (
-    <div className="panel animate-rise flex flex-col items-center justify-center px-6 py-16 text-center">
+    <div className="panel flex flex-col items-center justify-center px-6 py-16 text-center">
       <div className="border-accent/30 bg-accent/10 grid size-14 place-items-center rounded-2xl border">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          className="text-accent size-7"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-        </svg>
+        <Search className="text-accent size-7" strokeWidth={1.6} />
       </div>
       <h3 className="font-display text-ink mt-4 text-lg font-semibold">Ready when you are</h3>
       <p className="text-muted mt-1.5 max-w-sm text-sm leading-6">

@@ -1,11 +1,5 @@
 import { z } from "zod";
 
-/** Request body for POST /api/system-design. */
-export const systemDesignRequestSchema = z.object({
-  description: z.string().trim().min(3, "Describe the system in a few words").max(2000),
-});
-export type SystemDesignRequest = z.infer<typeof systemDesignRequestSchema>;
-
 /**
  * System design as returned by the model. `source` and `system` are added by
  * the service. `diagram` is Mermaid syntax (flowchart).

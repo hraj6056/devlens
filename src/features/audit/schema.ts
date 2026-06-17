@@ -44,51 +44,6 @@ export const auditUrlSchema = z
     { message: "Internal and private hosts are not allowed" },
   );
 
-/** Request body for POST /api/audit. */
-export const auditRequestSchema = z.object({
-  url: auditUrlSchema,
-  strategy: auditStrategySchema.default("mobile"),
-});
-export type AuditRequest = z.infer<typeof auditRequestSchema>;
-
-/** The normalized UI model, validated at API boundaries (e.g. POST /api/analyze). */
-export const auditScoreSchema = z.object({
-  key: z.enum(["performance", "accessibility", "bestPractices", "seo"]),
-  label: z.string(),
-  value: z.number(),
-  delta: z.string(),
-});
-
-export const coreVitalSchema = z.object({
-  label: z.string(),
-  value: z.string(),
-  status: z.enum(["Good", "Needs work", "Poor"]),
-});
-
-export const opportunitySchema = z.object({
-  title: z.string(),
-  priority: z.enum(["High", "Medium", "Low"]),
-  savings: z.string(),
-  affectedResources: z.number(),
-  fix: z.string(),
-});
-
-export const timelinePointSchema = z.object({
-  label: z.string(),
-  value: z.number(),
-});
-
-export const auditReportSchema = z.object({
-  url: z.string(),
-  strategy: auditStrategySchema,
-  fetchedAt: z.string(),
-  source: z.enum(["live", "stub"]),
-  scores: z.array(auditScoreSchema),
-  vitals: z.array(coreVitalSchema),
-  opportunities: z.array(opportunitySchema),
-  timeline: z.array(timelinePointSchema),
-});
-
 /**
  * Raw PageSpeed Insights v5 response — only the fields the adapter reads.
  * Unknown keys are stripped (Zod default), so the huge response stays cheap.

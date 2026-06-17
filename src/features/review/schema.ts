@@ -1,11 +1,5 @@
 import { z } from "zod";
 
-/** Request body for POST /api/review. */
-export const reviewRequestSchema = z.object({
-  code: z.string().trim().min(20, "Paste a component (at least a few lines)").max(20000),
-});
-export type ReviewRequest = z.infer<typeof reviewRequestSchema>;
-
 const categorySchema = z.enum([
   "Re-renders",
   "Memoization",

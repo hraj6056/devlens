@@ -1,6 +1,10 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { useKeysStore } from "@/src/features/settings/store";
+import { runPageSpeed } from "../api/pagespeed-browser";
+import { buildStubReport } from "../data";
+import { auditUrlSchema } from "../schema";
 import type { AuditReport, AuditStrategy } from "../types";
 
 type RunAuditInput = {
@@ -8,22 +12,24 @@ type RunAuditInput = {
   strategy?: AuditStrategy;
 };
 
-async function runAudit({ url, strategy = "mobile" }: RunAuditInput): Promise<AuditReport> {
-  const response = await fetch("/api/audit", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, strategy }),
-  });
-
-  const data: unknown = await response.json();
-  if (!response.ok) {
-    const message = typeof data === "object" && data && "error" in data ? String(data.error) : "Audit failed";
-    throw new Error(message);
-  }
-  return data as AuditReport;
-}
-
-/** Drives the audit form: call `mutate({ url })`, read `data`/`isPending`/`error`. */
+/**
+ * Drives the audit form. Calls Google PageSpeed directly with the user's key
+ * (BYOK) when present; otherwise returns representative stub data.
+ */
 export function useAudit() {
-  return useMutation({ mutationFn: runAudit });
+  const pagespeedKey = useKeysStore((state) => state.pagespeedKey);
+
+  return useMutation<AuditReport, Error, RunAuditInput>({
+    mutationFn: async ({ url, strategy = "mobile" }) => {
+      const parsed = auditUrlSchema.safeParse(url);
+      if (!parsed.success) {
+        throw new Error(parsed.error.issues[0]?.message ?? "Enter a valid URL");
+      }
+      const key = pagespeedKey.trim();
+      if (!key) {
+        return buildStubReport(parsed.data, strategy, new Date().toISOString());
+      }
+      return runPageSpeed(parsed.data, strategy, key);
+    },
+  });
 }

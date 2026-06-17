@@ -1,35 +1,33 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { generateStructured } from "@/src/lib/gemini-browser";
+import { useKeysStore } from "@/src/features/settings/store";
 import type { AuditReport } from "@/src/features/audit/types";
+import { buildStubAnalysis } from "../data";
+import { buildAnalysisPrompt } from "../prompt";
+import { aiAnalysisModelSchema } from "../schema";
 import type { AiAnalysis } from "../types";
 
-async function runAnalysis(report: AuditReport): Promise<AiAnalysis> {
-  const response = await fetch("/api/analyze", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ report }),
-  });
-
-  const data: unknown = await response.json();
-  if (!response.ok) {
-    const message =
-      typeof data === "object" && data && "error" in data ? String(data.error) : "Analysis failed";
-    throw new Error(message);
-  }
-  return data as AiAnalysis;
-}
-
 /**
- * Cached AI analysis for a report. Keyed by url+fetchedAt, so navigating away
- * and back (or re-mounting the panel) reuses the result instead of re-calling Gemini.
+ * Cached AI analysis for a report. Calls Gemini directly with the user's key
+ * (BYOK) when present; otherwise returns a deterministic stub.
  */
 export function useAnalysis(report: AuditReport | null) {
+  const geminiKey = useKeysStore((state) => state.geminiKey);
+
   return useQuery({
-    queryKey: ["analysis", report?.url, report?.fetchedAt],
-    queryFn: () => runAnalysis(report as AuditReport),
+    queryKey: ["analysis", report?.url, report?.fetchedAt, geminiKey ? "live" : "stub"],
+    queryFn: async (): Promise<AiAnalysis> => {
+      const target = report as AuditReport;
+      const key = geminiKey.trim();
+      if (!key) return buildStubAnalysis(target);
+      const model = await generateStructured(buildAnalysisPrompt(target), aiAnalysisModelSchema, key);
+      return { source: "live", ...model };
+    },
     enabled: Boolean(report),
     staleTime: Infinity,
     gcTime: Infinity,
+    retry: false,
   });
 }

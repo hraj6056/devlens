@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { useAuditStore } from "@/src/features/audit/store";
 import { useHistoryStore } from "../store";
@@ -46,20 +48,16 @@ export function ReportHistory() {
         ) : (
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search by URL"
                 aria-label="Search reports"
-                className="border-line ring-accent h-9 w-full min-w-0 rounded-md border px-3 text-sm outline-none focus:ring-2"
               />
-              <button
-                onClick={clear}
-                className="border-line text-muted h-9 shrink-0 rounded-md border px-3 text-xs font-medium hover:bg-white/[0.03]"
-              >
+              <Button variant="outline" size="sm" className="shrink-0" onClick={clear}>
                 Clear all
-              </button>
+              </Button>
             </div>
 
             {filtered.length === 0 ? (
@@ -81,24 +79,24 @@ export function ReportHistory() {
                       </p>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <button
-                        onClick={() => setReport(entry.report)}
-                        className="border-line text-ink rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-white/[0.03]"
-                      >
+                      <Button variant="outline" size="sm" onClick={() => setReport(entry.report)}>
                         View
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => requestAudit(entry.url, entry.strategy)}
-                        className="border-line text-ink rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-white/[0.03]"
                       >
                         Re-run
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-bad/30 text-bad hover:bg-bad/10"
                         onClick={() => remove(entry.id)}
-                        className="border-bad/30 text-bad hover:bg-bad/10 rounded-md border px-2.5 py-1 text-xs font-medium"
                       >
                         Delete
-                      </button>
+                      </Button>
                     </div>
                   </li>
                 ))}

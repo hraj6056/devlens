@@ -1,26 +1,14 @@
-import "server-only";
-
 import type { z } from "zod";
-import { env } from "./env";
 
 const GEMINI_MODEL = "gemini-2.5-flash";
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const TIMEOUT_MS = 45_000;
 
-/** Thrown for any Gemini failure. `status` maps to an HTTP status for route handlers. */
 export class GeminiError extends Error {
-  constructor(
-    message: string,
-    readonly status = 502,
-  ) {
+  constructor(message: string) {
     super(message);
     this.name = "GeminiError";
   }
-}
-
-/** True when a Gemini API key is configured; features fall back to stubs when false. */
-export function isGeminiConfigured(): boolean {
-  return Boolean(env.GEMINI_API_KEY);
 }
 
 function extractCandidate(payload: unknown): { text: string; finishReason?: string } {
@@ -36,30 +24,26 @@ function extractCandidate(payload: unknown): { text: string; finishReason?: stri
   return { text, finishReason: candidate?.finishReason };
 }
 
-/** Strip ```json … ``` fences the model sometimes adds despite JSON mode. */
 function stripJsonFence(text: string): string {
   const fenced = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
   return fenced ? fenced[1].trim() : text;
 }
 
 /**
- * Call Gemini with a prompt, force JSON output, and validate it against `schema`.
- * Returns the parsed, typed value — or throws `GeminiError`. Caller must check
- * `isGeminiConfigured()` first and provide its own stub fallback.
+ * Call Gemini DIRECTLY from the browser with the user's own key (BYOK) and
+ * validate the JSON response against `schema`. The key only ever travels
+ * browser → Google; it never touches our server.
  */
 export async function generateStructured<T>(
   prompt: string,
   schema: z.ZodType<T>,
-  temperature = 0.4,
+  apiKey: string,
 ): Promise<T> {
-  const apiKey = env.GEMINI_API_KEY;
-  if (!apiKey) throw new GeminiError("Gemini is not configured", 500);
-
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${GEMINI_ENDPOINT}?key=${apiKey}`, {
+    const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
       method: "POST",
       signal: controller.signal,
       headers: { "Content-Type": "application/json" },
@@ -67,19 +51,19 @@ export async function generateStructured<T>(
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: "application/json",
-          temperature,
-          maxOutputTokens: 8192,
-          // Disable "thinking" — its tokens otherwise eat the output budget and truncate the JSON.
+          temperature: 0.4,
           thinkingConfig: { thinkingBudget: 0 },
+          maxOutputTokens: 8192,
         },
       }),
     });
 
     if (!response.ok) {
-      throw new GeminiError(
-        `Gemini request failed (${response.status})`,
-        response.status === 429 ? 429 : 502,
-      );
+      if (response.status === 400 || response.status === 403) {
+        throw new GeminiError("Gemini rejected the request — check your API key in Settings.");
+      }
+      if (response.status === 429) throw new GeminiError("Gemini rate limit reached. Try again shortly.");
+      throw new GeminiError(`Gemini request failed (${response.status})`);
     }
 
     const { text, finishReason } = extractCandidate(await response.json());
@@ -95,11 +79,7 @@ export async function generateStructured<T>(
     try {
       json = JSON.parse(stripJsonFence(text));
     } catch {
-      throw new GeminiError(
-        finishReason === "MAX_TOKENS"
-          ? "Gemini response was cut off (too long)"
-          : "Gemini returned non-JSON output",
-      );
+      throw new GeminiError("Gemini returned non-JSON output");
     }
 
     const parsed = schema.safeParse(json);
@@ -107,10 +87,9 @@ export async function generateStructured<T>(
     return parsed.data;
   } catch (error) {
     if (error instanceof GeminiError) throw error;
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new GeminiError("Gemini request timed out", 504);
-    }
-    throw new GeminiError("Gemini request failed");
+    if (error instanceof Error && error.name === "AbortError")
+      throw new GeminiError("Gemini request timed out");
+    throw new GeminiError("Could not reach Gemini. Check your network and API key.");
   } finally {
     clearTimeout(timeout);
   }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { SidebarNav } from "./sidebar-nav";
 
 export function MobileNav() {
@@ -26,16 +27,7 @@ export function MobileNav() {
         onClick={() => setOpen(true)}
         className="border-line text-muted hover:text-ink grid size-9 shrink-0 place-items-center rounded-lg border transition-colors lg:hidden"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          className="size-5"
-        >
-          <path d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
+        <Menu className="size-5" strokeWidth={1.8} />
       </button>
 
       {open && typeof document !== "undefined"
@@ -62,16 +54,7 @@ export function MobileNav() {
                     onClick={() => setOpen(false)}
                     className="text-muted hover:text-ink grid size-8 place-items-center rounded-md"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      className="size-5"
-                    >
-                      <path d="M6 6l12 12M18 6L6 18" />
-                    </svg>
+                    <X className="size-5" strokeWidth={1.8} />
                   </button>
                 </div>
                 <SidebarNav onNavigate={() => setOpen(false)} />

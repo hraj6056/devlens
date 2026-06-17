@@ -1,13 +1,6 @@
 import { z } from "zod";
-import { auditReportSchema } from "@/src/features/audit/schema";
 
 const severitySchema = z.enum(["High", "Medium", "Low"]);
-
-/** Request body for POST /api/analyze. */
-export const analyzeRequestSchema = z.object({
-  report: auditReportSchema,
-});
-export type AnalyzeRequest = z.infer<typeof analyzeRequestSchema>;
 
 /**
  * AI analysis output. Used to validate the model's JSON response so a

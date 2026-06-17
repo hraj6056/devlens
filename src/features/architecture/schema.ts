@@ -1,11 +1,5 @@
 import { z } from "zod";
 
-/** Request body for POST /api/architecture. */
-export const architectureRequestSchema = z.object({
-  description: z.string().trim().min(3, "Describe the feature in a few words").max(2000),
-});
-export type ArchitectureRequest = z.infer<typeof architectureRequestSchema>;
-
 /**
  * Architecture plan as returned by the model. `source` and `feature` are added
  * by the service, so the model output omits them.
