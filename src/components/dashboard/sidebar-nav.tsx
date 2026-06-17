@@ -11,6 +11,7 @@ const NAV: NavItem[] = [
   { label: "Architecture", href: "/architecture" },
   { label: "System Design", href: "/system-design" },
   { label: "React Review", href: "/review" },
+  { label: "Bundle Analyzer", href: "/bundle" },
   { label: "Reports", href: "/#reports" },
   { label: "Settings", href: "/#settings" },
 ];

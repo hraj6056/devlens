@@ -24,13 +24,14 @@ export function AuditWorkspace() {
   const request = useAuditStore((state) => state.request);
   const addToHistory = useHistoryStore((state) => state.add);
 
-  // Auto-run once on mount so the dashboard isn't empty on first paint.
+  // Auto-run once on first load so the dashboard isn't empty — but skip if a
+  // report already exists in the store (e.g. returning from another page).
   const didRun = useRef(false);
   useEffect(() => {
-    if (didRun.current) return;
+    if (didRun.current || report) return;
     didRun.current = true;
     mutate({ url: DEFAULT_URL, strategy: "mobile" });
-  }, [mutate]);
+  }, [mutate, report]);
 
   // On a successful audit, publish the report and save it to history.
   useEffect(() => {

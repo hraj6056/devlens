@@ -85,9 +85,20 @@ Foundation + Audit Engine complete. The dashboard now renders from a **real audi
 
 - GitHub: https://github.com/hraj6056/perfect-lens (private). First checkpoint commit covers Steps 1-9 + fixes.
 
-## Not real yet
+## Bundle Analyzer (Step 11) — done
 
-- Bundle Analyzer (Step 11) — not built.
+- `src/features/bundle/` feature: `types.ts`, `schema.ts` (loose Zod for webpack stats), `analyzer.ts` (pure `analyzeStats` — totals, vendor/app split, async chunks, largest assets/modules, duplicate-package detection via distinct node_modules locations, rule-based suggestions), `components/bundle-analyzer.tsx`.
+- Local-only: parses the uploaded `stats.json` in-browser (FileReader), nothing uploaded. No route/key needed. `app/bundle/page.tsx`; nav item added.
+- Verified: typecheck/lint/format clean; `/bundle` 200; analyzer logic sanity-checked against a fixture (totals, async count, duplicate detection).
+
+## Caching fix
+
+- AI analysis converted from `useMutation` to a cached `useQuery` (queryKey url+fetchedAt, staleTime/gcTime Infinity) — no re-analysis on remount / client-side navigation.
+- Dashboard audit auto-run now skips when a report already exists in the store (no re-audit on return).
+
+## Next
+
+UI redesign pass (requested — current look is too plain), then Step 12 Deployment (error/loading routes, metadata, Vercel).
 - Deployment hardening (Step 12) — pending (error boundaries, loading/error routes, Vercel).
 
 ## Next

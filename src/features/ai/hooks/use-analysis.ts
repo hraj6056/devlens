@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { AuditReport } from "@/src/features/audit/types";
 import type { AiAnalysis } from "../types";
 
@@ -20,7 +20,16 @@ async function runAnalysis(report: AuditReport): Promise<AiAnalysis> {
   return data as AiAnalysis;
 }
 
-/** Drives the AI panel: call `mutate(report)`, read `data`/`isPending`/`error`. */
-export function useAnalysis() {
-  return useMutation({ mutationFn: runAnalysis });
+/**
+ * Cached AI analysis for a report. Keyed by url+fetchedAt, so navigating away
+ * and back (or re-mounting the panel) reuses the result instead of re-calling Gemini.
+ */
+export function useAnalysis(report: AuditReport | null) {
+  return useQuery({
+    queryKey: ["analysis", report?.url, report?.fetchedAt],
+    queryFn: () => runAnalysis(report as AuditReport),
+    enabled: Boolean(report),
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
 }

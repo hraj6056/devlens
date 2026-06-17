@@ -14,7 +14,7 @@
 | 8 | Architecture Generator | ✅ | `/architecture` route. Feature prompt → requirements/folders/components/state/api/hooks/types/testing/perf. Shared Gemini client, stub when no key. |
 | 9 | Frontend System Design | ✅ | `/system-design` route. Architecture/routing/caching/prefetch/pagination/boundaries/lazy/folders/data-flow/tradeoffs + Mermaid flowchart (lazy-loaded, graceful fallback). |
 | 10 | React Code Review | ✅ | `/review` route. Paste component → score + findings (re-renders/memo/state/effects/deps/perf/a11y/maintainability) + improved version + explanation. |
-| 11 | Bundle Analyzer | ⬜ | Upload stats.json → optimization suggestions |
+| 11 | Bundle Analyzer | ✅ | `/bundle` route. Upload stats.json → local (in-browser) analysis: totals, vendor/app split, async chunks, largest assets/modules, duplicate packages, suggestions. |
 | 12 | Deployment | ⬜ | Env, error boundaries, SEO, Vercel |
 
 ## Build order (chosen)
@@ -26,6 +26,7 @@
 5. ✅ Architecture Generator (Step 8) — `/architecture`, shared Gemini client.
 6. ✅ System Design (Step 9) — `/system-design`, Mermaid diagram.
 7. ✅ React Review (Step 10) — `/review`, score + improved version.
-8. ⬜ Step 11 Bundle Analyzer, or Step 12 Deployment. **NEXT (pick).**
+8. ✅ Bundle Analyzer (Step 11) — `/bundle`, local stats.json analysis.
+9. ⬜ UI redesign pass (requested), then Step 12 Deployment. **NEXT.**
 
 Don't pre-build later steps (YAGNI). See [`decisions.md`](./decisions.md).

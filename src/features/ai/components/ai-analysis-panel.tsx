@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAuditStore } from "@/src/features/audit/store";
@@ -13,19 +12,7 @@ function severityTone(severity: Severity) {
 
 export function AiAnalysisPanel() {
   const report = useAuditStore((state) => state.report);
-  const analysis = useAnalysis();
-  const { mutate } = analysis;
-
-  // Re-run analysis whenever a new report (url + timestamp) arrives.
-  const lastKey = useRef<string | null>(null);
-  useEffect(() => {
-    if (!report) return;
-    const key = `${report.url}@${report.fetchedAt}`;
-    if (lastKey.current === key) return;
-    lastKey.current = key;
-    mutate(report);
-  }, [report, mutate]);
-
+  const analysis = useAnalysis(report);
   const result = analysis.data;
 
   return (
@@ -44,7 +31,7 @@ export function AiAnalysisPanel() {
             {analysis.error instanceof Error ? analysis.error.message : "Analysis failed"}
           </p>
           <button
-            onClick={() => mutate(report)}
+            onClick={() => analysis.refetch()}
             className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Retry
