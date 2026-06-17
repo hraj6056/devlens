@@ -75,9 +75,19 @@ Foundation + Audit Engine complete. The dashboard now renders from a **real audi
 - `app/api/system-design/route.ts` + `app/system-design/page.tsx`; nav item added.
 - Verified: typecheck/lint/format clean; live design returns valid Mermaid flowchart; `/system-design` 200.
 
+## React Review (Step 10) — done
+
+- `src/features/review/` feature: types/schema/prompt/data/api + `hooks/use-review.ts`, `components/code-review.tsx` (paste box + sample loader, score gauge, findings, improved code, explanation).
+- `app/api/review/route.ts` + `app/review/page.tsx`; nav item added.
+- Verified live: buggy sample → score 65, 5 findings, rewritten component; too-short → 400; `/review` 200.
+
+## Pushed
+
+- GitHub: https://github.com/hraj6056/perfect-lens (private). First checkpoint commit covers Steps 1-9 + fixes.
+
 ## Not real yet
 
-- React Review (Step 10), Bundle Analyzer (11) — not built.
+- Bundle Analyzer (Step 11) — not built.
 - Deployment hardening (Step 12) — pending (error boundaries, loading/error routes, Vercel).
 
 ## Next

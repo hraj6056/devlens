@@ -10,6 +10,7 @@ const NAV: NavItem[] = [
   { label: "Audit", href: "/#audit" },
   { label: "Architecture", href: "/architecture" },
   { label: "System Design", href: "/system-design" },
+  { label: "React Review", href: "/review" },
   { label: "Reports", href: "/#reports" },
   { label: "Settings", href: "/#settings" },
 ];
