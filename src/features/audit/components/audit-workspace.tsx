@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { BarList } from "@/src/components/dashboard/bar-list";
 import { MetricRing } from "@/src/components/dashboard/metric-ring";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
@@ -78,9 +80,9 @@ export function AuditWorkspace() {
             >
               Audit URL
             </label>
-            <input
+            <Input
               id="audit-url"
-              className="field"
+              className="h-10"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
               type="url"
@@ -89,16 +91,16 @@ export function AuditWorkspace() {
             <div className="flex items-center gap-2">
               <select
                 aria-label="Strategy"
-                className="field !w-auto"
+                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 shrink-0 rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-3"
                 value={strategy}
                 onChange={(event) => setStrategy(event.target.value as AuditStrategy)}
               >
                 <option value="mobile">Mobile</option>
                 <option value="desktop">Desktop</option>
               </select>
-              <button type="submit" disabled={audit.isPending} className="btn-accent flex-1">
+              <Button type="submit" disabled={audit.isPending} className="h-10 flex-1">
                 {audit.isPending ? "Running Lighthouse…" : "Run audit"}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

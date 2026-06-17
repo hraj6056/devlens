@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useReview } from "../hooks/use-review";
@@ -25,10 +27,10 @@ function severityTone(severity: ReviewSeverity) {
 }
 
 function scoreColor(score: number) {
-  if (score >= 90) return "#059669";
-  if (score >= 70) return "#0f766e";
-  if (score >= 50) return "#b45309";
-  return "#be123c";
+  if (score >= 90) return "#57e08f";
+  if (score >= 70) return "#c5f64e";
+  if (score >= 50) return "#ffc043";
+  return "#ff647c";
 }
 
 export function CodeReview() {
@@ -51,30 +53,28 @@ export function CodeReview() {
             <label className="text-ink text-sm font-medium" htmlFor="review-code">
               Paste a React component
             </label>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
+              className="text-muted rounded-full"
               onClick={() => setCode(SAMPLE)}
-              className="border-line text-muted rounded-full border px-3 py-1 text-xs font-medium hover:bg-white/[0.03]"
             >
               Load sample
-            </button>
+            </Button>
           </div>
-          <textarea
+          <Textarea
             id="review-code"
             value={code}
             onChange={(event) => setCode(event.target.value)}
             rows={12}
             spellCheck={false}
             placeholder="Paste your component here…"
-            className="border-line ring-accent w-full min-w-0 rounded-md border p-3 font-mono text-xs leading-6 outline-none focus:ring-2"
+            className="min-h-72 font-mono text-xs leading-6"
           />
-          <button
-            type="submit"
-            disabled={review.isPending || code.trim().length < 20}
-            className="btn-accent disabled:opacity-50"
-          >
+          <Button type="submit" disabled={review.isPending || code.trim().length < 20}>
             {review.isPending ? "Reviewing…" : "Review component"}
-          </button>
+          </Button>
         </form>
       </SectionPanel>
 

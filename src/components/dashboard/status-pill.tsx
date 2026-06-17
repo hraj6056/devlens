@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui/badge";
+
 type StatusPillProps = {
   children: React.ReactNode;
   tone?: "good" | "warn" | "neutral";
@@ -12,10 +14,11 @@ export function StatusPill({ children, tone = "neutral" }: StatusPillProps) {
         : "border-line bg-white/[0.03] text-muted";
 
   return (
-    <span
-      className={`inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-tight ${toneClass}`}
+    <Badge
+      variant="outline"
+      className={`gap-1.5 rounded-full font-mono text-[11px] font-medium ${toneClass}`}
     >
       {children}
-    </span>
+    </Badge>
   );
 }

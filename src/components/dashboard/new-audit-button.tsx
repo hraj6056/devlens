@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export function NewAuditButton() {
   const router = useRouter();
@@ -25,12 +26,14 @@ export function NewAuditButton() {
   }
 
   return (
-    <button
+    <Button
       onClick={handleClick}
-      className="group border-accent/30 bg-accent/10 text-accent hover:bg-accent/20 inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors"
+      variant="outline"
+      size="lg"
+      className="border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 shrink-0 gap-2 font-semibold"
     >
-      <span className="bg-accent size-1.5 rounded-full shadow-[0_0_8px_var(--color-accent-glow)]" />
+      <span className="bg-primary size-1.5 rounded-full shadow-[0_0_8px_var(--color-accent-glow)]" />
       New audit
-    </button>
+    </Button>
   );
 }

@@ -1,6 +1,33 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
 
 @theme {
+  /* shadcn semantic tokens (mapped to the dark + lime palette) */
+  --color-background: #07080a;
+  --color-foreground: #eceef1;
+  --color-card: #0e1014;
+  --color-card-foreground: #eceef1;
+  --color-popover: #14171c;
+  --color-popover-foreground: #eceef1;
+  --color-primary: #c5f64e;
+  --color-primary-foreground: #0a0c07;
+  --color-secondary: #181c22;
+  --color-secondary-foreground: #eceef1;
+  --color-muted-foreground: #a3a9b2;
+  --color-accent-foreground: #0a0c07;
+  --color-destructive: #ff647c;
+  --color-destructive-foreground: #1a0608;
+  --color-border: #23282f;
+  --color-input: #23282f;
+  --color-ring: #c5f64e;
+
+  --radius-sm: 0.45rem;
+  --radius-md: 0.6rem;
+  --radius-lg: 0.7rem;
+  --radius-xl: 0.9rem;
+
   /* Surfaces */
   --color-canvas: #07080a;
   --color-surface: #0e1014;
@@ -11,8 +38,8 @@
 
   /* Ink */
   --color-ink: #eceef1;
-  --color-muted: #969ca5;
-  --color-faint: #636a73;
+  --color-muted: #a3a9b2;
+  --color-faint: #8c939d;
 
   /* Accent — electric lime (speed / "go") */
   --color-accent: #c5f64e;

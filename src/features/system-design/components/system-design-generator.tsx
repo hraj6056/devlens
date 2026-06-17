@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useSystemDesign } from "../hooks/use-system-design";
@@ -40,33 +42,30 @@ export function SystemDesignGenerator() {
           <label className="text-ink text-sm font-medium" htmlFor="system-description">
             Describe the system or page
           </label>
-          <textarea
+          <Textarea
             id="system-description"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={3}
             placeholder="e.g. Build the Netflix homepage with rows of lazy-loaded titles"
-            className="border-line ring-accent w-full min-w-0 rounded-md border p-3 text-sm outline-none focus:ring-2"
           />
           <div className="flex flex-wrap gap-2">
             {EXAMPLES.map((example) => (
-              <button
+              <Button
                 key={example}
                 type="button"
+                variant="outline"
+                size="sm"
+                className="text-muted rounded-full"
                 onClick={() => setDescription(example)}
-                className="border-line text-muted rounded-full border px-3 py-1 text-xs font-medium hover:bg-white/[0.03]"
               >
                 {example}
-              </button>
+              </Button>
             ))}
           </div>
-          <button
-            type="submit"
-            disabled={design.isPending || description.trim().length < 3}
-            className="btn-accent disabled:opacity-50"
-          >
+          <Button type="submit" disabled={design.isPending || description.trim().length < 3}>
             {design.isPending ? "Designing…" : "Generate design"}
-          </button>
+          </Button>
         </form>
       </SectionPanel>
 

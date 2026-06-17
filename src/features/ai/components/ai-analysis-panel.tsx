@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAuditStore } from "@/src/features/audit/store";
@@ -30,12 +31,9 @@ export function AiAnalysisPanel() {
           <p className="text-bad text-sm font-medium">
             {analysis.error instanceof Error ? analysis.error.message : "Analysis failed"}
           </p>
-          <button
-            onClick={() => analysis.refetch()}
-            className="border-line text-ink rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-white/[0.03]"
-          >
+          <Button onClick={() => analysis.refetch()} variant="outline" size="sm">
             Retry
-          </button>
+          </Button>
         </div>
       ) : result ? (
         <div className="text-muted space-y-5 text-sm leading-6">

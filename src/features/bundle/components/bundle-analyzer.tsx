@@ -78,7 +78,7 @@ export function BundleAnalyzer() {
             <code className="font-mono text-xs">stats.json</code>), then upload it. Analysis runs locally in
             your browser — nothing is uploaded to a server.
           </p>
-          <label className="btn-accent cursor-pointer">
+          <label className="bg-primary text-primary-foreground hover:bg-primary/80 inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors">
             <input type="file" accept=".json,application/json" onChange={handleFile} className="sr-only" />
             Choose stats.json
           </label>
