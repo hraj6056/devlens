@@ -23,7 +23,7 @@ export function ArchitectureGenerator() {
     <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
       <SectionPanel title="Architecture Generator" eyebrow="Feature → plan">
         <form onSubmit={handleSubmit} className="space-y-3">
-          <label className="text-sm font-medium text-slate-700" htmlFor="feature-description">
+          <label className="text-ink text-sm font-medium" htmlFor="feature-description">
             Describe the feature
           </label>
           <textarea
@@ -32,7 +32,7 @@ export function ArchitectureGenerator() {
             onChange={(event) => setDescription(event.target.value)}
             rows={3}
             placeholder="e.g. Build a Kanban board with draggable cards and columns"
-            className="w-full min-w-0 rounded-md border border-slate-300 p-3 text-sm ring-teal-600 outline-none focus:ring-2"
+            className="border-line ring-accent w-full min-w-0 rounded-md border p-3 text-sm outline-none focus:ring-2"
           />
           <div className="flex flex-wrap gap-2">
             {EXAMPLES.map((example) => (
@@ -40,7 +40,7 @@ export function ArchitectureGenerator() {
                 key={example}
                 type="button"
                 onClick={() => setDescription(example)}
-                className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="border-line text-muted rounded-full border px-3 py-1 text-xs font-medium hover:bg-white/[0.03]"
               >
                 {example}
               </button>
@@ -49,7 +49,7 @@ export function ArchitectureGenerator() {
           <button
             type="submit"
             disabled={architecture.isPending || description.trim().length < 3}
-            className="h-10 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
+            className="btn-accent disabled:opacity-50"
           >
             {architecture.isPending ? "Generating…" : "Generate plan"}
           </button>
@@ -57,7 +57,7 @@ export function ArchitectureGenerator() {
       </SectionPanel>
 
       {architecture.isError ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+        <div className="border-bad/30 bg-bad/10 text-bad rounded-lg border p-4 text-sm font-medium">
           {architecture.error instanceof Error ? architecture.error.message : "Generation failed"}
         </div>
       ) : null}
@@ -68,13 +68,13 @@ export function ArchitectureGenerator() {
             <StatusPill tone={plan.source === "live" ? "good" : "neutral"}>
               {plan.source === "live" ? "Gemini" : "Stub plan"}
             </StatusPill>
-            <p className="min-w-0 text-sm text-slate-500">for “{plan.feature}”</p>
+            <p className="text-faint min-w-0 text-sm">for “{plan.feature}”</p>
           </div>
 
           <ListPanel title="Requirements" items={plan.requirements} />
 
           <SectionPanel title="Folder Structure" eyebrow="Feature-first">
-            <pre className="min-w-0 overflow-x-auto rounded-md bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100">
+            <pre className="min-w-0 overflow-x-auto rounded-md bg-[#05060a] p-4 font-mono text-xs leading-6 text-slate-100">
               <code>{plan.folderStructure}</code>
             </pre>
           </SectionPanel>
@@ -82,16 +82,16 @@ export function ArchitectureGenerator() {
           <SectionPanel title="Component Tree" eyebrow="UI composition">
             <ul className="space-y-2">
               {plan.componentTree.map((node) => (
-                <li key={node.name} className="rounded-md border border-slate-200 p-3">
-                  <p className="font-mono text-sm font-semibold text-slate-950">{node.name}</p>
-                  <p className="mt-1 text-sm text-slate-600">{node.description}</p>
+                <li key={node.name} className="border-line rounded-md border p-3">
+                  <p className="text-ink font-mono text-sm font-semibold">{node.name}</p>
+                  <p className="text-muted mt-1 text-sm">{node.description}</p>
                 </li>
               ))}
             </ul>
           </SectionPanel>
 
           <SectionPanel title="State Management" eyebrow="Server vs UI">
-            <p className="text-sm leading-6 text-slate-600">{plan.stateManagement}</p>
+            <p className="text-muted text-sm leading-6">{plan.stateManagement}</p>
           </SectionPanel>
 
           <ListPanel title="API Layer" items={plan.apiLayer} eyebrow="Data flow" />
@@ -99,9 +99,9 @@ export function ArchitectureGenerator() {
           <SectionPanel title="Hooks" eyebrow="Reusable logic">
             <ul className="space-y-2">
               {plan.hooks.map((hook) => (
-                <li key={hook.name} className="rounded-md border border-slate-200 p-3">
-                  <p className="font-mono text-sm font-semibold text-slate-950">{hook.name}</p>
-                  <p className="mt-1 text-sm text-slate-600">{hook.purpose}</p>
+                <li key={hook.name} className="border-line rounded-md border p-3">
+                  <p className="text-ink font-mono text-sm font-semibold">{hook.name}</p>
+                  <p className="text-muted mt-1 text-sm">{hook.purpose}</p>
                 </li>
               ))}
             </ul>
@@ -110,10 +110,7 @@ export function ArchitectureGenerator() {
           <SectionPanel title="Types" eyebrow="TypeScript">
             <div className="flex flex-wrap gap-2">
               {plan.types.map((type) => (
-                <span
-                  key={type}
-                  className="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs text-slate-700"
-                >
+                <span key={type} className="text-ink rounded-md bg-white/5 px-2.5 py-1 font-mono text-xs">
                   {type}
                 </span>
               ))}
@@ -131,7 +128,7 @@ export function ArchitectureGenerator() {
 function ListPanel({ title, items, eyebrow }: { title: string; items: string[]; eyebrow?: string }) {
   return (
     <SectionPanel title={title} eyebrow={eyebrow}>
-      <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-slate-600">
+      <ul className="text-muted list-disc space-y-1 pl-5 text-sm leading-6">
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}

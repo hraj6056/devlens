@@ -18,43 +18,43 @@ export function AiAnalysisPanel() {
   return (
     <SectionPanel title="AI Analysis" eyebrow="Gemini orchestration">
       {!report ? (
-        <p className="text-sm leading-6 text-slate-600">Run an audit to generate an AI analysis.</p>
+        <p className="text-muted text-sm leading-6">Run an audit to generate an AI analysis.</p>
       ) : analysis.isPending ? (
         <div className="space-y-3" aria-hidden>
-          <div className="h-4 w-3/4 animate-pulse rounded bg-slate-100" />
-          <div className="h-4 w-full animate-pulse rounded bg-slate-100" />
-          <div className="h-20 w-full animate-pulse rounded bg-slate-100" />
+          <div className="h-4 w-3/4 animate-pulse rounded bg-white/5" />
+          <div className="h-4 w-full animate-pulse rounded bg-white/5" />
+          <div className="h-20 w-full animate-pulse rounded bg-white/5" />
         </div>
       ) : analysis.isError ? (
         <div className="space-y-3">
-          <p className="text-sm font-medium text-rose-700">
+          <p className="text-bad text-sm font-medium">
             {analysis.error instanceof Error ? analysis.error.message : "Analysis failed"}
           </p>
           <button
             onClick={() => analysis.refetch()}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="border-line text-ink rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-white/[0.03]"
           >
             Retry
           </button>
         </div>
       ) : result ? (
-        <div className="space-y-5 text-sm leading-6 text-slate-600">
+        <div className="text-muted space-y-5 text-sm leading-6">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill tone={result.source === "live" ? "good" : "neutral"}>
               {result.source === "live" ? "Gemini" : "Stub analysis"}
             </StatusPill>
           </div>
 
-          <p className="text-slate-700">{result.summary}</p>
+          <p className="text-ink">{result.summary}</p>
 
           {result.topProblems.length > 0 && (
             <div>
-              <h3 className="text-xs font-semibold text-slate-500 uppercase">Top problems</h3>
+              <h3 className="text-faint text-xs font-semibold uppercase">Top problems</h3>
               <ul className="mt-2 space-y-2">
                 {result.topProblems.map((problem) => (
-                  <li key={problem.title} className="rounded-md border border-slate-200 p-3">
+                  <li key={problem.title} className="border-line rounded-md border p-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="min-w-0 font-semibold text-slate-950">{problem.title}</p>
+                      <p className="text-ink min-w-0 font-semibold">{problem.title}</p>
                       <StatusPill tone={severityTone(problem.severity)}>{problem.severity}</StatusPill>
                     </div>
                     <p className="mt-1">{problem.detail}</p>
@@ -66,7 +66,7 @@ export function AiAnalysisPanel() {
 
           {result.rootCauses.length > 0 && (
             <div>
-              <h3 className="text-xs font-semibold text-slate-500 uppercase">Root causes</h3>
+              <h3 className="text-faint text-xs font-semibold uppercase">Root causes</h3>
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 {result.rootCauses.map((cause) => (
                   <li key={cause}>{cause}</li>
@@ -76,18 +76,18 @@ export function AiAnalysisPanel() {
           )}
 
           <div>
-            <h3 className="text-xs font-semibold text-slate-500 uppercase">Business impact</h3>
+            <h3 className="text-faint text-xs font-semibold uppercase">Business impact</h3>
             <p className="mt-2">{result.businessImpact}</p>
           </div>
 
           {result.codeExamples.length > 0 && (
             <div>
-              <h3 className="text-xs font-semibold text-slate-500 uppercase">Code examples</h3>
+              <h3 className="text-faint text-xs font-semibold uppercase">Code examples</h3>
               <div className="mt-2 space-y-3">
                 {result.codeExamples.map((example) => (
                   <div key={example.title} className="min-w-0">
-                    <p className="font-medium text-slate-700">{example.title}</p>
-                    <pre className="mt-1 min-w-0 overflow-x-auto rounded-md bg-slate-950 p-3 font-mono text-xs leading-6 text-slate-100">
+                    <p className="text-ink font-medium">{example.title}</p>
+                    <pre className="mt-1 min-w-0 overflow-x-auto rounded-md bg-[#05060a] p-3 font-mono text-xs leading-6 text-slate-100">
                       <code>{example.code}</code>
                     </pre>
                   </div>
@@ -97,20 +97,20 @@ export function AiAnalysisPanel() {
           )}
 
           <div>
-            <h3 className="text-xs font-semibold text-slate-500 uppercase">Estimated improvements</h3>
+            <h3 className="text-faint text-xs font-semibold uppercase">Estimated improvements</h3>
             <p className="mt-2">{result.estimatedImprovements}</p>
           </div>
 
           {result.priorityMatrix.length > 0 && (
             <div>
-              <h3 className="text-xs font-semibold text-slate-500 uppercase">Priority matrix</h3>
+              <h3 className="text-faint text-xs font-semibold uppercase">Priority matrix</h3>
               <div className="mt-2 space-y-2">
                 {result.priorityMatrix.map((item) => (
                   <div
                     key={item.action}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 p-3"
+                    className="border-line flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
                   >
-                    <p className="min-w-0 font-medium break-words text-slate-700">{item.action}</p>
+                    <p className="text-ink min-w-0 font-medium break-words">{item.action}</p>
                     <div className="flex shrink-0 items-center gap-2">
                       <StatusPill tone={severityTone(item.impact)}>Impact: {item.impact}</StatusPill>
                       <StatusPill tone={severityTone(item.effort)}>Effort: {item.effort}</StatusPill>

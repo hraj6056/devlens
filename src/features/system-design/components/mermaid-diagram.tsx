@@ -32,14 +32,14 @@ export function MermaidDiagram({ chart }: { chart: string }) {
 
   if (failed) {
     return (
-      <pre className="min-w-0 overflow-x-auto rounded-md bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100">
+      <pre className="min-w-0 overflow-x-auto rounded-md bg-[#05060a] p-4 font-mono text-xs leading-6 text-slate-100">
         <code>{chart}</code>
       </pre>
     );
   }
 
   if (!svg) {
-    return <div className="h-40 w-full animate-pulse rounded-md bg-slate-100" aria-hidden />;
+    return <div className="h-40 w-full animate-pulse rounded-md bg-white/5" aria-hidden />;
   }
 
   return (

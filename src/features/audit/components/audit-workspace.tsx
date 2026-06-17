@@ -24,15 +24,6 @@ export function AuditWorkspace() {
   const request = useAuditStore((state) => state.request);
   const addToHistory = useHistoryStore((state) => state.add);
 
-  // Auto-run once on first load so the dashboard isn't empty — but skip if a
-  // report already exists in the store (e.g. returning from another page).
-  const didRun = useRef(false);
-  useEffect(() => {
-    if (didRun.current || report) return;
-    didRun.current = true;
-    mutate({ url: DEFAULT_URL, strategy: "mobile" });
-  }, [mutate, report]);
-
   // On a successful audit, publish the report and save it to history.
   useEffect(() => {
     if (!audit.data) return;
@@ -57,32 +48,39 @@ export function AuditWorkspace() {
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
-      <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(220px,280px)] 2xl:items-end">
+      {/* Hero / control bar */}
+      <div className="panel animate-rise relative min-w-0 overflow-hidden p-5 sm:p-6">
+        <div className="bg-accent/10 pointer-events-none absolute -top-24 -right-16 size-56 rounded-full blur-3xl" />
+        <div className="relative grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1fr)_320px] 2xl:items-end">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-medium text-slate-500">Current target</p>
+              <span className="text-faint font-mono text-[10px] font-medium tracking-[0.16em] uppercase">
+                Current target
+              </span>
               {report ? (
                 <StatusPill tone={report.source === "live" ? "good" : "neutral"}>
-                  {report.source === "live" ? "Live PageSpeed" : "Stub data"}
+                  {report.source === "live" ? "● Live PageSpeed" : "○ Stub data"}
                 </StatusPill>
               ) : null}
             </div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-normal break-words text-slate-950 sm:text-3xl">
-              {report?.url ?? url}
+            <h2 className="font-display text-ink mt-2 text-2xl font-semibold tracking-tight break-words sm:text-3xl">
+              {report?.url ?? "Run your first audit"}
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 break-words text-slate-600">
-              A unified workspace for frontend audits, AI explanations, optimization plans, and report
-              history.
+            <p className="text-muted mt-2 max-w-xl text-sm leading-6 break-words">
+              One workspace for frontend audits, AI explanations, optimization plans, and report history.
             </p>
           </div>
-          <form className="flex min-w-0 flex-col gap-2" onSubmit={handleSubmit}>
-            <label className="text-sm font-medium text-slate-700" htmlFor="audit-url">
+
+          <form className="flex min-w-0 flex-col gap-2.5" onSubmit={handleSubmit}>
+            <label
+              className="text-faint font-mono text-[10px] font-medium tracking-[0.16em] uppercase"
+              htmlFor="audit-url"
+            >
               Audit URL
             </label>
             <input
               id="audit-url"
-              className="h-10 w-full max-w-full min-w-0 rounded-md border border-slate-300 px-3 text-sm ring-teal-600 outline-none focus:ring-2"
+              className="field"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
               type="url"
@@ -91,19 +89,15 @@ export function AuditWorkspace() {
             <div className="flex items-center gap-2">
               <select
                 aria-label="Strategy"
-                className="h-10 rounded-md border border-slate-300 px-2 text-sm ring-teal-600 outline-none focus:ring-2"
+                className="field !w-auto"
                 value={strategy}
                 onChange={(event) => setStrategy(event.target.value as AuditStrategy)}
               >
                 <option value="mobile">Mobile</option>
                 <option value="desktop">Desktop</option>
               </select>
-              <button
-                type="submit"
-                disabled={audit.isPending}
-                className="h-10 flex-1 rounded-md bg-teal-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
-              >
-                {audit.isPending ? "Running…" : "Run audit"}
+              <button type="submit" disabled={audit.isPending} className="btn-accent flex-1">
+                {audit.isPending ? "Running Lighthouse…" : "Run audit"}
               </button>
             </div>
           </form>
@@ -111,7 +105,7 @@ export function AuditWorkspace() {
       </div>
 
       {audit.isError ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+        <div className="animate-rise border-bad/30 bg-bad/10 text-bad rounded-xl border p-4 text-sm font-medium">
           {audit.error instanceof Error ? audit.error.message : "Audit failed"}
         </div>
       ) : null}
@@ -119,30 +113,34 @@ export function AuditWorkspace() {
       {audit.isPending && !report ? (
         <AuditSkeleton />
       ) : report ? (
-        <>
+        <div className="space-y-4 sm:space-y-6">
           <section
             className="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-4"
             aria-label="Audit scores"
           >
-            {report.scores.map((score) => (
-              <MetricRing key={score.key} score={score} />
+            {report.scores.map((score, index) => (
+              <div key={score.key} className="animate-rise" style={{ animationDelay: `${index * 60}ms` }}>
+                <MetricRing score={score} />
+              </div>
             ))}
           </section>
 
           <div className="grid min-w-0 gap-4 sm:gap-6 xl:grid-cols-2">
-            <SectionPanel title="Core Web Vitals" eyebrow="Normalized report model">
+            <SectionPanel title="Core Web Vitals" eyebrow="Normalized report">
               <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                 {report.vitals.map((vital) => (
-                  <div key={vital.label} className="min-w-0 rounded-md border border-slate-200 p-4">
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <p className="min-w-0 text-sm font-semibold text-slate-700">{vital.label}</p>
+                  <div key={vital.label} className="tile min-w-0 p-3.5">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                      <p className="text-muted font-mono text-xs font-medium tracking-wide">{vital.label}</p>
                       <StatusPill
                         tone={vital.status === "Good" ? "good" : vital.status === "Poor" ? "warn" : "neutral"}
                       >
                         {vital.status}
                       </StatusPill>
                     </div>
-                    <p className="mt-4 text-2xl font-semibold text-slate-950">{vital.value}</p>
+                    <p className="text-ink mt-3 font-mono text-xl font-semibold tabular-nums">
+                      {vital.value}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -155,40 +153,72 @@ export function AuditWorkspace() {
 
           <SectionPanel title="Optimization Opportunities" eyebrow="Actionable Lighthouse output">
             {report.opportunities.length === 0 ? (
-              <p className="text-sm text-slate-600">No significant opportunities found. Nice.</p>
+              <p className="text-muted text-sm">
+                No significant opportunities found — this page is in great shape.
+              </p>
             ) : (
-              <div className="divide-y divide-slate-200">
+              <div className="divide-line-soft divide-y">
                 {report.opportunities.map((opportunity) => (
                   <article
                     key={opportunity.title}
-                    className="grid min-w-0 gap-4 py-4 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,1fr)_120px_120px]"
+                    className="grid min-w-0 gap-4 py-4 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,1fr)_110px_110px]"
                   >
                     <div className="min-w-0">
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
-                        <h3 className="min-w-0 font-semibold break-words text-slate-950">
-                          {opportunity.title}
-                        </h3>
+                        <h3 className="text-ink min-w-0 font-medium break-words">{opportunity.title}</h3>
                         <StatusPill tone={opportunity.priority === "High" ? "warn" : "neutral"}>
                           {opportunity.priority}
                         </StatusPill>
                       </div>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">{opportunity.fix}</p>
+                      <p className="text-muted mt-1.5 text-sm leading-6">{opportunity.fix}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-slate-500 uppercase">Savings</p>
-                      <p className="mt-1 font-semibold text-slate-950">{opportunity.savings}</p>
+                      <p className="text-faint font-mono text-[10px] font-medium tracking-wider uppercase">
+                        Savings
+                      </p>
+                      <p className="text-accent mt-1 font-mono font-semibold">{opportunity.savings}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-slate-500 uppercase">Resources</p>
-                      <p className="mt-1 font-semibold text-slate-950">{opportunity.affectedResources}</p>
+                      <p className="text-faint font-mono text-[10px] font-medium tracking-wider uppercase">
+                        Resources
+                      </p>
+                      <p className="text-ink mt-1 font-mono font-semibold tabular-nums">
+                        {opportunity.affectedResources}
+                      </p>
                     </div>
                   </article>
                 ))}
               </div>
             )}
           </SectionPanel>
-        </>
-      ) : null}
+        </div>
+      ) : (
+        <EmptyState />
+      )}
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="panel animate-rise flex flex-col items-center justify-center px-6 py-16 text-center">
+      <div className="border-accent/30 bg-accent/10 grid size-14 place-items-center rounded-2xl border">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          className="text-accent size-7"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+        </svg>
+      </div>
+      <h3 className="font-display text-ink mt-4 text-lg font-semibold">Ready when you are</h3>
+      <p className="text-muted mt-1.5 max-w-sm text-sm leading-6">
+        Enter a URL above and run an audit. Scores, Core Web Vitals, opportunities, and an AI breakdown appear
+        here.
+      </p>
     </div>
   );
 }
@@ -198,14 +228,14 @@ function AuditSkeleton() {
     <div className="space-y-4 sm:space-y-6" aria-hidden>
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="h-28 animate-pulse rounded-lg border border-slate-200 bg-white" />
+          <div key={index} className="skeleton border-line h-24 rounded-xl border" />
         ))}
       </div>
       <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
-        <div className="h-56 animate-pulse rounded-lg border border-slate-200 bg-white" />
-        <div className="h-56 animate-pulse rounded-lg border border-slate-200 bg-white" />
+        <div className="skeleton border-line h-56 rounded-xl border" />
+        <div className="skeleton border-line h-56 rounded-xl border" />
       </div>
-      <div className="h-64 animate-pulse rounded-lg border border-slate-200 bg-white" />
+      <div className="skeleton border-line h-64 rounded-xl border" />
     </div>
   );
 }

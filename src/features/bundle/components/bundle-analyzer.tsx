@@ -13,13 +13,16 @@ function SizeBars({ items, max }: { items: { name: string; bytes: number }[]; ma
       {items.map((item) => (
         <div key={item.name} className="min-w-0">
           <div className="mb-1 flex items-center justify-between gap-3 text-sm">
-            <span className="min-w-0 truncate font-mono text-xs text-slate-700">{item.name}</span>
-            <span className="shrink-0 text-slate-500">{formatBytes(item.bytes)}</span>
+            <span className="text-ink min-w-0 truncate font-mono text-xs">{item.name}</span>
+            <span className="text-faint shrink-0">{formatBytes(item.bytes)}</span>
           </div>
-          <div className="h-2 rounded-full bg-slate-100">
+          <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
             <div
-              className="h-2 rounded-full bg-teal-700"
-              style={{ width: `${max > 0 ? Math.max(2, (item.bytes / max) * 100) : 0}%` }}
+              className="from-accent-dim to-accent h-full rounded-full bg-gradient-to-r"
+              style={{
+                width: `${max > 0 ? Math.max(2, (item.bytes / max) * 100) : 0}%`,
+                boxShadow: "0 0 12px -2px var(--color-accent-glow)",
+              }}
             />
           </div>
         </div>
@@ -30,9 +33,9 @@ function SizeBars({ items, max }: { items: { name: string; bytes: number }[]; ma
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-slate-200 p-3">
-      <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-slate-950">{value}</p>
+    <div className="border-line rounded-md border p-3">
+      <p className="text-faint text-xs font-semibold tracking-wide uppercase">{label}</p>
+      <p className="text-ink mt-1 text-lg font-semibold">{value}</p>
     </div>
   );
 }
@@ -68,23 +71,23 @@ export function BundleAnalyzer() {
   return (
     <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
       <SectionPanel title="Bundle Analyzer" eyebrow="Upload stats.json → analysis">
-        <div className="space-y-3 text-sm leading-6 text-slate-600">
+        <div className="text-muted space-y-3 text-sm leading-6">
           <p>
             Generate stats with <code className="font-mono text-xs">next build</code> +{" "}
             <code className="font-mono text-xs">webpack --json</code> (or any webpack{" "}
             <code className="font-mono text-xs">stats.json</code>), then upload it. Analysis runs locally in
             your browser — nothing is uploaded to a server.
           </p>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-800">
+          <label className="btn-accent cursor-pointer">
             <input type="file" accept=".json,application/json" onChange={handleFile} className="sr-only" />
             Choose stats.json
           </label>
-          {fileName ? <p className="text-xs text-slate-500">Loaded: {fileName}</p> : null}
+          {fileName ? <p className="text-faint text-xs">Loaded: {fileName}</p> : null}
         </div>
       </SectionPanel>
 
       {error ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+        <div className="border-bad/30 bg-bad/10 text-bad rounded-lg border p-4 text-sm font-medium">
           {error}
         </div>
       ) : null}
@@ -103,7 +106,7 @@ export function BundleAnalyzer() {
           </SectionPanel>
 
           <SectionPanel title="Optimization Suggestions" eyebrow="Actionable">
-            <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-slate-600">
+            <ul className="text-muted list-disc space-y-1 pl-5 text-sm leading-6">
               {report.suggestions.map((suggestion) => (
                 <li key={suggestion}>{suggestion}</li>
               ))}
@@ -114,14 +117,14 @@ export function BundleAnalyzer() {
             <SectionPanel title="Duplicate Packages" eyebrow="Multiple copies">
               <ul className="space-y-2">
                 {report.duplicatePackages.map((dup) => (
-                  <li key={dup.name} className="rounded-md border border-slate-200 p-3">
+                  <li key={dup.name} className="border-line rounded-md border p-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-slate-950">{dup.name}</span>
+                      <span className="text-ink font-mono text-sm font-semibold">{dup.name}</span>
                       <StatusPill tone="warn">{dup.copies} copies</StatusPill>
                     </div>
                     <ul className="mt-2 space-y-0.5">
                       {dup.locations.map((loc) => (
-                        <li key={loc} className="truncate font-mono text-xs text-slate-500">
+                        <li key={loc} className="text-faint truncate font-mono text-xs">
                           {loc}
                         </li>
                       ))}

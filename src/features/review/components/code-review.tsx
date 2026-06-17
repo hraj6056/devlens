@@ -48,13 +48,13 @@ export function CodeReview() {
       <SectionPanel title="React Code Review" eyebrow="Paste component → review">
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-sm font-medium text-slate-700" htmlFor="review-code">
+            <label className="text-ink text-sm font-medium" htmlFor="review-code">
               Paste a React component
             </label>
             <button
               type="button"
               onClick={() => setCode(SAMPLE)}
-              className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="border-line text-muted rounded-full border px-3 py-1 text-xs font-medium hover:bg-white/[0.03]"
             >
               Load sample
             </button>
@@ -66,12 +66,12 @@ export function CodeReview() {
             rows={12}
             spellCheck={false}
             placeholder="Paste your component here…"
-            className="w-full min-w-0 rounded-md border border-slate-300 p-3 font-mono text-xs leading-6 ring-teal-600 outline-none focus:ring-2"
+            className="border-line ring-accent w-full min-w-0 rounded-md border p-3 font-mono text-xs leading-6 outline-none focus:ring-2"
           />
           <button
             type="submit"
             disabled={review.isPending || code.trim().length < 20}
-            className="h-10 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
+            className="btn-accent disabled:opacity-50"
           >
             {review.isPending ? "Reviewing…" : "Review component"}
           </button>
@@ -79,7 +79,7 @@ export function CodeReview() {
       </SectionPanel>
 
       {review.isError ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+        <div className="border-bad/30 bg-bad/10 text-bad rounded-lg border p-4 text-sm font-medium">
           {review.error instanceof Error ? review.error.message : "Review failed"}
         </div>
       ) : null}
@@ -95,29 +95,29 @@ export function CodeReview() {
                 }}
                 aria-label={`Score ${result.score}`}
               >
-                <div className="grid size-14 place-items-center rounded-full bg-white text-lg font-semibold text-slate-950">
+                <div className="bg-surface text-ink grid size-14 place-items-center rounded-full text-lg font-semibold">
                   {result.score}
                 </div>
               </div>
-              <p className="min-w-0 text-sm leading-6 text-slate-600">{result.summary}</p>
+              <p className="text-muted min-w-0 text-sm leading-6">{result.summary}</p>
             </div>
           </SectionPanel>
 
           <SectionPanel title="Findings" eyebrow={`${result.findings.length} issues`}>
             {result.findings.length === 0 ? (
-              <p className="text-sm text-slate-600">No significant issues. Clean component.</p>
+              <p className="text-muted text-sm">No significant issues. Clean component.</p>
             ) : (
               <ul className="space-y-2">
                 {result.findings.map((finding, index) => (
-                  <li key={index} className="rounded-md border border-slate-200 p-3">
+                  <li key={index} className="border-line rounded-md border p-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusPill tone={severityTone(finding.severity)}>{finding.severity}</StatusPill>
-                      <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                      <span className="text-faint text-xs font-semibold tracking-wide uppercase">
                         {finding.category}
                       </span>
                     </div>
-                    <p className="mt-2 text-sm font-medium text-slate-950">{finding.issue}</p>
-                    <p className="mt-1 text-sm text-slate-600">{finding.suggestion}</p>
+                    <p className="text-ink mt-2 text-sm font-medium">{finding.issue}</p>
+                    <p className="text-muted mt-1 text-sm">{finding.suggestion}</p>
                   </li>
                 ))}
               </ul>
@@ -125,13 +125,13 @@ export function CodeReview() {
           </SectionPanel>
 
           <SectionPanel title="Improved Version" eyebrow="Rewrite">
-            <pre className="min-w-0 overflow-x-auto rounded-md bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100">
+            <pre className="min-w-0 overflow-x-auto rounded-md bg-[#05060a] p-4 font-mono text-xs leading-6 text-slate-100">
               <code>{result.improvedCode}</code>
             </pre>
           </SectionPanel>
 
           <SectionPanel title="Explanation" eyebrow="Why it's better">
-            <p className="text-sm leading-6 text-slate-600">{result.explanation}</p>
+            <p className="text-muted text-sm leading-6">{result.explanation}</p>
           </SectionPanel>
         </div>
       ) : null}

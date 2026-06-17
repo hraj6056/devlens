@@ -5,25 +5,27 @@ type MetricRingProps = {
 };
 
 export function MetricRing({ score }: MetricRingProps) {
-  const color = score.value >= 90 ? "#059669" : score.value >= 80 ? "#0f766e" : "#b45309";
+  const color = score.value >= 90 ? "#57e08f" : score.value >= 50 ? "#ffc043" : "#ff647c";
+  const glow = `${color}40`;
 
   return (
-    <article className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-        <div className="min-w-0 overflow-hidden">
-          <p className="text-sm font-medium text-slate-500">{score.label}</p>
-          <p className="mt-2 text-sm break-words text-slate-600">{score.delta}</p>
-        </div>
+    <article className="panel panel-hover min-w-0 p-4">
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
         <div
-          className="grid size-14 place-items-center rounded-full sm:size-16 xl:size-20"
+          className="grid size-16 place-items-center rounded-full sm:size-[68px]"
           style={{
-            background: `conic-gradient(${color} ${score.value * 3.6}deg, #e2e8f0 0deg)`,
+            background: `conic-gradient(${color} ${score.value * 3.6}deg, #20242b 0deg)`,
+            boxShadow: `0 0 22px -4px ${glow}`,
           }}
           aria-label={`${score.label} score ${score.value}`}
         >
-          <div className="grid size-10 place-items-center rounded-full bg-white text-base font-semibold text-slate-950 sm:size-11 sm:text-lg xl:size-14 xl:text-xl">
-            {score.value}
+          <div className="bg-surface grid size-[52px] place-items-center rounded-full sm:size-14">
+            <span className="text-ink font-mono text-lg font-semibold tabular-nums">{score.value}</span>
           </div>
+        </div>
+        <div className="min-w-0 overflow-hidden">
+          <p className="text-ink truncate text-sm font-medium">{score.label}</p>
+          <p className="text-muted mt-1 truncate text-xs">{score.delta}</p>
         </div>
       </div>
     </article>

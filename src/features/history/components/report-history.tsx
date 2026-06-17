@@ -6,9 +6,9 @@ import { useAuditStore } from "@/src/features/audit/store";
 import { useHistoryStore } from "../store";
 
 function scoreTone(value: number): string {
-  if (value >= 90) return "text-emerald-700";
-  if (value >= 50) return "text-amber-700";
-  return "text-rose-700";
+  if (value >= 90) return "text-good";
+  if (value >= 50) return "text-warn";
+  return "text-bad";
 }
 
 function formatWhen(iso: string): string {
@@ -40,7 +40,7 @@ export function ReportHistory() {
     <div id="reports" className="scroll-mt-24">
       <SectionPanel title="Report History" eyebrow="Saved audits">
         {entries.length === 0 ? (
-          <p className="text-sm leading-6 text-slate-600">
+          <p className="text-muted text-sm leading-6">
             No saved reports yet. Run an audit and it will appear here.
           </p>
         ) : (
@@ -52,26 +52,26 @@ export function ReportHistory() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search by URL"
                 aria-label="Search reports"
-                className="h-9 w-full min-w-0 rounded-md border border-slate-300 px-3 text-sm ring-teal-600 outline-none focus:ring-2"
+                className="border-line ring-accent h-9 w-full min-w-0 rounded-md border px-3 text-sm outline-none focus:ring-2"
               />
               <button
                 onClick={clear}
-                className="h-9 shrink-0 rounded-md border border-slate-300 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="border-line text-muted h-9 shrink-0 rounded-md border px-3 text-xs font-medium hover:bg-white/[0.03]"
               >
                 Clear all
               </button>
             </div>
 
             {filtered.length === 0 ? (
-              <p className="text-sm text-slate-500">No reports match “{query}”.</p>
+              <p className="text-faint text-sm">No reports match “{query}”.</p>
             ) : (
               <ul className="space-y-2">
                 {filtered.map((entry) => (
-                  <li key={entry.id} className="min-w-0 rounded-md border border-slate-200 p-3">
+                  <li key={entry.id} className="border-line min-w-0 rounded-md border p-3">
                     <div className="flex min-w-0 items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-950">{entry.url}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-ink truncate text-sm font-semibold">{entry.url}</p>
+                        <p className="text-faint text-xs">
                           {entry.strategy} · {formatWhen(entry.fetchedAt)}
                           {entry.source === "stub" ? " · stub" : ""}
                         </p>
@@ -83,19 +83,19 @@ export function ReportHistory() {
                     <div className="mt-2 flex flex-wrap gap-2">
                       <button
                         onClick={() => setReport(entry.report)}
-                        className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="border-line text-ink rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-white/[0.03]"
                       >
                         View
                       </button>
                       <button
                         onClick={() => requestAudit(entry.url, entry.strategy)}
-                        className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="border-line text-ink rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-white/[0.03]"
                       >
                         Re-run
                       </button>
                       <button
                         onClick={() => remove(entry.id)}
-                        className="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                        className="border-bad/30 text-bad hover:bg-bad/10 rounded-md border px-2.5 py-1 text-xs font-medium"
                       >
                         Delete
                       </button>
