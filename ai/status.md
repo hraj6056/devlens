@@ -99,6 +99,13 @@ Foundation + Audit Engine complete. The dashboard now renders from a **real audi
 ## Next
 
 UI redesign pass (requested — current look is too plain), then Step 12 Deployment (error/loading routes, metadata, Vercel).
+
+## Self-audit (local Lighthouse, production build)
+
+- Desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
+- Mobile: Performance 93 (LCP ~3.1s under 4× CPU throttle), A11y/BP/SEO 100 — all green.
+- Wins: trimmed Bricolage to 2 weights, `display: swap`, `preload: false` on mono, dropped `background-attachment: fixed`. Desktop SI 2.0s→0.4s, LCP 1.0s→0.6s.
+- Auditing our own app via the PageSpeed tool needs a public URL → at deploy (Step 12).
 - Deployment hardening (Step 12) — pending (error boundaries, loading/error routes, Vercel).
 
 ## Next
