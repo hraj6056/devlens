@@ -4,6 +4,14 @@ ADR-lite. Newest first. Don't rewrite past entries — supersede with a new one.
 
 ---
 
+## 2026-06-18 — Habit: Lighthouse desktop + mobile before every push
+
+**Decision:** Always run a production-build Lighthouse pass for BOTH desktop and mobile and confirm scores before committing/pushing.
+**Why:** Performance is the product's value proposition — regressions must never ship silently.
+**How:** `next build && next start -p 3000`, then `npx lighthouse <url> --preset=desktop` and `--form-factor=mobile` (headless). Target: all categories green (≥90), desktop 100s.
+
+---
+
 ## 2026-06-17 — Knowledge base in `ai/`, not agent memory
 
 **Decision:** Store all project context/decisions/status in this versioned `ai/` folder instead of external agent memory.

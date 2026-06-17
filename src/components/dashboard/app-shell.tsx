@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileNav } from "./mobile-nav";
 import { NewAuditButton } from "./new-audit-button";
 import { SidebarNav } from "./sidebar-nav";
 
@@ -44,13 +45,16 @@ export function AppShell({
       <div className="relative z-[1] lg:pl-64">
         <header className="border-line bg-canvas/70 sticky top-0 z-10 border-b px-4 py-4 backdrop-blur-xl sm:px-6 lg:px-10">
           <div className="mx-auto flex w-full max-w-6xl min-w-0 items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-faint font-mono text-[10px] font-medium tracking-[0.16em] uppercase">
-                {eyebrow}
-              </p>
-              <h1 className="font-display text-ink truncate text-xl font-semibold tracking-tight sm:text-[26px]">
-                {title}
-              </h1>
+            <div className="flex min-w-0 items-center gap-3">
+              <MobileNav />
+              <div className="min-w-0">
+                <p className="text-faint font-mono text-[10px] font-medium tracking-[0.16em] uppercase">
+                  {eyebrow}
+                </p>
+                <h1 className="font-display text-ink truncate text-xl font-semibold tracking-tight sm:text-[26px]">
+                  {title}
+                </h1>
+              </div>
             </div>
             <NewAuditButton />
           </div>

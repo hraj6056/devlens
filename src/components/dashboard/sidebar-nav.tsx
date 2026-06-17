@@ -55,7 +55,7 @@ function isActive(href: string, pathname: string): boolean {
   return pathname.startsWith(href);
 }
 
-export function SidebarNav() {
+export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
@@ -72,6 +72,7 @@ export function SidebarNav() {
                 <Link
                   key={item.label}
                   href={item.href}
+                  onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                     active ? "text-ink bg-white/[0.04]" : "text-muted hover:text-ink hover:bg-white/[0.02]"

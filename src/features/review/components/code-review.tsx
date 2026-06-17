@@ -91,7 +91,7 @@ export function CodeReview() {
               <div
                 className="grid size-20 shrink-0 place-items-center rounded-full"
                 style={{
-                  background: `conic-gradient(${scoreColor(result.score)} ${result.score * 3.6}deg, #e2e8f0 0deg)`,
+                  background: `conic-gradient(${scoreColor(result.score)} ${result.score * 3.6}deg, #20242b 0deg)`,
                 }}
                 aria-label={`Score ${result.score}`}
               >
