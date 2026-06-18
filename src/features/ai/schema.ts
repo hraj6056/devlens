@@ -9,28 +9,25 @@ const severitySchema = z.enum(["High", "Medium", "Low"]);
  */
 export const aiAnalysisModelSchema = z.object({
   summary: z.string(),
-  topProblems: z.array(
-    z.object({
-      title: z.string(),
-      detail: z.string(),
-      severity: severitySchema,
-    }),
-  ),
-  rootCauses: z.array(z.string()),
   businessImpact: z.string(),
-  codeExamples: z.array(
-    z.object({
-      title: z.string(),
-      language: z.string(),
-      code: z.string(),
-    }),
-  ),
   estimatedImprovements: z.string(),
-  priorityMatrix: z.array(
+  insights: z.array(
     z.object({
-      action: z.string(),
+      category: z.string(),
+      title: z.string(),
+      severity: severitySchema,
+      detail: z.string(),
+      rootCause: z.string(),
+      fix: z.string(),
+      code: z
+        .object({
+          language: z.string(),
+          snippet: z.string(),
+        })
+        .optional(),
       impact: severitySchema,
       effort: severitySchema,
+      metricGain: z.string(),
     }),
   ),
 });

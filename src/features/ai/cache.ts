@@ -26,6 +26,6 @@ export const useAnalysisCache = create<AnalysisCache>()(
           return { byKey: next };
         }),
     }),
-    { name: "perflens-analysis-cache", storage: createJSONStorage(() => adaptiveStorage) },
+    { name: "devlens-analysis-cache-v2", storage: createJSONStorage(() => adaptiveStorage) },
   ),
 );

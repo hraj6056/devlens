@@ -9,11 +9,7 @@ import { findReport, useAuditStore } from "@/src/features/audit/store";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useKeysStore } from "@/src/features/settings/store";
 import { useAnalysis } from "../hooks/use-analysis";
-import type { Severity } from "../types";
-
-function severityTone(severity: Severity) {
-  return severity === "High" ? "warn" : severity === "Low" ? "good" : "neutral";
-}
+import { AiInsightCard } from "./ai-insight-card";
 
 function formatWhen(iso?: string): string | null {
   if (!iso) return null;
@@ -77,74 +73,33 @@ export function AiAnalysisPanel() {
 
           <p className="text-ink">{result.summary}</p>
 
-          {result.topProblems.length > 0 && (
-            <div>
-              <h3 className="text-faint text-xs font-semibold uppercase">Top problems</h3>
-              <ul className="mt-2 space-y-2">
-                {result.topProblems.map((problem) => (
-                  <li key={problem.title} className="border-line rounded-md border p-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-ink min-w-0 font-semibold">{problem.title}</p>
-                      <StatusPill tone={severityTone(problem.severity)}>{problem.severity}</StatusPill>
-                    </div>
-                    <p className="mt-1">{problem.detail}</p>
-                  </li>
-                ))}
-              </ul>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="tile p-3.5">
+              <p className="text-faint text-[10px] font-semibold tracking-wider uppercase">Business impact</p>
+              <p className="mt-1.5">{result.businessImpact}</p>
             </div>
-          )}
-
-          {result.rootCauses.length > 0 && (
-            <div>
-              <h3 className="text-faint text-xs font-semibold uppercase">Root causes</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                {result.rootCauses.map((cause) => (
-                  <li key={cause}>{cause}</li>
-                ))}
-              </ul>
+            <div className="tile p-3.5">
+              <p className="text-faint text-[10px] font-semibold tracking-wider uppercase">
+                Estimated improvements
+              </p>
+              <p className="text-accent mt-1.5 font-medium">{result.estimatedImprovements}</p>
             </div>
-          )}
-
-          <div>
-            <h3 className="text-faint text-xs font-semibold uppercase">Business impact</h3>
-            <p className="mt-2">{result.businessImpact}</p>
           </div>
 
-          {result.codeExamples.length > 0 && (
+          {result.insights.length > 0 && (
             <div>
-              <h3 className="text-faint text-xs font-semibold uppercase">Code examples</h3>
-              <div className="mt-2 space-y-3">
-                {result.codeExamples.map((example) => (
-                  <div key={example.title} className="min-w-0">
-                    <p className="text-ink font-medium">{example.title}</p>
-                    <pre className="mt-1 min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-3 font-mono text-xs leading-6 text-[var(--code-fg)]">
-                      <code>{example.code}</code>
-                    </pre>
-                  </div>
-                ))}
+              <div className="flex items-center justify-between">
+                <h3 className="text-faint text-xs font-semibold uppercase">Fix-it insights</h3>
+                <span className="text-faint font-mono text-xs">{result.insights.length} cards</span>
               </div>
-            </div>
-          )}
-
-          <div>
-            <h3 className="text-faint text-xs font-semibold uppercase">Estimated improvements</h3>
-            <p className="mt-2">{result.estimatedImprovements}</p>
-          </div>
-
-          {result.priorityMatrix.length > 0 && (
-            <div>
-              <h3 className="text-faint text-xs font-semibold uppercase">Priority matrix</h3>
-              <div className="mt-2 space-y-2">
-                {result.priorityMatrix.map((item) => (
+              <div className="mt-3 space-y-3">
+                {result.insights.map((insight, index) => (
                   <div
-                    key={item.action}
-                    className="border-line flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
+                    key={`${insight.category}:${insight.title}`}
+                    className="animate-rise"
+                    style={{ animationDelay: `${index * 50}ms` }}
                   >
-                    <p className="text-ink min-w-0 font-medium break-words">{item.action}</p>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <StatusPill tone={severityTone(item.impact)}>Impact: {item.impact}</StatusPill>
-                      <StatusPill tone={severityTone(item.effort)}>Effort: {item.effort}</StatusPill>
-                    </div>
+                    <AiInsightCard insight={insight} />
                   </div>
                 ))}
               </div>
