@@ -1,32 +1,47 @@
 # Roadmap
 
-12-step plan. Status: ✅ done · 🟡 partial/mock · ⬜ not started.
+Two tracks, both complete. Status: ✅ done · 🟡 partial · ⬜ not started.
+
+## Track 1 — original 12-step build (✅ all done)
 
 | # | Step | Status | Notes |
 | --- | --- | --- | --- |
-| 1 | Project Foundation | ✅ | Next 16 + TS + Tailwind v4 + ESLint/Prettier + Husky + env mgmt + feature-first folders |
-| 2 | UI Framework | 🟡 | Hand-rolled primitives + dashboard shell done. shadcn/ui not added (optional). |
-| 3 | Audit Engine | ✅ | Zod URL+SSRF guard → `POST /api/audit` → PageSpeed service (stub when no key) → adapter → UI model. Verified end-to-end. |
-| 4 | Performance Dashboard | ✅ | Dashboard now fed by live report via `useAudit` (TanStack mutation), loading skeleton + error state |
-| 5 | Opportunities | ✅ | Built from Lighthouse opportunity audits in adapter (savings/priority/resources) |
-| 6 | AI Analysis | ✅ | Gemini service over `AuditReport` → summary/problems/root-cause/impact/code/priority matrix. Stub when no key. Zod-validated model output. |
-| 7 | Report History | ✅ | Zustand + persist (localStorage); list/search/view/re-run/delete/clear. One entry per target, latest wins. |
-| 8 | Architecture Generator | ✅ | `/architecture` route. Feature prompt → requirements/folders/components/state/api/hooks/types/testing/perf. Shared Gemini client, stub when no key. |
-| 9 | Frontend System Design | ✅ | `/system-design` route. Architecture/routing/caching/prefetch/pagination/boundaries/lazy/folders/data-flow/tradeoffs + Mermaid flowchart (lazy-loaded, graceful fallback). |
-| 10 | React Code Review | ✅ | `/review` route. Paste component → score + findings (re-renders/memo/state/effects/deps/perf/a11y/maintainability) + improved version + explanation. |
-| 11 | Bundle Analyzer | ✅ | `/bundle` route. Upload stats.json → local (in-browser) analysis: totals, vendor/app split, async chunks, largest assets/modules, duplicate packages, suggestions. |
-| 12 | Deployment | ⬜ | Env, error boundaries, SEO, Vercel |
+| 1 | Project Foundation | ✅ | Next 16 + TS + Tailwind v4 + ESLint/Prettier + Husky + feature-first folders |
+| 2 | UI Framework | ✅ | shadcn/ui (`@base-ui/react`) primitives + dashboard shell |
+| 3 | Audit Engine | ✅ | `auditUrlSchema` (SSRF guard) → PageSpeed (client-direct) → adapter → `AuditReport` |
+| 4 | Performance Dashboard | ✅ | Derived report (url+strategy+history), Recharts vitals timeline |
+| 5 | Opportunities | ✅ | Built from Lighthouse opportunity audits (savings/priority/resources) |
+| 6 | AI Analysis | ✅ | Gemini over `AuditReport` → structured insight cards (see Track 2 / Phase 4) |
+| 7 | Report History | ✅ | Zustand + adaptive persist; list/search/view/re-run/delete/clear |
+| 8 | Architecture Generator | ✅ | `/architecture`; component graph → React Flow (Phase 5) |
+| 9 | System Design | ✅ | `/system-design`; design doc + Mermaid flowchart (lazy, strict) |
+| 10 | React Code Review | ✅ | `/review`; score + findings + split-screen diff (Phase 6) |
+| 11 | Bundle Analyzer | ✅ | `/bundle`; in-browser `stats.json` analysis, web worker for heavy parse |
+| 12 | Deployment | ✅ | Deployed to Vercel; metadata, theme, analytics, Lighthouse gate |
 
-## Build order (chosen)
+## Track 2 — DevLens rebrand/build (7 phases, ✅ all done)
 
-1. ✅ Foundation polish (deps + config + providers).
-2. ✅ Audit Engine (Step 3) — dashboard real, stub-backed until PageSpeed key drops in.
-3. ✅ AI Analysis (Step 6) — Gemini service over the normalized report, stub-backed until key.
-4. ✅ Report History (Step 7) — persisted audits, list/search/view/re-run/delete.
-5. ✅ Architecture Generator (Step 8) — `/architecture`, shared Gemini client.
-6. ✅ System Design (Step 9) — `/system-design`, Mermaid diagram.
-7. ✅ React Review (Step 10) — `/review`, score + improved version.
-8. ✅ Bundle Analyzer (Step 11) — `/bundle`, local stats.json analysis.
-9. ⬜ UI redesign pass (requested), then Step 12 Deployment. **NEXT.**
+The rebrand spec (zinc+blue theme, Geist, Vercel/Linear aesthetic, BYOK client-direct, no backend). Executed on feature branches, merged per phase.
 
-Don't pre-build later steps (YAGNI). See [`decisions.md`](./decisions.md).
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 | Theme + app shell — light/dark (`next-themes`), Geist, design tokens, shell/sidebar | ✅ |
+| 2 | Nav restructure + engine-status (red/green key state) + BYOK gating | ✅ |
+| 3 | One-click onboarding — real pre-cached sample audits, no key (`samples.ts`) | ✅ |
+| 4 | Structured AI insight cards — `AiInsight` (problem+fix+code), expand drawers | ✅ |
+| 5 | Architecture → React Flow node graph (`@xyflow/react`, `kind`+`dependsOn`) | ✅ |
+| 6 | Code Review → split-screen diff (LCS line-diff, original→improved) | ✅ |
+| 7 | GitHub Pipeline — real BYOK GitHub integration + CI workflow generator | ✅ |
+
+## What changed vs the original plan
+
+- **Backend removed.** Early steps used `app/api/*` route handlers + `src/lib/env.ts`. The app is now **fully static / BYOK client-direct** — browser → Google/GitHub with keys in `localStorage`. No server, no secrets in env.
+- **Rebrand** PerfLens AI → **DevLens**; repo `github.com/hraj6056/devlens`.
+
+## Standing rules
+
+- Feature branches (no direct push to `main`); merge per phase.
+- Production-build Lighthouse desktop+mobile before every push.
+- No auto-deploy — deploy only when asked.
+
+See [`decisions.md`](./decisions.md) for the why behind each.

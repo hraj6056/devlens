@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DevLens
 
-## Getting Started
+AI-powered frontend engineering platform. Audit any site, get structured AI fixes, design architecture and systems, review React code, analyze bundles, and wire up CI — all from one workspace.
 
-First, run the development server:
+**Fully static, backend-free, bring-your-own-key.** The browser talks directly to Google (PageSpeed, Gemini) and GitHub with keys you provide; they live only in your browser and never pass through a server.
+
+## Modules
+
+| Module | Route | What it does |
+| --- | --- | --- |
+| Website Audit | `/` | PageSpeed/Lighthouse audit → scores, Core Web Vitals, opportunities. One-click sample audits need no key. |
+| AI Analysis | `/` | Gemini turns a report into structured fix-it insight cards (problem · root cause · code) with expand drawers. |
+| Architecture | `/architecture` | Feature description → architecture plan + interactive React Flow dependency graph. |
+| System Design | `/system-design` | Frontend system design doc + Mermaid diagram. |
+| Code Review | `/review` | Paste a React component → score, findings, and a split-screen original→improved diff. |
+| Bundle Analyzer | `/bundle` | Upload `stats.json` (parsed in-browser) → totals, chunks, duplicates, suggestions. |
+| GitHub Pipeline | `/pipeline` | Connect a repo, see open PRs, generate a Lighthouse CI GitHub Actions workflow. |
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · shadcn/ui · TanStack Query · Zustand · Zod · Recharts · React Flow · Mermaid · Geist · next-themes. Hosted on Vercel.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Add your keys in **Settings** (stored only in your browser):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Google PageSpeed API key** — website audits.
+- **Gemini API key** — AI analysis, architecture, system design, review.
+- **GitHub token** (optional, read-only) — the Pipeline.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+No key? The dashboard offers **one-click sample audits** (vercel.com, react.dev, nextjs.org) with real cached data.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev        # dev server (Turbopack)
+npm run build      # production build
+npm run start      # serve production build
+npm run lint       # ESLint
+npm run typecheck  # tsc --noEmit
+npm run format     # Prettier
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **No backend / no API routes.** Each feature calls its provider directly from the client (BYOK). Keys are kept in `localStorage`; large history and AI caches overflow from localStorage to OPFS/IndexedDB automatically.
+- **Feature-first** layout under `src/features/<name>/`; external API responses are normalized through adapters into stable UI models before reaching components.
+- Project knowledge base (status, roadmap, decisions, context) lives in [`ai/`](./ai/).
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Private project.
