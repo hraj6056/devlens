@@ -55,3 +55,12 @@ ADR-lite. Newest first. Don't rewrite past entries — supersede with a new one.
 **Done:** P1 theme/shell (light+dark, next-themes), P2 nav + engine-status + BYOK gating, **P3 one-click pre-cached sample audits** (`src/features/audit/samples.ts`, no key needed), **P4 structured AI insight cards** (linked `AiInsight`: problem+fix+code, expand drawers; replaced flat topProblems/codeExamples/priorityMatrix; cache bumped to `devlens-analysis-cache-v2`), **P5 Architecture → React Flow graph** (`@xyflow/react`, `componentTree` gained `kind`+`dependsOn`, layered DAG, lazy-loaded).
 **Next:** P6 Code Review split-screen (original | suggestion), P7 GitHub Pipeline (real integration; currently placeholder).
 **Why:** Keep the versioned knowledge base in sync — ai/roadmap.md + status.md still use the old 12-step / PerfLens naming and are stale vs the shipped DevLens UI.
+
+---
+
+## 2026-06-18 — DevLens phases 6–7 done (spec complete)
+
+**P6 Code Review split-screen:** dependency-free LCS line-diff (`src/features/review/diff.ts`) → side-by-side Original→Improved `DiffView` (line numbers, +/- signs, red/green tints, changed count, copy).
+**P7 GitHub Pipeline (real, backend-free):** GitHub PAT added to BYOK keys store + Settings; `src/features/pipeline` does client-direct GitHub REST (repos + open PRs, mapped error codes) via TanStack Query; generates a ready `.github/workflows/devlens-audit.yml` (treosh/lighthouse-ci-action, mobile/desktop, repo default branch) + optional lighthouserc.json. `KeysRequired` generalized (token/key, GitHub/Google).
+**Status:** all 7 DevLens rebrand/build phases shipped. App stays fully static/SSG, BYOK client-direct, no backend.
+**Why:** keep versioned KB current; ai/roadmap.md + status.md still use old PerfLens 12-step naming (stale vs shipped DevLens UI) — rewrite them next if KB accuracy matters.
