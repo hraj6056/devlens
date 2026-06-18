@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { generateStructured } from "@/src/lib/gemini-browser";
+import { useUsageStore } from "@/src/lib/usage-store";
 import { useKeysStore } from "@/src/features/settings/store";
 import { buildArchitecturePrompt } from "../prompt";
 import { architecturePlanModelSchema } from "../schema";
@@ -19,6 +20,7 @@ export function useArchitecture() {
         buildArchitecturePrompt(description),
         architecturePlanModelSchema,
         key,
+        (t) => useUsageStore.getState().add(t),
       );
       return { source: "live", feature: description, ...model };
     },
