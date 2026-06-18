@@ -11,7 +11,7 @@ export function StatusPill({ children, tone = "neutral" }: StatusPillProps) {
       ? "border-good/30 bg-good/10 text-good"
       : tone === "warn"
         ? "border-warn/30 bg-warn/10 text-warn"
-        : "border-line bg-white/[0.03] text-muted";
+        : "border-line bg-fill text-muted";
 
   return (
     <Badge

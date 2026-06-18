@@ -3,7 +3,7 @@ import { AppShell } from "@/src/components/dashboard/app-shell";
 import { CodeReview } from "@/src/features/review/components/code-review";
 
 export const metadata: Metadata = {
-  title: "React Review · PerfLens AI",
+  title: "React Review · DevLens",
   description: "Paste a React component and get a quality review with an improved version.",
 };
 

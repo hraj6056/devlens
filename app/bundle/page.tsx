@@ -3,7 +3,7 @@ import { AppShell } from "@/src/components/dashboard/app-shell";
 import { BundleAnalyzer } from "@/src/features/bundle/components/bundle-analyzer";
 
 export const metadata: Metadata = {
-  title: "Bundle Analyzer · PerfLens AI",
+  title: "Bundle Analyzer · DevLens",
   description: "Upload a webpack stats.json to find duplicate packages, large chunks, and optimization wins.",
 };
 

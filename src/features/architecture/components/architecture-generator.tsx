@@ -84,7 +84,7 @@ export function ArchitectureGenerator() {
           <ListPanel title="Requirements" items={plan.requirements} />
 
           <SectionPanel title="Folder Structure" eyebrow="Feature-first">
-            <pre className="min-w-0 overflow-x-auto rounded-md bg-[#05060a] p-4 font-mono text-xs leading-6 text-slate-100">
+            <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
               <code>{plan.folderStructure}</code>
             </pre>
           </SectionPanel>
@@ -120,7 +120,7 @@ export function ArchitectureGenerator() {
           <SectionPanel title="Types" eyebrow="TypeScript">
             <div className="flex flex-wrap gap-2">
               {plan.types.map((type) => (
-                <span key={type} className="text-ink rounded-md bg-white/5 px-2.5 py-1 font-mono text-xs">
+                <span key={type} className="text-ink bg-fill rounded-md px-2.5 py-1 font-mono text-xs">
                   {type}
                 </span>
               ))}

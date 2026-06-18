@@ -111,7 +111,7 @@ export function SystemDesignGenerator() {
           <ListPanel title="Lazy Loading" items={result.lazyLoading} />
 
           <SectionPanel title="Folder Structure" eyebrow="Feature-first">
-            <pre className="min-w-0 overflow-x-auto rounded-md bg-[#05060a] p-4 font-mono text-xs leading-6 text-slate-100">
+            <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
               <code>{result.folderStructure}</code>
             </pre>
           </SectionPanel>

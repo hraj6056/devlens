@@ -3,6 +3,7 @@ import { EngineStatus } from "./engine-status";
 import { MobileNav } from "./mobile-nav";
 import { NewAuditButton } from "./new-audit-button";
 import { SidebarNav } from "./sidebar-nav";
+import { ThemeToggle } from "./theme-toggle";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -19,15 +20,15 @@ export function AppShell({
     <div className="text-ink min-h-screen overflow-x-hidden">
       <aside className="border-line bg-surface/70 fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r px-4 py-6 backdrop-blur-xl lg:flex">
         <Link href="/" className="group flex items-center gap-3 px-2">
-          <span className="bg-accent font-display text-canvas grid size-9 place-items-center rounded-lg text-sm font-bold shadow-[0_0_20px_-2px_var(--color-accent-glow)]">
-            PL
+          <span className="bg-primary text-primary-foreground font-display grid size-9 place-items-center rounded-lg text-sm font-bold shadow-[0_0_20px_-2px_var(--color-accent-glow)]">
+            DL
           </span>
           <span>
             <span className="font-display text-ink block text-[15px] font-semibold tracking-tight">
-              PerfLens AI
+              DevLens
             </span>
             <span className="text-faint block font-mono text-[10px] tracking-[0.12em] uppercase">
-              Frontend intelligence
+              Engineering observatory
             </span>
           </span>
         </Link>
@@ -51,7 +52,10 @@ export function AppShell({
                 </h1>
               </div>
             </div>
-            <NewAuditButton />
+            <div className="flex shrink-0 items-center gap-2">
+              <ThemeToggle />
+              <NewAuditButton />
+            </div>
           </div>
         </header>
         {children}

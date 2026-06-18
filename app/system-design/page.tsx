@@ -3,7 +3,7 @@ import { AppShell } from "@/src/components/dashboard/app-shell";
 import { SystemDesignGenerator } from "@/src/features/system-design/components/system-design-generator";
 
 export const metadata: Metadata = {
-  title: "System Design · PerfLens AI",
+  title: "System Design · DevLens",
   description: "Generate a frontend system design with an architecture diagram from a product description.",
 };
 
