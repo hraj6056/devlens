@@ -29,6 +29,13 @@ function stripJsonFence(text: string): string {
   return fenced ? fenced[1].trim() : text;
 }
 
+/** Total tokens consumed by a call, from Gemini's usageMetadata. */
+function extractUsage(payload: unknown): number {
+  if (typeof payload !== "object" || payload === null) return 0;
+  const total = (payload as { usageMetadata?: { totalTokenCount?: unknown } }).usageMetadata?.totalTokenCount;
+  return typeof total === "number" ? total : 0;
+}
+
 /**
  * Call Gemini DIRECTLY from the browser with the user's own key (BYOK) and
  * validate the JSON response against `schema`. The key only ever travels
@@ -49,6 +56,7 @@ export async function generateStructured<T>(
   prompt: string,
   schema: z.ZodType<T>,
   apiKey: string,
+  onUsage?: (tokens: number) => void,
 ): Promise<T> {
   const body = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
@@ -89,7 +97,8 @@ export async function generateStructured<T>(
         throw new GeminiError(`Gemini request failed (${response.status})`);
       }
 
-      const { text, finishReason } = extractCandidate(await response.json());
+      const payload = await response.json();
+      const { text, finishReason } = extractCandidate(payload);
       if (!text) {
         throw new GeminiError(
           finishReason === "MAX_TOKENS"
@@ -107,6 +116,7 @@ export async function generateStructured<T>(
 
       const parsed = schema.safeParse(json);
       if (!parsed.success) throw new GeminiError("Gemini output did not match the expected shape");
+      onUsage?.(extractUsage(payload));
       return parsed.data;
     } catch (error) {
       if (error instanceof GeminiError) throw error;

@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { generateStructured } from "@/src/lib/gemini-browser";
+import { useUsageStore } from "@/src/lib/usage-store";
 import { useKeysStore } from "@/src/features/settings/store";
 import type { AuditReport } from "@/src/features/audit/types";
 import { useAnalysisCache } from "../cache";
@@ -44,7 +45,9 @@ export function useAnalysis(report: AuditReport | null) {
       if (!key) throw new Error("Add your Gemini key in Settings to generate analysis.");
       const analysis: AiAnalysis = {
         source: "live",
-        ...(await generateStructured(buildAnalysisPrompt(target), aiAnalysisModelSchema, key)),
+        ...(await generateStructured(buildAnalysisPrompt(target), aiAnalysisModelSchema, key, (t) =>
+          useUsageStore.getState().add(t),
+        )),
       };
       save(cacheKey, analysis);
       return analysis;

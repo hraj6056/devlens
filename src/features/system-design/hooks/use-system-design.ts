@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { generateStructured } from "@/src/lib/gemini-browser";
+import { useUsageStore } from "@/src/lib/usage-store";
 import { useKeysStore } from "@/src/features/settings/store";
 import { buildSystemDesignPrompt } from "../prompt";
 import { systemDesignModelSchema } from "../schema";
@@ -19,6 +20,7 @@ export function useSystemDesign() {
         buildSystemDesignPrompt(description),
         systemDesignModelSchema,
         key,
+        (t) => useUsageStore.getState().add(t),
       );
       return { source: "live", system: description, ...model };
     },
