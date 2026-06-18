@@ -34,63 +34,89 @@ function stripJsonFence(text: string): string {
  * validate the JSON response against `schema`. The key only ever travels
  * browser → Google; it never touches our server.
  */
+const MAX_ATTEMPTS = 3;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Backoff for a 429: honour Retry-After (capped at 10s), else exponential. */
+function retryDelayMs(response: Response, attempt: number): number {
+  const header = Number(response.headers.get("retry-after"));
+  if (Number.isFinite(header) && header > 0) return Math.min(header * 1000, 10_000);
+  return Math.min(1500 * 2 ** (attempt - 1), 8000);
+}
+
 export async function generateStructured<T>(
   prompt: string,
   schema: z.ZodType<T>,
   apiKey: string,
 ): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const body = JSON.stringify({
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.4,
+      thinkingConfig: { thinkingBudget: 0 },
+      maxOutputTokens: 8192,
+    },
+  });
 
-  try {
-    const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.4,
-          thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 8192,
-        },
-      }),
-    });
-
-    if (!response.ok) {
-      if (response.status === 400 || response.status === 403) {
-        throw new GeminiError("Gemini rejected the request — check your API key in Settings.");
-      }
-      if (response.status === 429) throw new GeminiError("Gemini rate limit reached. Try again shortly.");
-      throw new GeminiError(`Gemini request failed (${response.status})`);
-    }
-
-    const { text, finishReason } = extractCandidate(await response.json());
-    if (!text) {
-      throw new GeminiError(
-        finishReason === "MAX_TOKENS"
-          ? "Gemini response was cut off (too long)"
-          : "Empty response from Gemini",
-      );
-    }
-
-    let json: unknown;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      json = JSON.parse(stripJsonFence(text));
-    } catch {
-      throw new GeminiError("Gemini returned non-JSON output");
-    }
+      const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
 
-    const parsed = schema.safeParse(json);
-    if (!parsed.success) throw new GeminiError("Gemini output did not match the expected shape");
-    return parsed.data;
-  } catch (error) {
-    if (error instanceof GeminiError) throw error;
-    if (error instanceof Error && error.name === "AbortError")
-      throw new GeminiError("Gemini request timed out");
-    throw new GeminiError("Could not reach Gemini. Check your network and API key.");
-  } finally {
-    clearTimeout(timeout);
+      // Rate limited — wait and retry before giving up.
+      if (response.status === 429) {
+        if (attempt < MAX_ATTEMPTS) {
+          const delay = retryDelayMs(response, attempt);
+          clearTimeout(timeout);
+          await sleep(delay);
+          continue;
+        }
+        throw new GeminiError("Gemini rate limit reached — wait a minute and retry (free-tier quota).");
+      }
+
+      if (!response.ok) {
+        if (response.status === 400 || response.status === 403) {
+          throw new GeminiError("Gemini rejected the request — check your API key in Settings.");
+        }
+        throw new GeminiError(`Gemini request failed (${response.status})`);
+      }
+
+      const { text, finishReason } = extractCandidate(await response.json());
+      if (!text) {
+        throw new GeminiError(
+          finishReason === "MAX_TOKENS"
+            ? "Gemini response was cut off (too long)"
+            : "Empty response from Gemini",
+        );
+      }
+
+      let json: unknown;
+      try {
+        json = JSON.parse(stripJsonFence(text));
+      } catch {
+        throw new GeminiError("Gemini returned non-JSON output");
+      }
+
+      const parsed = schema.safeParse(json);
+      if (!parsed.success) throw new GeminiError("Gemini output did not match the expected shape");
+      return parsed.data;
+    } catch (error) {
+      if (error instanceof GeminiError) throw error;
+      if (error instanceof Error && error.name === "AbortError")
+        throw new GeminiError("Gemini request timed out");
+      throw new GeminiError("Could not reach Gemini. Check your network and API key.");
+    } finally {
+      clearTimeout(timeout);
+    }
   }
+
+  throw new GeminiError("Gemini rate limit reached — wait a minute and retry (free-tier quota).");
 }

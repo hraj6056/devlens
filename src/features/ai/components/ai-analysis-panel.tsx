@@ -11,6 +11,18 @@ function severityTone(severity: Severity) {
   return severity === "High" ? "warn" : severity === "Low" ? "good" : "neutral";
 }
 
+function formatWhen(iso?: string): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export function AiAnalysisPanel() {
   const report = useAuditStore((state) => state.report);
   const analysis = useAnalysis(report);
@@ -19,8 +31,8 @@ export function AiAnalysisPanel() {
   return (
     <SectionPanel title="AI Analysis" eyebrow="Gemini orchestration">
       {!report ? (
-        <p className="text-muted text-sm leading-6">Run an audit to generate an AI analysis.</p>
-      ) : analysis.isPending ? (
+        <p className="text-muted text-sm leading-6">Run an audit first, then generate an AI analysis here.</p>
+      ) : analysis.isFetching ? (
         <div className="space-y-3" aria-hidden>
           <div className="h-4 w-3/4 animate-pulse rounded bg-white/5" />
           <div className="h-4 w-full animate-pulse rounded bg-white/5" />
@@ -31,16 +43,24 @@ export function AiAnalysisPanel() {
           <p className="text-bad text-sm font-medium">
             {analysis.error instanceof Error ? analysis.error.message : "Analysis failed"}
           </p>
-          <Button onClick={() => analysis.refetch()} variant="outline" size="sm">
+          <Button onClick={() => analysis.generate()} variant="outline" size="sm">
             Retry
           </Button>
         </div>
       ) : result ? (
         <div className="text-muted space-y-5 text-sm leading-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusPill tone={result.source === "live" ? "good" : "neutral"}>
-              {result.source === "live" ? "Gemini" : "Stub analysis"}
-            </StatusPill>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusPill tone={result.source === "live" ? "good" : "neutral"}>
+                {result.source === "live" ? "Gemini" : "Stub analysis"}
+              </StatusPill>
+              {formatWhen(analysis.generatedAt) ? (
+                <span className="text-faint text-xs">cached · {formatWhen(analysis.generatedAt)}</span>
+              ) : null}
+            </div>
+            <Button onClick={() => analysis.regenerate()} variant="outline" size="sm">
+              Regenerate
+            </Button>
           </div>
 
           <p className="text-ink">{result.summary}</p>
@@ -119,7 +139,14 @@ export function AiAnalysisPanel() {
             </div>
           )}
         </div>
-      ) : null}
+      ) : (
+        <div className="space-y-3">
+          <p className="text-muted text-sm leading-6">
+            Generate an AI breakdown of this report — summary, root causes, and code-level fixes.
+          </p>
+          <Button onClick={() => analysis.generate()}>Generate AI analysis</Button>
+        </div>
+      )}
     </SectionPanel>
   );
 }
