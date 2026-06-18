@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
@@ -30,6 +31,17 @@ export function ReportHistory() {
   const clear = useHistoryStore((state) => state.clear);
   const setReport = useAuditStore((state) => state.setReport);
   const requestAudit = useAuditStore((state) => state.requestAudit);
+  const router = useRouter();
+
+  // View/Re-run live on /reports; the report renders on the dashboard, so go there.
+  const view = (report: (typeof entries)[number]["report"]) => {
+    setReport(report);
+    router.push("/");
+  };
+  const rerun = (url: string, strategy: (typeof entries)[number]["strategy"]) => {
+    requestAudit(url, strategy);
+    router.push("/");
+  };
 
   const [query, setQuery] = useState("");
   const filtered = useMemo(() => {
@@ -79,14 +91,10 @@ export function ReportHistory() {
                       </p>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Button variant="outline" size="sm" onClick={() => setReport(entry.report)}>
+                      <Button variant="outline" size="sm" onClick={() => view(entry.report)}>
                         View
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => requestAudit(entry.url, entry.strategy)}
-                      >
+                      <Button variant="outline" size="sm" onClick={() => rerun(entry.url, entry.strategy)}>
                         Re-run
                       </Button>
                       <Button
