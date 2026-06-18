@@ -1,10 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
-import { useAuditStore } from "@/src/features/audit/store";
+import { findReport, useAuditStore } from "@/src/features/audit/store";
+import { useHistoryStore } from "@/src/features/history/store";
 import { useKeysStore } from "@/src/features/settings/store";
 import { useAnalysis } from "../hooks/use-analysis";
 import type { Severity } from "../types";
@@ -26,8 +28,13 @@ function formatWhen(iso?: string): string | null {
 }
 
 export function AiAnalysisPanel() {
-  const report = useAuditStore((state) => state.report);
+  const url = useAuditStore((state) => state.url);
+  const strategy = useAuditStore((state) => state.strategy);
+  const entries = useHistoryStore((state) => state.entries);
   const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
+
+  // Analysis follows the current target's report — not stale data.
+  const report = useMemo(() => findReport(entries, url, strategy), [entries, url, strategy]);
   const analysis = useAnalysis(report);
   const result = analysis.data;
 
