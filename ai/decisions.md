@@ -46,3 +46,12 @@ ADR-lite. Newest first. Don't rewrite past entries — supersede with a new one.
 
 **Decision:** Group by feature (`src/features/<name>/`), normalize external API responses through adapters into a stable UI model, treat AI as a service layer.
 **Why:** Scalability, swappable analyzers/AI providers, testable boundaries. Core interview talking points.
+
+---
+
+## 2026-06-18 — DevLens rebrand: phase progress (1–5 done)
+
+**Decision:** "PerfLens AI" → **DevLens**. Executing a 7-phase rebrand/build spec (zinc+blue theme, Geist, Vercel/Linear aesthetic) on feature branches, merge-per-phase to main. Lighthouse desktop+mobile gate before every push; no auto-deploy.
+**Done:** P1 theme/shell (light+dark, next-themes), P2 nav + engine-status + BYOK gating, **P3 one-click pre-cached sample audits** (`src/features/audit/samples.ts`, no key needed), **P4 structured AI insight cards** (linked `AiInsight`: problem+fix+code, expand drawers; replaced flat topProblems/codeExamples/priorityMatrix; cache bumped to `devlens-analysis-cache-v2`), **P5 Architecture → React Flow graph** (`@xyflow/react`, `componentTree` gained `kind`+`dependsOn`, layered DAG, lazy-loaded).
+**Next:** P6 Code Review split-screen (original | suggestion), P7 GitHub Pipeline (real integration; currently placeholder).
+**Why:** Keep the versioned knowledge base in sync — ai/roadmap.md + status.md still use the old 12-step / PerfLens naming and are stale vs the shipped DevLens UI.
