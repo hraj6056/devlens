@@ -1,14 +1,21 @@
 import Link from "next/link";
 import { KeyRound } from "lucide-react";
 
-/** Empty state shown when a required API key is missing — points the user to Settings. */
+const PROVIDER: Record<string, { provider: string; credential: string }> = {
+  PageSpeed: { provider: "Google", credential: "API key" },
+  Gemini: { provider: "Google", credential: "API key" },
+  GitHub: { provider: "GitHub", credential: "token" },
+};
+
+/** Empty state shown when a required key/token is missing — points the user to Settings. */
 export function KeysRequired({
   engine,
   compact = false,
 }: {
-  engine: "PageSpeed" | "Gemini";
+  engine: "PageSpeed" | "Gemini" | "GitHub";
   compact?: boolean;
 }) {
+  const { provider, credential } = PROVIDER[engine] ?? { provider: engine, credential: "key" };
   return (
     <div
       className={`flex flex-col items-center justify-center text-center ${compact ? "py-6" : "panel px-6 py-12"}`}
@@ -16,10 +23,11 @@ export function KeysRequired({
       <div className="border-primary/30 bg-primary/10 grid size-12 place-items-center rounded-2xl border">
         <KeyRound className="text-primary size-6" strokeWidth={1.6} />
       </div>
-      <h2 className="font-display text-ink mt-4 text-lg font-semibold">{engine} key required</h2>
+      <h2 className="font-display text-ink mt-4 text-lg font-semibold">
+        {engine} {credential} required
+      </h2>
       <p className="text-muted mt-1.5 max-w-sm text-sm leading-6">
-        Add your {engine} API key to use this. It&apos;s stored only in your browser and sent directly to
-        Google.
+        {`Add your ${engine} ${credential} to use this. It's stored only in your browser and sent directly to ${provider}.`}
       </p>
       <Link
         href="/settings"

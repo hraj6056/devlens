@@ -8,7 +8,7 @@ import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { useKeysStore } from "../store";
 
 type Field = {
-  id: "pagespeedKey" | "geminiKey";
+  id: "pagespeedKey" | "geminiKey" | "githubToken";
   label: string;
   hint: string;
   link: string;
@@ -27,14 +27,21 @@ const FIELDS: Field[] = [
     hint: "Used for AI analysis, architecture, system design, and review.",
     link: "https://aistudio.google.com/apikey",
   },
+  {
+    id: "githubToken",
+    label: "GitHub token (optional)",
+    hint: "Read-only PAT for the Pipeline — list repos and PRs. Needs `repo` (or public_repo) scope.",
+    link: "https://github.com/settings/tokens/new?scopes=repo&description=DevLens",
+  },
 ];
 
 export function ApiKeysForm() {
   const pagespeedKey = useKeysStore((s) => s.pagespeedKey);
   const geminiKey = useKeysStore((s) => s.geminiKey);
+  const githubToken = useKeysStore((s) => s.githubToken);
   const setKeys = useKeysStore((s) => s.setKeys);
   const clearKeys = useKeysStore((s) => s.clearKeys);
-  const values = { pagespeedKey, geminiKey };
+  const values = { pagespeedKey, geminiKey, githubToken };
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
 
   return (
