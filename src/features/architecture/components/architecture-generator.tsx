@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
@@ -8,6 +9,12 @@ import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useKeysStore } from "@/src/features/settings/store";
 import { useArchitecture } from "../hooks/use-architecture";
+
+// React Flow is heavy and touches `window` — load it only on the client, after a plan exists.
+const ArchitectureGraph = dynamic(() => import("./architecture-graph").then((m) => m.ArchitectureGraph), {
+  ssr: false,
+  loading: () => <div className="skeleton h-[460px] w-full rounded-lg" aria-hidden />,
+});
 
 const EXAMPLES = ["Build a Kanban board", "Build a Netflix homepage", "Build a real-time chat panel"];
 
@@ -89,15 +96,29 @@ export function ArchitectureGenerator() {
             </pre>
           </SectionPanel>
 
-          <SectionPanel title="Component Tree" eyebrow="UI composition">
-            <ul className="space-y-2">
-              {plan.componentTree.map((node) => (
-                <li key={node.name} className="border-line rounded-md border p-3">
-                  <p className="text-ink font-mono text-sm font-semibold">{node.name}</p>
-                  <p className="text-muted mt-1 text-sm">{node.description}</p>
-                </li>
-              ))}
-            </ul>
+          <SectionPanel title="Component Graph" eyebrow="Dependency map">
+            {plan.componentTree.length > 0 ? (
+              <div className="space-y-4">
+                <ArchitectureGraph tree={plan.componentTree} />
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {plan.componentTree.map((node) => (
+                    <li key={node.name} className="border-line rounded-md border p-3">
+                      <div className="flex items-center gap-2">
+                        <p className="text-ink min-w-0 truncate font-mono text-sm font-semibold">
+                          {node.name}
+                        </p>
+                        <span className="text-faint shrink-0 font-mono text-[10px] tracking-wider uppercase">
+                          {node.kind}
+                        </span>
+                      </div>
+                      <p className="text-muted mt-1 text-sm">{node.description}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="text-muted text-sm">No components in this plan.</p>
+            )}
           </SectionPanel>
 
           <SectionPanel title="State Management" eyebrow="Server vs UI">

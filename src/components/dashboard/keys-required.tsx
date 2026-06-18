@@ -16,7 +16,7 @@ export function KeysRequired({
       <div className="border-primary/30 bg-primary/10 grid size-12 place-items-center rounded-2xl border">
         <KeyRound className="text-primary size-6" strokeWidth={1.6} />
       </div>
-      <h3 className="font-display text-ink mt-4 text-lg font-semibold">{engine} key required</h3>
+      <h2 className="font-display text-ink mt-4 text-lg font-semibold">{engine} key required</h2>
       <p className="text-muted mt-1.5 max-w-sm text-sm leading-6">
         Add your {engine} API key to use this. It&apos;s stored only in your browser and sent directly to
         Google.

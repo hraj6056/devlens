@@ -1,6 +1,12 @@
+export type NodeKind = "page" | "component" | "hook" | "store" | "service" | "type";
+
 export type ComponentNode = {
   name: string;
+  /** Architectural role — drives graph color/grouping. */
+  kind: NodeKind;
   description: string;
+  /** Names of other nodes this one renders or consumes (graph edges). */
+  dependsOn: string[];
 };
 
 export type HookSpec = {

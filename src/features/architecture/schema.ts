@@ -7,7 +7,14 @@ import { z } from "zod";
 export const architecturePlanModelSchema = z.object({
   requirements: z.array(z.string()),
   folderStructure: z.string(),
-  componentTree: z.array(z.object({ name: z.string(), description: z.string() })),
+  componentTree: z.array(
+    z.object({
+      name: z.string(),
+      kind: z.enum(["page", "component", "hook", "store", "service", "type"]),
+      description: z.string(),
+      dependsOn: z.array(z.string()),
+    }),
+  ),
   stateManagement: z.string(),
   apiLayer: z.array(z.string()),
   hooks: z.array(z.object({ name: z.string(), purpose: z.string() })),

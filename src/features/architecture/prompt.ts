@@ -12,7 +12,7 @@ export function buildArchitecturePrompt(description: string): string {
     "{",
     '  "requirements": string[] (functional + non-functional),',
     '  "folderStructure": string (a text tree under src/features/<name>/, use newlines and indentation),',
-    '  "componentTree": [{ "name": string, "description": string }],',
+    '  "componentTree": [{ "name": string, "kind": "page"|"component"|"hook"|"store"|"service"|"type", "description": string, "dependsOn": string[] }],',
     '  "stateManagement": string (what is server state vs UI state, and where it lives),',
     '  "apiLayer": string[] (endpoints/route handlers, adapters, data flow),',
     '  "hooks": [{ "name": string, "purpose": string }],',
@@ -21,5 +21,6 @@ export function buildArchitecturePrompt(description: string): string {
     '  "performanceConsiderations": string[] (rendering, code-splitting, caching)',
     "}",
     "BE SPECIFIC to this exact feature — name real components (PascalCase), real hooks (useX), real file paths, and concrete libraries/APIs. Avoid generic placeholders like 'Item' or 'Component'; use names derived from the feature. Note which components are Server vs Client. Prefer 3-7 items per array.",
+    "For componentTree, model the real dependency graph: include the top-level page/route, its components, the hooks/stores they use, and any service/type nodes. `dependsOn` must reference OTHER nodes' exact `name` values (a parent lists the children it renders and the hooks/stores it consumes). The page node typically has no incoming edges. 6-12 nodes is ideal.",
   ].join("\n");
 }
