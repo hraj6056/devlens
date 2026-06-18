@@ -29,17 +29,20 @@ export function ReportHistory() {
   const entries = useHistoryStore((state) => state.entries);
   const remove = useHistoryStore((state) => state.remove);
   const clear = useHistoryStore((state) => state.clear);
-  const setReport = useAuditStore((state) => state.setReport);
-  const requestAudit = useAuditStore((state) => state.requestAudit);
+  const setUrl = useAuditStore((state) => state.setUrl);
+  const setStrategy = useAuditStore((state) => state.setStrategy);
+  const requestRun = useAuditStore((state) => state.requestRun);
   const router = useRouter();
 
   // View/Re-run live on /reports; the report renders on the dashboard, so go there.
-  const view = (report: (typeof entries)[number]["report"]) => {
-    setReport(report);
+  // Setting url+strategy makes the dashboard derive (and show) that target's report.
+  const view = (url: string, strategy: (typeof entries)[number]["strategy"]) => {
+    setUrl(url);
+    setStrategy(strategy);
     router.push("/");
   };
   const rerun = (url: string, strategy: (typeof entries)[number]["strategy"]) => {
-    requestAudit(url, strategy);
+    requestRun(url, strategy);
     router.push("/");
   };
 
@@ -91,7 +94,7 @@ export function ReportHistory() {
                       </p>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Button variant="outline" size="sm" onClick={() => view(entry.report)}>
+                      <Button variant="outline" size="sm" onClick={() => view(entry.url, entry.strategy)}>
                         View
                       </Button>
                       <Button variant="outline" size="sm" onClick={() => rerun(entry.url, entry.strategy)}>

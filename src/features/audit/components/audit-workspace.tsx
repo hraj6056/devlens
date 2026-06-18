@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,8 @@ import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useKeysStore } from "@/src/features/settings/store";
 import { useAudit } from "../hooks/use-audit";
-import { useAuditStore } from "../store";
+import { auditUrlSchema } from "../schema";
+import { findReport, useAuditStore } from "../store";
 import type { AuditStrategy } from "../types";
 
 // recharts is heavy — lazy-load it (and only on the dashboard, after an audit).
@@ -21,42 +22,48 @@ const VitalsChart = dynamic(() => import("./vitals-chart").then((m) => m.VitalsC
   loading: () => <div className="skeleton h-40 rounded-md" aria-hidden />,
 });
 
-const DEFAULT_URL = "https://example.com";
-
 export function AuditWorkspace() {
-  const [url, setUrl] = useState(DEFAULT_URL);
-  const [strategy, setStrategy] = useState<AuditStrategy>("mobile");
-  const audit = useAudit();
-  const { mutate } = audit;
+  const url = useAuditStore((state) => state.url);
+  const strategy = useAuditStore((state) => state.strategy);
+  const setUrl = useAuditStore((state) => state.setUrl);
+  const setStrategy = useAuditStore((state) => state.setStrategy);
+  const runNonce = useAuditStore((state) => state.runNonce);
 
-  // The displayed report lives in the store so other islands (AI panel, history "view") can drive it.
-  const report = useAuditStore((state) => state.report);
-  const setReport = useAuditStore((state) => state.setReport);
-  const request = useAuditStore((state) => state.request);
+  const entries = useHistoryStore((state) => state.entries);
   const addToHistory = useHistoryStore((state) => state.add);
   const hasPageSpeed = useKeysStore((state) => state.pagespeedKey.trim().length > 0);
 
-  // On a successful audit, publish the report and save it to history.
-  useEffect(() => {
-    if (!audit.data) return;
-    setReport(audit.data);
-    addToHistory(audit.data);
-  }, [audit.data, setReport, addToHistory]);
+  const audit = useAudit();
+  const { mutate } = audit;
 
-  // External re-run requests (e.g. from history) drive the form and trigger a fetch.
+  // The report shown is derived from the current target (url + strategy) and saved
+  // history — so changing the URL/device surfaces that target's last report, and a
+  // half-typed/unseen URL shows nothing.
+  const report = useMemo(() => findReport(entries, url, strategy), [entries, url, strategy]);
+
+  // Persist completed audits; the derived report then reflects the new run.
+  useEffect(() => {
+    if (audit.data) addToHistory(audit.data);
+  }, [audit.data, addToHistory]);
+
+  // History "Re-run" bumps runNonce — fire an audit for the (now-updated) target.
   const lastNonce = useRef(0);
   useEffect(() => {
-    if (!request || request.nonce === lastNonce.current) return;
-    lastNonce.current = request.nonce;
-    setUrl(request.url);
-    setStrategy(request.strategy);
-    mutate({ url: request.url, strategy: request.strategy });
-  }, [request, mutate]);
+    if (runNonce === lastNonce.current) return;
+    lastNonce.current = runNonce;
+    const { url: u, strategy: s } = useAuditStore.getState();
+    const parsed = auditUrlSchema.safeParse(u);
+    if (parsed.success) mutate({ url: parsed.data, strategy: s });
+  }, [runNonce, mutate]);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    mutate({ url, strategy });
+    const parsed = auditUrlSchema.safeParse(url);
+    if (parsed.success) mutate({ url: parsed.data, strategy });
   }
+
+  const urlValid = auditUrlSchema.safeParse(url).success;
+  const showUrlError = url.trim().length > 0 && !urlValid;
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
@@ -79,7 +86,7 @@ export function AuditWorkspace() {
               ) : null}
             </div>
             <h2 className="font-display text-ink mt-2 text-2xl font-semibold tracking-tight break-words sm:text-3xl">
-              {report?.url ?? "Run your first audit"}
+              {url.trim() || "Run your first audit"}
             </h2>
             <p className="text-muted mt-2 max-w-xl text-sm leading-6 break-words">
               One workspace for frontend audits, AI explanations, optimization plans, and report history.
@@ -98,8 +105,10 @@ export function AuditWorkspace() {
               className="h-10"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              type="url"
-              required
+              type="text"
+              inputMode="url"
+              aria-invalid={showUrlError}
+              placeholder="https://example.com"
             />
             <div className="flex items-center gap-2">
               <Select value={strategy} onValueChange={(value) => setStrategy(value as AuditStrategy)}>
@@ -115,10 +124,13 @@ export function AuditWorkspace() {
                   <SelectItem value="desktop">Desktop</SelectItem>
                 </SelectContent>
               </Select>
-              <Button type="submit" disabled={audit.isPending} className="h-10 flex-1">
+              <Button type="submit" disabled={audit.isPending || !urlValid} className="h-10 flex-1">
                 {audit.isPending ? "Running Lighthouse…" : "Run audit"}
               </Button>
             </div>
+            {showUrlError ? (
+              <p className="text-bad text-xs">Enter a valid http(s) URL (public host).</p>
+            ) : null}
           </form>
         </div>
       </div>
@@ -129,7 +141,7 @@ export function AuditWorkspace() {
         </div>
       ) : null}
 
-      {audit.isPending && !report ? (
+      {audit.isPending ? (
         <AuditSkeleton />
       ) : report ? (
         <div className="space-y-4 sm:space-y-6">
