@@ -5,16 +5,15 @@ import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { MetricRing } from "@/src/components/dashboard/metric-ring";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useHistoryStore } from "@/src/features/history/store";
-import { useKeysStore } from "@/src/features/settings/store";
 import { useAudit } from "../hooks/use-audit";
 import { auditUrlSchema } from "../schema";
 import { findReport, useAuditStore } from "../store";
 import type { AuditStrategy } from "../types";
+import { Onboarding } from "./onboarding";
 
 // recharts is heavy — lazy-load it (and only on the dashboard, after an audit).
 const VitalsChart = dynamic(() => import("./vitals-chart").then((m) => m.VitalsChart), {
@@ -31,7 +30,6 @@ export function AuditWorkspace() {
 
   const entries = useHistoryStore((state) => state.entries);
   const addToHistory = useHistoryStore((state) => state.add);
-  const hasPageSpeed = useKeysStore((state) => state.pagespeedKey.trim().length > 0);
 
   const audit = useAudit();
   const { mutate } = audit;
@@ -242,9 +240,9 @@ export function AuditWorkspace() {
             )}
           </SectionPanel>
         </div>
-      ) : !hasPageSpeed ? (
-        <KeysRequired engine="PageSpeed" />
-      ) : null}
+      ) : (
+        <Onboarding />
+      )}
     </div>
   );
 }
