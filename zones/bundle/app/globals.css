@@ -1,0 +1,8 @@
+/* Reuse the host's theme (it already pulls in Tailwind + @theme tokens). */
+@import "../../../app/globals.css";
+
+/* This zone renders shared components that live in the host repo, so register
+   those directories as Tailwind content sources — auto-detection is rooted at
+   this app and would otherwise miss the classes used over there. */
+@source "../../../src";
+@source "../../../components";

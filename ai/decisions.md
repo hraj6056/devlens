@@ -64,3 +64,14 @@ ADR-lite. Newest first. Don't rewrite past entries — supersede with a new one.
 **P7 GitHub Pipeline (real, backend-free):** GitHub PAT added to BYOK keys store + Settings; `src/features/pipeline` does client-direct GitHub REST (repos + open PRs, mapped error codes) via TanStack Query; generates a ready `.github/workflows/devlens-audit.yml` (treosh/lighthouse-ci-action, mobile/desktop, repo default branch) + optional lighthouserc.json. `KeysRequired` generalized (token/key, GitHub/Google).
 **Status:** all 7 DevLens rebrand/build phases shipped. App stays fully static/SSG, BYOK client-direct, no backend.
 **Why:** keep versioned KB current; ai/roadmap.md + status.md still use old PerfLens 12-step naming (stale vs shipped DevLens UI) — rewrite them next if KB accuracy matters.
+
+---
+
+## 2026-06-19 — Micro-frontend experiment: Multi-Zones (Bundle Analyzer)
+
+**Decision:** Explore micro-frontends via **Next.js Multi-Zones** (not Module Federation). Carve the **Bundle Analyzer** into its own Next app (`zones/bundle`, `basePath:/bundle`); the host proxies `/bundle/*` to it via `rewrites()`. POC only — runs/builds locally, not deployed.
+**Why Multi-Zones:** native to Next 16 App Router + Turbopack + static SSG; Module Federation's App Router support is immature. Bundle Analyzer is the cleanest carve-out — local-only, no shared AI/keys/store, no cross-feature soft-nav needed.
+**Shared code without a monorepo:** the zone sets `turbopack.root` to the repo root + aliases `@/*`→`../../*`, importing the host's feature source/UI/theme/Providers and reusing the host `node_modules`. Documents the docs' "share via monorepo/package" point without restructuring.
+**Cross-zone nav:** plain `<a>` (hard nav); sidebar Bundle item flagged `external`. Removed the host `app/bundle` route so the rewrite isn't shadowed.
+**Verified:** host :3000 proxies → zone :3001; both prod-build clean; Lighthouse host / 100/100/96/100, zone /bundle 100/100/100/100 (zone has no analytics → BP 100).
+**Tradeoffs / next:** hard-reload across zones; as zones grow, move to a real workspace (apps/* + packages/ui) or published package. Deploy would need a 2nd Vercel project + `BUNDLE_ZONE_DOMAIN`. See [`zones/README.md`](../zones/README.md).

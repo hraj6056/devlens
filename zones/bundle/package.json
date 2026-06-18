@@ -1,0 +1,11 @@
+{
+  "name": "devlens-zone-bundle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-zones micro-frontend: the Bundle Analyzer, served under /bundle. Reuses the host repo's source + node_modules (shared turbopack root).",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001"
+  }
+}

@@ -15,11 +15,18 @@ import {
 } from "lucide-react";
 
 type Group = "Analyze" | "Design" | "Workspace";
-type NavItem = { label: string; href: string; icon: LucideIcon; group: Group };
+type NavItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  group: Group;
+  /** Lives in a different multi-zones app → hard-navigate via <a>, not <Link>. */
+  external?: boolean;
+};
 
 const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", group: "Analyze", icon: LayoutDashboard },
-  { label: "Bundle Analyzer", href: "/bundle", group: "Analyze", icon: Package },
+  { label: "Bundle Analyzer", href: "/bundle", group: "Analyze", icon: Package, external: true },
   { label: "Architecture", href: "/architecture", group: "Design", icon: Boxes },
   { label: "System Design", href: "/system-design", group: "Design", icon: Workflow },
   { label: "Code Review", href: "/review", group: "Design", icon: Code2 },
@@ -51,16 +58,11 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             {NAV.filter((item) => item.group === group).map((item) => {
               const active = isActive(item.href, pathname);
               const Icon = item.icon;
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
-                  className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    active ? "text-ink bg-fill" : "text-muted hover:text-ink hover:bg-fill"
-                  }`}
-                >
+              const className = `group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                active ? "text-ink bg-fill" : "text-muted hover:text-ink hover:bg-fill"
+              }`;
+              const inner = (
+                <>
                   {active ? (
                     <span className="bg-primary absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-full shadow-[0_0_8px_var(--color-accent-glow)]" />
                   ) : null}
@@ -69,6 +71,23 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     strokeWidth={1.8}
                   />
                   {item.label}
+                </>
+              );
+              // Cross-zone links must be a plain <a> (hard nav) — <Link> would
+              // prefetch/soft-navigate within the host app and break.
+              return item.external ? (
+                <a key={item.label} href={item.href} onClick={onNavigate} className={className}>
+                  {inner}
+                </a>
+              ) : (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={className}
+                >
+                  {inner}
                 </Link>
               );
             })}

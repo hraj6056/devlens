@@ -14,6 +14,10 @@ function gitSha(): string {
   }
 }
 
+// Multi-zones: the Bundle Analyzer is served by a separate Next app (zones/bundle)
+// under /bundle. Route /bundle/* to that zone's domain. Locally it's :3001.
+const BUNDLE_ZONE = process.env.BUNDLE_ZONE_DOMAIN ?? "http://localhost:3001";
+
 const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
@@ -21,6 +25,14 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version,
     NEXT_PUBLIC_GIT_SHA: gitSha(),
+  },
+  async rewrites() {
+    return [
+      { source: "/bundle", destination: `${BUNDLE_ZONE}/bundle` },
+      // The zone uses basePath "/bundle", so its pages AND assets (/bundle/_next/*)
+      // all live under /bundle — one rule forwards everything.
+      { source: "/bundle/:path*", destination: `${BUNDLE_ZONE}/bundle/:path*` },
+    ];
   },
 };
 
