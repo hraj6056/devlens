@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EngineStatus } from "./engine-status";
 import { MobileNav } from "./mobile-nav";
 import { NewAuditButton } from "./new-audit-button";
 import { SidebarNav } from "./sidebar-nav";
@@ -33,13 +34,7 @@ export function AppShell({
 
         <SidebarNav />
 
-        <div className="border-line-soft mt-auto rounded-lg border bg-white/[0.02] p-3">
-          <div className="flex items-center gap-2">
-            <span className="bg-good size-2 animate-pulse rounded-full shadow-[0_0_8px_#57e08f]" />
-            <p className="text-muted font-mono text-[11px]">PageSpeed · Gemini</p>
-          </div>
-          <p className="text-faint mt-1 text-[11px]">Live engines connected</p>
-        </div>
+        <EngineStatus />
       </aside>
 
       <div className="relative z-[1] lg:pl-64">

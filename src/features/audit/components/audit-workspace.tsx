@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { MetricRing } from "@/src/components/dashboard/metric-ring";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useHistoryStore } from "@/src/features/history/store";
+import { useKeysStore } from "@/src/features/settings/store";
 import { useAudit } from "../hooks/use-audit";
 import { useAuditStore } from "../store";
 import type { AuditStrategy } from "../types";
@@ -33,6 +34,7 @@ export function AuditWorkspace() {
   const setReport = useAuditStore((state) => state.setReport);
   const request = useAuditStore((state) => state.request);
   const addToHistory = useHistoryStore((state) => state.add);
+  const hasPageSpeed = useKeysStore((state) => state.pagespeedKey.trim().length > 0);
 
   // On a successful audit, publish the report and save it to history.
   useEffect(() => {
@@ -228,24 +230,9 @@ export function AuditWorkspace() {
             )}
           </SectionPanel>
         </div>
-      ) : (
-        <EmptyState />
-      )}
-    </div>
-  );
-}
-
-function EmptyState() {
-  return (
-    <div className="panel flex flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="border-accent/30 bg-accent/10 grid size-14 place-items-center rounded-2xl border">
-        <Search className="text-accent size-7" strokeWidth={1.6} />
-      </div>
-      <h3 className="font-display text-ink mt-4 text-lg font-semibold">Ready when you are</h3>
-      <p className="text-muted mt-1.5 max-w-sm text-sm leading-6">
-        Enter a URL above and run an audit. Scores, Core Web Vitals, opportunities, and an AI breakdown appear
-        here.
-      </p>
+      ) : !hasPageSpeed ? (
+        <KeysRequired engine="PageSpeed" />
+      ) : null}
     </div>
   );
 }

@@ -3,14 +3,17 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useKeysStore } from "@/src/features/settings/store";
 import { useArchitecture } from "../hooks/use-architecture";
 
 const EXAMPLES = ["Build a Kanban board", "Build a Netflix homepage", "Build a real-time chat panel"];
 
 export function ArchitectureGenerator() {
   const [description, setDescription] = useState("");
+  const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
   const architecture = useArchitecture();
   const { mutate } = architecture;
   const plan = architecture.data;
@@ -19,6 +22,14 @@ export function ArchitectureGenerator() {
     event.preventDefault();
     const value = description.trim();
     if (value.length >= 3) mutate(value);
+  }
+
+  if (!hasGemini) {
+    return (
+      <div className="mx-auto w-full max-w-4xl min-w-0">
+        <KeysRequired engine="Gemini" />
+      </div>
+    );
   }
 
   return (

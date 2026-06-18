@@ -1,9 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAuditStore } from "@/src/features/audit/store";
+import { useKeysStore } from "@/src/features/settings/store";
 import { useAnalysis } from "../hooks/use-analysis";
 import type { Severity } from "../types";
 
@@ -25,6 +27,7 @@ function formatWhen(iso?: string): string | null {
 
 export function AiAnalysisPanel() {
   const report = useAuditStore((state) => state.report);
+  const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
   const analysis = useAnalysis(report);
   const result = analysis.data;
 
@@ -32,6 +35,8 @@ export function AiAnalysisPanel() {
     <SectionPanel title="AI Analysis" eyebrow="Gemini orchestration">
       {!report ? (
         <p className="text-muted text-sm leading-6">Run an audit first, then generate an AI analysis here.</p>
+      ) : !hasGemini ? (
+        <KeysRequired engine="Gemini" compact />
       ) : analysis.isFetching ? (
         <div className="space-y-3" aria-hidden>
           <div className="h-4 w-3/4 animate-pulse rounded bg-white/5" />

@@ -3,19 +3,18 @@
 import { useMutation } from "@tanstack/react-query";
 import { generateStructured } from "@/src/lib/gemini-browser";
 import { useKeysStore } from "@/src/features/settings/store";
-import { buildStubDesign } from "../data";
 import { buildSystemDesignPrompt } from "../prompt";
 import { systemDesignModelSchema } from "../schema";
 import type { SystemDesign } from "../types";
 
-/** Generates a frontend system design via Gemini (BYOK) or a stub when no key is set. */
+/** Generates a frontend system design via Gemini (BYOK); requires a key. */
 export function useSystemDesign() {
   const geminiKey = useKeysStore((state) => state.geminiKey);
 
   return useMutation<SystemDesign, Error, string>({
     mutationFn: async (description) => {
       const key = geminiKey.trim();
-      if (!key) return buildStubDesign(description);
+      if (!key) throw new Error("Add your Gemini key in Settings to generate a design.");
       const model = await generateStructured(
         buildSystemDesignPrompt(description),
         systemDesignModelSchema,

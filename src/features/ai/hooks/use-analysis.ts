@@ -5,7 +5,6 @@ import { generateStructured } from "@/src/lib/gemini-browser";
 import { useKeysStore } from "@/src/features/settings/store";
 import type { AuditReport } from "@/src/features/audit/types";
 import { useAnalysisCache } from "../cache";
-import { buildStubAnalysis } from "../data";
 import { buildAnalysisPrompt } from "../prompt";
 import { aiAnalysisModelSchema } from "../schema";
 import type { AiAnalysis } from "../types";
@@ -42,12 +41,11 @@ export function useAnalysis(report: AuditReport | null) {
 
       const target = report as AuditReport;
       const key = geminiKey.trim();
-      const analysis = key
-        ? {
-            source: "live" as const,
-            ...(await generateStructured(buildAnalysisPrompt(target), aiAnalysisModelSchema, key)),
-          }
-        : buildStubAnalysis(target);
+      if (!key) throw new Error("Add your Gemini key in Settings to generate analysis.");
+      const analysis: AiAnalysis = {
+        source: "live",
+        ...(await generateStructured(buildAnalysisPrompt(target), aiAnalysisModelSchema, key)),
+      };
       save(cacheKey, analysis);
       return analysis;
     },

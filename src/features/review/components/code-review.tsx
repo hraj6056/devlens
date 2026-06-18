@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useKeysStore } from "@/src/features/settings/store";
 import { useReview } from "../hooks/use-review";
 import type { ReviewSeverity } from "../types";
 
@@ -35,6 +37,7 @@ function scoreColor(score: number) {
 
 export function CodeReview() {
   const [code, setCode] = useState("");
+  const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
   const review = useReview();
   const { mutate } = review;
   const result = review.data;
@@ -43,6 +46,14 @@ export function CodeReview() {
     event.preventDefault();
     const value = code.trim();
     if (value.length >= 20) mutate(value);
+  }
+
+  if (!hasGemini) {
+    return (
+      <div className="mx-auto w-full max-w-4xl min-w-0">
+        <KeysRequired engine="Gemini" />
+      </div>
+    );
   }
 
   return (

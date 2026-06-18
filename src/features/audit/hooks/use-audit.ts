@@ -3,7 +3,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useKeysStore } from "@/src/features/settings/store";
 import { runPageSpeed } from "../api/pagespeed-browser";
-import { buildStubReport } from "../data";
 import { auditUrlSchema } from "../schema";
 import type { AuditReport, AuditStrategy } from "../types";
 
@@ -14,7 +13,7 @@ type RunAuditInput = {
 
 /**
  * Drives the audit form. Calls Google PageSpeed directly with the user's key
- * (BYOK) when present; otherwise returns representative stub data.
+ * (BYOK); throws a clear error if the key is missing.
  */
 export function useAudit() {
   const pagespeedKey = useKeysStore((state) => state.pagespeedKey);
@@ -27,7 +26,7 @@ export function useAudit() {
       }
       const key = pagespeedKey.trim();
       if (!key) {
-        return buildStubReport(parsed.data, strategy, new Date().toISOString());
+        throw new Error("Add your Google PageSpeed key in Settings to run audits.");
       }
       return runPageSpeed(parsed.data, strategy, key);
     },

@@ -43,7 +43,8 @@ export function ApiKeysForm() {
         <p className="text-muted text-sm leading-6">
           Keys are stored only in this browser and sent{" "}
           <strong className="text-ink">directly to Google</strong> — they never pass through our servers.
-          Saved automatically; leave blank to use stub data.
+          Saved automatically. Both are required — audits and AI features stay disabled until their key is
+          added.
         </p>
 
         {FIELDS.map((field) => (

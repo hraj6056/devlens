@@ -12,8 +12,8 @@ type KeysStore = {
 
 /**
  * Bring-your-own-key store, persisted to localStorage. Keys live only in the
- * user's browser and are sent per-request to our API routes (never stored
- * server-side). The app falls back to stub data when a key is absent.
+ * user's browser and are sent directly to Google (never to our servers).
+ * Features prompt the user to add a key when one is absent.
  */
 export const useKeysStore = create<KeysStore>()(
   persist(

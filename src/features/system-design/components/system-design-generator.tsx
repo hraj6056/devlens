@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useKeysStore } from "@/src/features/settings/store";
 import { useSystemDesign } from "../hooks/use-system-design";
 import { MermaidDiagram } from "./mermaid-diagram";
 
@@ -25,6 +27,7 @@ function ListPanel({ title, items, eyebrow }: { title: string; items: string[]; 
 
 export function SystemDesignGenerator() {
   const [description, setDescription] = useState("");
+  const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
   const design = useSystemDesign();
   const { mutate } = design;
   const result = design.data;
@@ -33,6 +36,14 @@ export function SystemDesignGenerator() {
     event.preventDefault();
     const value = description.trim();
     if (value.length >= 3) mutate(value);
+  }
+
+  if (!hasGemini) {
+    return (
+      <div className="mx-auto w-full max-w-4xl min-w-0">
+        <KeysRequired engine="Gemini" />
+      </div>
+    );
   }
 
   return (

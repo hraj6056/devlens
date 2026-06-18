@@ -2,10 +2,12 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { useKeysStore } from "@/src/features/settings/store";
 
 export function NewAuditButton() {
   const router = useRouter();
   const pathname = usePathname();
+  const hasKeys = useKeysStore((s) => s.pagespeedKey.trim().length > 0 && s.geminiKey.trim().length > 0);
 
   function focusInput() {
     const el = document.getElementById("audit-url") as HTMLInputElement | null;
@@ -16,6 +18,11 @@ export function NewAuditButton() {
   }
 
   function handleClick() {
+    // No keys → send the user to Settings to add them first.
+    if (!hasKeys) {
+      router.push("/settings");
+      return;
+    }
     if (pathname !== "/") {
       router.push("/");
       // Wait for the dashboard route to mount before focusing the field.
