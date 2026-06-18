@@ -1,37 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import { Providers } from "@/src/components/providers";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-bricolage",
-  weight: ["600", "700"],
-  display: "swap",
-});
-
-const sans = Hanken_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-hanken",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-  display: "swap",
-  preload: false,
-});
-
 export const metadata: Metadata = {
-  title: "PerfLens AI — Frontend intelligence platform",
-  description: "AI-powered frontend audits, performance analysis, architecture, and code review.",
+  title: "DevLens — Frontend engineering observatory",
+  description: "Audits, AI analysis, architecture, and code review for frontend engineers.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#07080a",
 };
 
 export default function RootLayout({
@@ -40,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full ${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`h-full ${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="grid-overlay flex min-h-full flex-col">
         <Providers>{children}</Providers>
       </body>

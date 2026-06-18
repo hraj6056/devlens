@@ -29,10 +29,10 @@ function severityTone(severity: ReviewSeverity) {
 }
 
 function scoreColor(score: number) {
-  if (score >= 90) return "#57e08f";
-  if (score >= 70) return "#c5f64e";
-  if (score >= 50) return "#ffc043";
-  return "#ff647c";
+  if (score >= 90) return "#22c55e";
+  if (score >= 70) return "#3b82f6";
+  if (score >= 50) return "#f59e0b";
+  return "#ef4444";
 }
 
 export function CodeReview() {
@@ -102,7 +102,7 @@ export function CodeReview() {
               <div
                 className="grid size-20 shrink-0 place-items-center rounded-full"
                 style={{
-                  background: `conic-gradient(${scoreColor(result.score)} ${result.score * 3.6}deg, #20242b 0deg)`,
+                  background: `conic-gradient(${scoreColor(result.score)} ${result.score * 3.6}deg, var(--secondary) 0deg)`,
                 }}
                 aria-label={`Score ${result.score}`}
               >
@@ -136,7 +136,7 @@ export function CodeReview() {
           </SectionPanel>
 
           <SectionPanel title="Improved Version" eyebrow="Rewrite">
-            <pre className="min-w-0 overflow-x-auto rounded-md bg-[#05060a] p-4 font-mono text-xs leading-6 text-slate-100">
+            <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
               <code>{result.improvedCode}</code>
             </pre>
           </SectionPanel>

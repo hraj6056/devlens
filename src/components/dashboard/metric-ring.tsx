@@ -5,7 +5,7 @@ type MetricRingProps = {
 };
 
 export function MetricRing({ score }: MetricRingProps) {
-  const color = score.value >= 90 ? "#57e08f" : score.value >= 50 ? "#ffc043" : "#ff647c";
+  const color = score.value >= 90 ? "#22c55e" : score.value >= 50 ? "#f59e0b" : "#ef4444";
   const glow = `${color}40`;
 
   return (
@@ -14,7 +14,7 @@ export function MetricRing({ score }: MetricRingProps) {
         <div
           className="grid size-16 place-items-center rounded-full sm:size-[68px]"
           style={{
-            background: `conic-gradient(${color} ${score.value * 3.6}deg, #20242b 0deg)`,
+            background: `conic-gradient(${color} ${score.value * 3.6}deg, var(--secondary) 0deg)`,
             boxShadow: `0 0 22px -4px ${glow}`,
           }}
           aria-label={`${score.label} score ${score.value}`}

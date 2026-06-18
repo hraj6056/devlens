@@ -26,7 +26,7 @@ export function EngineStatus() {
   return (
     <Link
       href="/settings"
-      className="border-line-soft hover:border-line mt-auto block rounded-lg border bg-white/[0.02] p-3 transition-colors"
+      className="border-line-soft hover:border-line bg-fill mt-auto block rounded-lg border p-3 transition-colors"
       suppressHydrationWarning
     >
       <div className="space-y-1.5" suppressHydrationWarning>

@@ -46,9 +46,9 @@ export function AiAnalysisPanel() {
         <KeysRequired engine="Gemini" compact />
       ) : analysis.isFetching ? (
         <div className="space-y-3" aria-hidden>
-          <div className="h-4 w-3/4 animate-pulse rounded bg-white/5" />
-          <div className="h-4 w-full animate-pulse rounded bg-white/5" />
-          <div className="h-20 w-full animate-pulse rounded bg-white/5" />
+          <div className="bg-fill h-4 w-3/4 animate-pulse rounded" />
+          <div className="bg-fill h-4 w-full animate-pulse rounded" />
+          <div className="bg-fill h-20 w-full animate-pulse rounded" />
         </div>
       ) : analysis.isError ? (
         <div className="space-y-3">
@@ -117,7 +117,7 @@ export function AiAnalysisPanel() {
                 {result.codeExamples.map((example) => (
                   <div key={example.title} className="min-w-0">
                     <p className="text-ink font-medium">{example.title}</p>
-                    <pre className="mt-1 min-w-0 overflow-x-auto rounded-md bg-[#05060a] p-3 font-mono text-xs leading-6 text-slate-100">
+                    <pre className="mt-1 min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-3 font-mono text-xs leading-6 text-[var(--code-fg)]">
                       <code>{example.code}</code>
                     </pre>
                   </div>

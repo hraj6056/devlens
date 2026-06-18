@@ -42,7 +42,7 @@ export function UsagePanel() {
                 {fmt(remaining ?? 0)} left of {fmt(budget)}
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
+            <div className="bg-fill h-1.5 overflow-hidden rounded-full">
               <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
             </div>
           </div>

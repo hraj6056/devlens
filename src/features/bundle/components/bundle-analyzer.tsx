@@ -14,7 +14,7 @@ function SizeBars({ items, max }: { items: { name: string; bytes: number }[]; ma
             <span className="text-ink min-w-0 truncate font-mono text-xs">{item.name}</span>
             <span className="text-faint shrink-0">{formatBytes(item.bytes)}</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
+          <div className="bg-fill h-1.5 overflow-hidden rounded-full">
             <div
               className="from-accent-dim to-accent h-full rounded-full bg-gradient-to-r"
               style={{

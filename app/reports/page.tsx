@@ -3,7 +3,7 @@ import { AppShell } from "@/src/components/dashboard/app-shell";
 import { ReportHistory } from "@/src/features/history/components/report-history";
 
 export const metadata: Metadata = {
-  title: "Reports · PerfLens AI",
+  title: "Reports · DevLens",
   description: "Saved audit history — search, view, re-run, and delete past audits.",
 };
 

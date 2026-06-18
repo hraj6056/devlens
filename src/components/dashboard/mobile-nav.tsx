@@ -42,10 +42,10 @@ export function MobileNav() {
                 <div className="flex items-center justify-between px-2">
                   <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-3">
                     <span className="bg-primary font-display text-primary-foreground grid size-9 place-items-center rounded-lg text-sm font-bold">
-                      PL
+                      DL
                     </span>
                     <span className="font-display text-ink text-[15px] font-semibold tracking-tight">
-                      PerfLens AI
+                      DevLens
                     </span>
                   </Link>
                   <button

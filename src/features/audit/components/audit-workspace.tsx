@@ -71,7 +71,7 @@ export function AuditWorkspace() {
       <div className="panel relative min-w-0 overflow-hidden p-5 sm:p-6">
         <div
           className="pointer-events-none absolute -top-24 -right-16 size-56 rounded-full opacity-60"
-          style={{ background: "radial-gradient(closest-side, rgba(197,246,78,0.12), transparent)" }}
+          style={{ background: "radial-gradient(closest-side, var(--accent-glow), transparent)" }}
         />
         <div className="relative grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1fr)_320px] 2xl:items-end">
           <div className="min-w-0">

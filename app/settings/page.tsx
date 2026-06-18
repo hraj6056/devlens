@@ -5,8 +5,8 @@ import { ApiKeysForm } from "@/src/features/settings/components/api-keys-form";
 import { UsagePanel } from "@/src/features/settings/components/usage-panel";
 
 export const metadata: Metadata = {
-  title: "Settings · PerfLens AI",
-  description: "Bring-your-own-key configuration for PerfLens AI.",
+  title: "Settings · DevLens",
+  description: "Bring-your-own-key configuration for DevLens.",
 };
 
 export default function SettingsPage() {
@@ -20,10 +20,10 @@ export default function SettingsPage() {
 
           <SectionPanel title="About" eyebrow="Platform">
             <p className="text-muted text-sm leading-6">
-              PerfLens AI is a frontend intelligence platform: audits, AI analysis, architecture and
-              system-design generation, React review, and bundle analysis — built feature-first on Next.js.
-              Audits use Google PageSpeed; AI features use Gemini, both called directly from your browser with
-              your own keys.
+              DevLens is a frontend intelligence platform: audits, AI analysis, architecture and system-design
+              generation, React review, and bundle analysis — built feature-first on Next.js. Audits use
+              Google PageSpeed; AI features use Gemini, both called directly from your browser with your own
+              keys.
             </p>
           </SectionPanel>
         </div>
