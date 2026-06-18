@@ -22,6 +22,6 @@ export function buildSystemDesignPrompt(description: string): string {
     '  "dataFlow": string (how data moves from source to UI),',
     '  "tradeoffs": [{ "choice": string, "tradeoff": string }]',
     "}",
-    "Be concrete to the requested system. 3-7 items per array. Ensure the Mermaid syntax parses.",
+    "BE SPECIFIC to this exact system — name real routes, components, caching keys, and concrete libraries/APIs (not generic placeholders). Tie each tradeoff to a decision you actually made for THIS system. 3-7 items per array. Ensure the Mermaid syntax parses.",
   ].join("\n");
 }

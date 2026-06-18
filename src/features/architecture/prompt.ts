@@ -20,6 +20,6 @@ export function buildArchitecturePrompt(description: string): string {
     '  "testingStrategy": string[] (what to test and how),',
     '  "performanceConsiderations": string[] (rendering, code-splitting, caching)',
     "}",
-    "Be concrete and specific to the requested feature. Prefer 3-7 items per array. Respect Server vs Client Component boundaries.",
+    "BE SPECIFIC to this exact feature — name real components (PascalCase), real hooks (useX), real file paths, and concrete libraries/APIs. Avoid generic placeholders like 'Item' or 'Component'; use names derived from the feature. Note which components are Server vs Client. Prefer 3-7 items per array.",
   ].join("\n");
 }

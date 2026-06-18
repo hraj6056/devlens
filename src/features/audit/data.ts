@@ -22,6 +22,10 @@ export const opportunities: Opportunity[] = [
     savings: "420 KB",
     affectedResources: 7,
     fix: "Split dashboard-only charts and defer the AI report panel until after audit results load.",
+    resources: [
+      { url: "/_next/static/chunks/vendor.js", detail: "210 KB" },
+      { url: "/_next/static/chunks/charts.js", detail: "140 KB" },
+    ],
   },
   {
     title: "Serve responsive images for report previews",
@@ -29,6 +33,10 @@ export const opportunities: Opportunity[] = [
     savings: "1.2s LCP",
     affectedResources: 4,
     fix: "Use Next image sizing with explicit dimensions for preview captures and thumbnails.",
+    resources: [
+      { url: "/images/preview-hero.png", detail: "380 KB, 1.2 s" },
+      { url: "/images/thumb-1.png", detail: "120 KB" },
+    ],
   },
   {
     title: "Reduce third-party script contention",
@@ -36,6 +44,7 @@ export const opportunities: Opportunity[] = [
     savings: "280 ms INP",
     affectedResources: 3,
     fix: "Move analytics to idle loading and keep the audit runner free of blocking scripts.",
+    resources: [{ url: "https://cdn.analytics.example/script.js", detail: "180 ms" }],
   },
 ];
 

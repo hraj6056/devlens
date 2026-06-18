@@ -13,12 +13,19 @@ export type CoreVital = {
   status: "Good" | "Needs work" | "Poor";
 };
 
+export type OpportunityResource = {
+  url: string;
+  detail?: string;
+};
+
 export type Opportunity = {
   title: string;
   priority: "High" | "Medium" | "Low";
   savings: string;
   affectedResources: number;
   fix: string;
+  /** The actual offending resources (URLs) from the audit — used to make AI output specific. */
+  resources: OpportunityResource[];
 };
 
 export type TimelinePoint = {

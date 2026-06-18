@@ -80,6 +80,30 @@ function toPriority(audit: LighthouseAudit): Opportunity["priority"] {
   return "Low";
 }
 
+function formatItemDetail(item: Record<string, unknown>): string | undefined {
+  const ms = typeof item.wastedMs === "number" ? `${Math.round(item.wastedMs)} ms` : null;
+  const bytes = typeof item.wastedBytes === "number" ? `${Math.round(item.wastedBytes / 1024)} KB` : null;
+  const detail = [bytes, ms].filter(Boolean).join(", ");
+  return detail || undefined;
+}
+
+/** Pull the actual offending resource URLs (with wasted bytes/ms) from a Lighthouse audit's items. */
+function extractResources(audit: LighthouseAudit, limit = 5): { url: string; detail?: string }[] {
+  const items = audit.details?.items;
+  if (!Array.isArray(items)) return [];
+  const resources: { url: string; detail?: string }[] = [];
+  for (const raw of items) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const item = raw as Record<string, unknown>;
+    const url =
+      typeof item.url === "string" ? item.url : typeof item.source === "string" ? item.source : null;
+    if (!url) continue;
+    resources.push({ url, detail: formatItemDetail(item) });
+    if (resources.length >= limit) break;
+  }
+  return resources;
+}
+
 function buildOpportunities(audits: Record<string, LighthouseAudit>, limit = 6): Opportunity[] {
   return Object.values(audits)
     .filter((audit) => audit.details?.type === "opportunity" && (audit.score ?? 1) < 0.9)
@@ -91,6 +115,7 @@ function buildOpportunities(audits: Record<string, LighthouseAudit>, limit = 6):
       savings: formatSavings(audit),
       affectedResources: Array.isArray(audit.details?.items) ? audit.details.items.length : 0,
       fix: audit.description ?? "",
+      resources: extractResources(audit),
     }));
 }
 

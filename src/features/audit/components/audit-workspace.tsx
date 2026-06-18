@@ -188,6 +188,25 @@ export function AuditWorkspace() {
                         </StatusPill>
                       </div>
                       <p className="text-muted mt-1.5 text-sm leading-6">{opportunity.fix}</p>
+                      {opportunity.resources.length > 0 ? (
+                        <ul className="mt-2 space-y-1">
+                          {opportunity.resources.map((resource) => (
+                            <li key={resource.url} className="flex min-w-0 items-baseline gap-2">
+                              <span
+                                className="text-faint min-w-0 truncate font-mono text-xs"
+                                title={resource.url}
+                              >
+                                {resource.url}
+                              </span>
+                              {resource.detail ? (
+                                <span className="text-warn shrink-0 font-mono text-[10px]">
+                                  {resource.detail}
+                                </span>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                     </div>
                     <div>
                       <p className="text-faint font-mono text-[10px] font-medium tracking-wider uppercase">
