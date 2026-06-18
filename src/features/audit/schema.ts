@@ -27,7 +27,9 @@ export const auditUrlSchema = z
   .string()
   .trim()
   .min(1, "URL is required")
-  .transform((value) => (/^https?:\/\//i.test(value) ? value : `https://${value}`))
+  // Prefix bare hosts with https://, but leave an explicit scheme intact so a
+  // non-http(s) scheme reaches (and is rejected by) the protocol guard below.
+  .transform((value) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`))
   .refine((value) => URL.canParse(value), { message: "Enter a valid URL" })
   .refine(
     (value) => {
