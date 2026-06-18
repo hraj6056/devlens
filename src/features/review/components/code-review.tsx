@@ -9,6 +9,7 @@ import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useKeysStore } from "@/src/features/settings/store";
 import { useReview } from "../hooks/use-review";
 import type { ReviewSeverity } from "../types";
+import { DiffView } from "./diff-view";
 
 const SAMPLE = `function UserList({ users }) {
   const [query, setQuery] = useState("");
@@ -37,6 +38,7 @@ function scoreColor(score: number) {
 
 export function CodeReview() {
   const [code, setCode] = useState("");
+  const [submitted, setSubmitted] = useState("");
   const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
   const review = useReview();
   const { mutate } = review;
@@ -45,7 +47,10 @@ export function CodeReview() {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = code.trim();
-    if (value.length >= 20) mutate(value);
+    if (value.length >= 20) {
+      setSubmitted(value);
+      mutate(value);
+    }
   }
 
   if (!hasGemini) {
@@ -57,7 +62,7 @@ export function CodeReview() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
+    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-4 sm:space-y-6">
       <SectionPanel title="React Code Review" eyebrow="Paste component → review">
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -135,10 +140,8 @@ export function CodeReview() {
             )}
           </SectionPanel>
 
-          <SectionPanel title="Improved Version" eyebrow="Rewrite">
-            <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
-              <code>{result.improvedCode}</code>
-            </pre>
+          <SectionPanel title="Improved Version" eyebrow="Original → suggestion">
+            <DiffView original={submitted} improved={result.improvedCode} />
           </SectionPanel>
 
           <SectionPanel title="Explanation" eyebrow="Why it's better">

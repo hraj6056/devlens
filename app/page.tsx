@@ -12,7 +12,7 @@ export default function Home() {
         >
           <AuditWorkspace />
 
-          <div className="min-w-0 lg:sticky lg:top-24">
+          <div className="min-w-0">
             <AiAnalysisPanel />
           </div>
         </section>
