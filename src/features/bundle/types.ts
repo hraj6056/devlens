@@ -9,6 +9,10 @@ export type DuplicatePackage = {
   locations: string[];
 };
 
+/** Messages exchanged with the analyzer web worker. */
+export type BundleWorkerRequest = { text: string };
+export type BundleWorkerResponse = { report: BundleReport } | { error: string };
+
 /** Deterministic analysis of a webpack/Next `stats.json` — stable UI model. */
 export type BundleReport = {
   totalBytes: number;

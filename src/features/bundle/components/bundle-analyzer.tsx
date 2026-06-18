@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
-import { analyzeStats, formatBytes } from "../analyzer";
-import { statsSchema } from "../schema";
-import type { BundleReport } from "../types";
+import { formatBytes } from "../analyzer";
+import { useBundleAnalysis } from "../use-bundle-analysis";
 
 function SizeBars({ items, max }: { items: { name: string; bytes: number }[]; max: number }) {
   return (
@@ -41,28 +39,11 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 export function BundleAnalyzer() {
-  const [report, setReport] = useState<BundleReport | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
+  const { report, error, isAnalyzing, fileName, analyze } = useBundleAnalysis();
 
-  async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file) return;
-    setError(null);
-    setReport(null);
-    setFileName(file.name);
-
-    try {
-      const json: unknown = JSON.parse(await file.text());
-      const parsed = statsSchema.safeParse(json);
-      if (!parsed.success || (!parsed.data.assets && !parsed.data.modules && !parsed.data.chunks)) {
-        setError("That doesn't look like a webpack stats.json (no assets/chunks/modules).");
-        return;
-      }
-      setReport(analyzeStats(parsed.data));
-    } catch {
-      setError("Could not parse the file as JSON.");
-    }
+    if (file) analyze(file);
   }
 
   const maxAsset = report?.largestAssets[0]?.bytes ?? 0;
@@ -82,7 +63,11 @@ export function BundleAnalyzer() {
             <input type="file" accept=".json,application/json" onChange={handleFile} className="sr-only" />
             Choose stats.json
           </label>
-          {fileName ? <p className="text-faint text-xs">Loaded: {fileName}</p> : null}
+          {fileName ? (
+            <p className="text-faint text-xs">
+              {isAnalyzing ? "Analyzing (in a background worker)…" : "Loaded:"} {fileName}
+            </p>
+          ) : null}
         </div>
       </SectionPanel>
 

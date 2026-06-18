@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { adaptiveStorage } from "@/src/lib/adaptive-storage";
 import type { AuditReport } from "@/src/features/audit/types";
 import type { HistoryEntry } from "./types";
 
@@ -38,6 +39,11 @@ export const useHistoryStore = create<HistoryStore>()(
       remove: (id) => set((state) => ({ entries: state.entries.filter((entry) => entry.id !== id) })),
       clear: () => set({ entries: [] }),
     }),
-    { name: "perflens-history" },
+    {
+      name: "perflens-history",
+      // Adaptive: small history stays in localStorage; large history (many full
+      // reports with resource lists) overflows to IndexedDB automatically.
+      storage: createJSONStorage(() => adaptiveStorage),
+    },
   ),
 );
