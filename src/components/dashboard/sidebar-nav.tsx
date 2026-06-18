@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import {
   Boxes,
   Code2,
-  FileText,
+  GitPullRequest,
+  History,
   LayoutDashboard,
   type LucideIcon,
   Package,
@@ -13,19 +14,21 @@ import {
   Workflow,
 } from "lucide-react";
 
-type NavItem = { label: string; href: string; icon: LucideIcon; group: "Analyze" | "Design" | "Workspace" };
+type Group = "Analyze" | "Design" | "Workspace";
+type NavItem = { label: string; href: string; icon: LucideIcon; group: Group };
 
 const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", group: "Analyze", icon: LayoutDashboard },
   { label: "Bundle Analyzer", href: "/bundle", group: "Analyze", icon: Package },
   { label: "Architecture", href: "/architecture", group: "Design", icon: Boxes },
   { label: "System Design", href: "/system-design", group: "Design", icon: Workflow },
-  { label: "React Review", href: "/review", group: "Design", icon: Code2 },
-  { label: "Reports", href: "/reports", group: "Workspace", icon: FileText },
+  { label: "Code Review", href: "/review", group: "Design", icon: Code2 },
+  { label: "History", href: "/reports", group: "Workspace", icon: History },
+  { label: "GitHub Pipeline", href: "/pipeline", group: "Workspace", icon: GitPullRequest },
   { label: "Settings", href: "/settings", group: "Workspace", icon: Settings },
 ];
 
-const GROUPS = ["Analyze", "Design", "Workspace"] as const;
+const GROUPS: Group[] = ["Analyze", "Design", "Workspace"];
 
 function isActive(href: string, pathname: string): boolean {
   // Same-page anchors (e.g. "/#reports") aren't a distinct route — never mark them active.
