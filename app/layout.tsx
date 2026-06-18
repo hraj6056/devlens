@@ -24,7 +24,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={`h-full ${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="grid-overlay flex min-h-full flex-col">
         <Providers>{children}</Providers>
-        {process.env.VERCEL ? <Analytics /> : null}
+        <Analytics />
       </body>
     </html>
   );
