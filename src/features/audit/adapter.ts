@@ -1,5 +1,14 @@
 import type { PageSpeedResponse, LighthouseAudit } from "./schema";
-import type { AuditReport, AuditScore, CoreVital, Opportunity, ScoreKey, TimelinePoint } from "./types";
+import type {
+  AuditReport,
+  AuditScore,
+  CoreVital,
+  Opportunity,
+  PerfDiagnostics,
+  RenderBlockingResource,
+  ScoreKey,
+  TimelinePoint,
+} from "./types";
 
 type NormalizeContext = {
   url: string;
@@ -119,6 +128,41 @@ function buildOpportunities(audits: Record<string, LighthouseAudit>, limit = 6):
     }));
 }
 
+/** Render-blocking scripts/styles (url + ms delay to first paint), worst first. */
+function buildRenderBlocking(audits: Record<string, LighthouseAudit>, limit = 8): RenderBlockingResource[] {
+  const items = audits["render-blocking-resources"]?.details?.items;
+  if (!Array.isArray(items)) return [];
+  const out: RenderBlockingResource[] = [];
+  for (const raw of items) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const item = raw as Record<string, unknown>;
+    if (typeof item.url !== "string") continue;
+    out.push({ url: item.url, wastedMs: typeof item.wastedMs === "number" ? Math.round(item.wastedMs) : 0 });
+  }
+  return out.sort((a, b) => b.wastedMs - a.wastedMs).slice(0, limit);
+}
+
+const numeric = (audit: LighthouseAudit | undefined): number =>
+  typeof audit?.numericValue === "number" ? Math.round(audit.numericValue) : 0;
+
+const savedBytes = (audit: LighthouseAudit | undefined): number =>
+  typeof audit?.details?.overallSavingsBytes === "number" ? Math.round(audit.details.overallSavingsBytes) : 0;
+
+/** JS/main-thread cost diagnostics from Lighthouse diagnostic audits. */
+function buildDiagnostics(audits: Record<string, LighthouseAudit>): PerfDiagnostics {
+  return {
+    renderBlocking: buildRenderBlocking(audits),
+    bootupTimeMs: numeric(audits["bootup-time"]),
+    mainThreadWorkMs: numeric(audits["mainthread-work-breakdown"]),
+    unusedJsBytes: savedBytes(audits["unused-javascript"]),
+    legacyJsBytes: savedBytes(audits["legacy-javascript"]),
+    thirdPartyMs:
+      typeof audits["third-party-summary"]?.details?.summary?.wastedMs === "number"
+        ? Math.round(audits["third-party-summary"].details.summary.wastedMs)
+        : 0,
+  };
+}
+
 /**
  * Normalize a raw PageSpeed Insights response into the stable UI model.
  * Pure: same input → same output. Swap this to support other analyzers.
@@ -134,5 +178,6 @@ export function normalizePageSpeed(raw: PageSpeedResponse, ctx: NormalizeContext
     vitals: buildVitals(audits),
     opportunities: buildOpportunities(audits),
     timeline: buildTimeline(audits),
+    diagnostics: buildDiagnostics(audits),
   };
 }

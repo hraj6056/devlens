@@ -62,6 +62,8 @@ const lighthouseAuditSchema = z.object({
       type: z.string().optional(),
       overallSavingsMs: z.number().optional(),
       overallSavingsBytes: z.number().optional(),
+      // `third-party-summary` reports total blocking time here.
+      summary: z.object({ wastedMs: z.number().optional(), wastedBytes: z.number().optional() }).optional(),
       // PageSpeed `details.items` is polymorphic (array | object | absent), so accept anything.
       items: z.unknown().optional(),
     })

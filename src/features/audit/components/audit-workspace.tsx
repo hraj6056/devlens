@@ -14,6 +14,7 @@ import { auditUrlSchema } from "../schema";
 import { findReport, useAuditStore } from "../store";
 import type { AuditStrategy } from "../types";
 import { Onboarding } from "./onboarding";
+import { RenderBlockingPanel } from "./render-blocking-panel";
 
 // recharts is heavy — lazy-load it (and only on the dashboard, after an audit).
 const VitalsChart = dynamic(() => import("./vitals-chart").then((m) => m.VitalsChart), {
@@ -239,6 +240,8 @@ export function AuditWorkspace() {
               </div>
             )}
           </SectionPanel>
+
+          {report.diagnostics ? <RenderBlockingPanel diagnostics={report.diagnostics} /> : null}
         </div>
       ) : (
         <Onboarding />

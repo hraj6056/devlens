@@ -5,13 +5,13 @@ export const SAMPLE_REPORTS: AuditReport[] = [
   {
     url: "https://vercel.com",
     strategy: "mobile",
-    fetchedAt: "2026-06-18T16:45:53.163Z",
+    fetchedAt: "2026-06-19T07:35:31.866Z",
     source: "live",
     scores: [
       {
         key: "performance",
         label: "Performance",
-        value: 51,
+        value: 66,
         delta: "From latest run",
       },
       {
@@ -36,7 +36,7 @@ export const SAMPLE_REPORTS: AuditReport[] = [
     vitals: [
       {
         label: "LCP",
-        value: "10.7 s",
+        value: "8.3 s",
         status: "Poor",
       },
       {
@@ -46,21 +46,21 @@ export const SAMPLE_REPORTS: AuditReport[] = [
       },
       {
         label: "TTFB",
-        value: "Root document took 20 ms",
+        value: "Root document took 10 ms",
         status: "Good",
       },
       {
         label: "FCP",
-        value: "3.4 s",
-        status: "Poor",
+        value: "2.6 s",
+        status: "Needs work",
       },
     ],
     opportunities: [
       {
         title: "Reduce unused JavaScript",
-        priority: "High",
-        savings: "1.5s",
-        affectedResources: 13,
+        priority: "Medium",
+        savings: "0.75s",
+        affectedResources: 14,
         fix: "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
         resources: [
           {
@@ -87,8 +87,8 @@ export const SAMPLE_REPORTS: AuditReport[] = [
       },
       {
         title: "Reduce unused CSS",
-        priority: "Medium",
-        savings: "0.30s",
+        priority: "Low",
+        savings: "0.15s",
         affectedResources: 2,
         fix: "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).",
         resources: [
@@ -106,7 +106,7 @@ export const SAMPLE_REPORTS: AuditReport[] = [
     timeline: [
       {
         label: "LCP",
-        value: 100,
+        value: 98,
       },
       {
         label: "CLS",
@@ -118,20 +118,28 @@ export const SAMPLE_REPORTS: AuditReport[] = [
       },
       {
         label: "FCP",
-        value: 63,
+        value: 35,
       },
     ],
+    diagnostics: {
+      renderBlocking: [],
+      bootupTimeMs: 1175,
+      mainThreadWorkMs: 2403,
+      unusedJsBytes: 487573,
+      legacyJsBytes: 0,
+      thirdPartyMs: 0,
+    },
   },
   {
     url: "https://react.dev",
     strategy: "mobile",
-    fetchedAt: "2026-06-18T16:46:13.887Z",
+    fetchedAt: "2026-06-19T07:35:55.986Z",
     source: "live",
     scores: [
       {
         key: "performance",
         label: "Performance",
-        value: 74,
+        value: 73,
         delta: "From latest run",
       },
       {
@@ -166,7 +174,7 @@ export const SAMPLE_REPORTS: AuditReport[] = [
       },
       {
         label: "TTFB",
-        value: "Root document took 40 ms",
+        value: "Root document took 10 ms",
         status: "Good",
       },
       {
@@ -237,17 +245,25 @@ export const SAMPLE_REPORTS: AuditReport[] = [
         value: 3,
       },
     ],
+    diagnostics: {
+      renderBlocking: [],
+      bootupTimeMs: 724,
+      mainThreadWorkMs: 1148,
+      unusedJsBytes: 215127,
+      legacyJsBytes: 0,
+      thirdPartyMs: 0,
+    },
   },
   {
     url: "https://nextjs.org",
     strategy: "mobile",
-    fetchedAt: "2026-06-18T16:46:40.240Z",
+    fetchedAt: "2026-06-19T07:36:19.917Z",
     source: "live",
     scores: [
       {
         key: "performance",
         label: "Performance",
-        value: 91,
+        value: 92,
         delta: "From latest run",
       },
       {
@@ -272,7 +288,7 @@ export const SAMPLE_REPORTS: AuditReport[] = [
     vitals: [
       {
         label: "LCP",
-        value: "2.9 s",
+        value: "3.2 s",
         status: "Needs work",
       },
       {
@@ -282,7 +298,7 @@ export const SAMPLE_REPORTS: AuditReport[] = [
       },
       {
         label: "TTFB",
-        value: "Root document took 10 ms",
+        value: "Root document took 290 ms",
         status: "Good",
       },
       {
@@ -292,6 +308,19 @@ export const SAMPLE_REPORTS: AuditReport[] = [
       },
     ],
     opportunities: [
+      {
+        title: "Reduce unused CSS",
+        priority: "Low",
+        savings: "12 KB",
+        affectedResources: 1,
+        fix: "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).",
+        resources: [
+          {
+            url: "https://nextjs.org/_next/static/immutable/chunks/168r2c7alt5dg.css",
+            detail: "12 KB",
+          },
+        ],
+      },
       {
         title: "Reduce unused JavaScript",
         priority: "Low",
@@ -313,24 +342,11 @@ export const SAMPLE_REPORTS: AuditReport[] = [
           },
         ],
       },
-      {
-        title: "Reduce unused CSS",
-        priority: "Low",
-        savings: "12 KB",
-        affectedResources: 1,
-        fix: "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).",
-        resources: [
-          {
-            url: "https://nextjs.org/_next/static/immutable/chunks/168r2c7alt5dg.css",
-            detail: "12 KB",
-          },
-        ],
-      },
     ],
     timeline: [
       {
         label: "LCP",
-        value: 20,
+        value: 28,
       },
       {
         label: "CLS",
@@ -345,5 +361,13 @@ export const SAMPLE_REPORTS: AuditReport[] = [
         value: 4,
       },
     ],
+    diagnostics: {
+      renderBlocking: [],
+      bootupTimeMs: 738,
+      mainThreadWorkMs: 1539,
+      unusedJsBytes: 90603,
+      legacyJsBytes: 0,
+      thirdPartyMs: 0,
+    },
   },
 ];
