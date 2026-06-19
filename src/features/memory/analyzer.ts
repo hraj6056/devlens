@@ -7,7 +7,8 @@ export type HeapSnapshot = {
   strings: string[];
 };
 
-const STRING_TYPES = new Set(["string", "concatenated string", "sliced string"]);
+// Constructors too generic to flag as a leak — every page has thousands.
+const GENERIC_CTORS = new Set(["Object", "Array", "Map", "Set", "WeakMap", "WeakSet", "system"]);
 
 /** Human-readable byte size. */
 export function formatBytes(bytes: number): string {
@@ -80,7 +81,10 @@ export function analyzeSnapshot(snapshot: HeapSnapshot): MemoryReport {
     add(byType, typeName, size);
 
     if (typeName === "object" && name) add(byConstructor, name, size);
-    if (STRING_TYPES.has(typeName) && name) add(byString, name, size);
+    // Only plain `string` nodes hold their value in `name`; concatenated/sliced
+    // string nodes carry a placeholder label ("(concatenated string)"), so
+    // grouping those by name would invent fake duplicates.
+    if (typeName === "string" && name) add(byString, name, size);
 
     const detached = (iDetached >= 0 && nodes[i + iDetached] === 2) || name.startsWith("Detached ");
     if (detached) {
@@ -110,10 +114,12 @@ export function analyzeSnapshot(snapshot: HeapSnapshot): MemoryReport {
       `String "${top.name}" is duplicated ${top.count}× (${formatBytes(top.bytes)}) — intern/dedupe it.`,
     );
   }
-  const topCtor = heaviestConstructors[0];
-  if (topCtor && topCtor.count > 1000) {
+  // Flag a leak only for a *named* constructor with many instances — generic
+  // Object/Array/Map counts are noise on any page.
+  const growthCtor = heaviestConstructors.find((c) => c.count > 1000 && !GENERIC_CTORS.has(c.name));
+  if (growthCtor) {
     suspectedLeaks.push(
-      `${topCtor.count.toLocaleString()} ${topCtor.name} instances retain ${formatBytes(topCtor.bytes)} — check for unbounded growth (caches, listeners, arrays).`,
+      `${growthCtor.count.toLocaleString()} ${growthCtor.name} instances retain ${formatBytes(growthCtor.bytes)} — check for unbounded growth (caches, listeners, arrays).`,
     );
   }
   if (suspectedLeaks.length === 0) {
