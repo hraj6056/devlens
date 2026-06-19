@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
   // Keep the headless-Chromium deps external so their native binary isn't
   // bundled/mangled — required for the /api/heap-capture Node function.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
+  // The chromium binary lives in @sparticuz/chromium/bin and is loaded at runtime
+  // via a fs path (not a require), so file tracing misses it. Force-include the
+  // whole package into the heap-capture function's deployment bundle.
+  outputFileTracingIncludes: {
+    "/api/heap-capture": ["./node_modules/@sparticuz/chromium/**/*"],
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version,
     NEXT_PUBLIC_GIT_SHA: gitSha(),
