@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Boxes,
   Code2,
+  Cpu,
   GitPullRequest,
   History,
   LayoutDashboard,
@@ -20,6 +21,7 @@ type NavItem = { label: string; href: string; icon: LucideIcon; group: Group };
 const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", group: "Analyze", icon: LayoutDashboard },
   { label: "Bundle Analyzer", href: "/bundle", group: "Analyze", icon: Package },
+  { label: "Memory Snapshot", href: "/memory", group: "Analyze", icon: Cpu },
   { label: "Architecture", href: "/architecture", group: "Design", icon: Boxes },
   { label: "System Design", href: "/system-design", group: "Design", icon: Workflow },
   { label: "Code Review", href: "/review", group: "Design", icon: Code2 },

@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  // Keep the headless-Chromium deps external so their native binary isn't
+  // bundled/mangled — required for the /api/heap-capture Node function.
+  serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version,
     NEXT_PUBLIC_GIT_SHA: gitSha(),
