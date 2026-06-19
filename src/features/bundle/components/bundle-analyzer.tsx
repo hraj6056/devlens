@@ -2,7 +2,9 @@
 
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { ReportExport } from "@/src/lib/report-export";
 import { formatBytes } from "../analyzer";
+import { bundleReportToMarkdown } from "../markdown";
 import { useBundleAnalysis } from "../use-bundle-analysis";
 
 function SizeBars({ items, max }: { items: { name: string; bytes: number }[]; max: number }) {
@@ -79,6 +81,15 @@ export function BundleAnalyzer() {
 
       {report ? (
         <div className="space-y-4 sm:space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-faint font-mono text-[10px] tracking-[0.16em] uppercase">
+              Export report
+            </span>
+            <ReportExport
+              markdown={bundleReportToMarkdown(report, fileName ?? undefined)}
+              filename="devlens-bundle.md"
+            />
+          </div>
           <SectionPanel title="Overview" eyebrow="Totals">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <Stat label="Total assets" value={formatBytes(report.totalBytes)} />

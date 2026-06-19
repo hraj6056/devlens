@@ -11,6 +11,8 @@ import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useAudit } from "../hooks/use-audit";
 import { auditUrlSchema } from "../schema";
+import { ReportExport } from "@/src/lib/report-export";
+import { auditReportToMarkdown } from "../markdown";
 import { findReport, useAuditStore } from "../store";
 import type { AuditStrategy } from "../types";
 import { Onboarding } from "./onboarding";
@@ -144,6 +146,15 @@ export function AuditWorkspace() {
         <AuditSkeleton />
       ) : report ? (
         <div className="space-y-4 sm:space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-faint font-mono text-[10px] tracking-[0.16em] uppercase">
+              Export report
+            </span>
+            <ReportExport
+              markdown={auditReportToMarkdown(report)}
+              filename={`devlens-audit-${report.strategy}.md`}
+            />
+          </div>
           <section
             className="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-4"
             aria-label="Audit scores"

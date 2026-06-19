@@ -7,7 +7,9 @@ import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useKeysStore } from "@/src/features/settings/store";
+import { ReportExport } from "@/src/lib/report-export";
 import { useSystemDesign } from "../hooks/use-system-design";
+import { systemDesignToMarkdown } from "../markdown";
 import { MermaidDiagram } from "./mermaid-diagram";
 
 const EXAMPLES = ["Build the Netflix homepage", "Design a Twitter feed", "Design a Google Docs editor"];
@@ -94,6 +96,8 @@ export function SystemDesignGenerator() {
             </StatusPill>
             <p className="text-faint min-w-0 text-sm">for “{result.system}”</p>
           </div>
+
+          <ReportExport markdown={systemDesignToMarkdown(result)} filename="devlens-system-design.md" />
 
           <SectionPanel title="Architecture" eyebrow="Rendering strategy">
             <p className="text-muted text-sm leading-6">{result.architecture}</p>

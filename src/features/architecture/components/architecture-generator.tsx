@@ -8,7 +8,9 @@ import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useKeysStore } from "@/src/features/settings/store";
+import { ReportExport } from "@/src/lib/report-export";
 import { useArchitecture } from "../hooks/use-architecture";
+import { architecturePlanToMarkdown } from "../markdown";
 
 // React Flow is heavy and touches `window` — load it only on the client, after a plan exists.
 const ArchitectureGraph = dynamic(() => import("./architecture-graph").then((m) => m.ArchitectureGraph), {
@@ -87,6 +89,8 @@ export function ArchitectureGenerator() {
             </StatusPill>
             <p className="text-faint min-w-0 text-sm">for “{plan.feature}”</p>
           </div>
+
+          <ReportExport markdown={architecturePlanToMarkdown(plan)} filename="devlens-architecture.md" />
 
           <ListPanel title="Requirements" items={plan.requirements} />
 

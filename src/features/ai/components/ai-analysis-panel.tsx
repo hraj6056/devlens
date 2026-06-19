@@ -8,7 +8,9 @@ import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { findReport, useAuditStore } from "@/src/features/audit/store";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useKeysStore } from "@/src/features/settings/store";
+import { ReportExport } from "@/src/lib/report-export";
 import { useAnalysis } from "../hooks/use-analysis";
+import { aiAnalysisToMarkdown } from "../markdown";
 import { AiInsightCard } from "./ai-insight-card";
 
 function formatWhen(iso?: string): string | null {
@@ -70,6 +72,8 @@ export function AiAnalysisPanel() {
               Regenerate
             </Button>
           </div>
+
+          <ReportExport markdown={aiAnalysisToMarkdown(result, url)} filename="devlens-ai-analysis.md" />
 
           <p className="text-ink">{result.summary}</p>
 

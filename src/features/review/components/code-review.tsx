@@ -7,7 +7,9 @@ import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useKeysStore } from "@/src/features/settings/store";
+import { ReportExport } from "@/src/lib/report-export";
 import { useReview } from "../hooks/use-review";
+import { reviewToMarkdown } from "../markdown";
 import type { ReviewSeverity } from "../types";
 import { DiffView } from "./diff-view";
 
@@ -102,6 +104,8 @@ export function CodeReview() {
 
       {result ? (
         <div className="space-y-4 sm:space-y-6">
+          <ReportExport markdown={reviewToMarkdown(result, submitted)} filename="devlens-code-review.md" />
+
           <SectionPanel title="Score" eyebrow={result.source === "live" ? "Gemini" : "Stub review"}>
             <div className="flex items-center gap-4">
               <div
