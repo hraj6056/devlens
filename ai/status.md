@@ -6,11 +6,11 @@ _Last updated: 2026-06-19_
 
 **DevLens** (formerly "PerfLens AI") — an AI-powered frontend engineering platform. One shared AI engine across modules: Website Audit, AI Analysis, Architecture, System Design, Code Review, Bundle Analyzer, GitHub Pipeline.
 
-All 12 original build steps **and** the 7-phase DevLens rebrand/build are shipped. The app is **fully static (SSG), backend-free, BYOK client-direct**: the browser talks straight to Google (PageSpeed, Gemini) and GitHub with user-supplied keys held in `localStorage`. Nothing routes through a server. Deployed on Vercel.
+All 12 original build steps **and** the 7-phase DevLens rebrand/build are shipped, plus added analyzers. Architecture: **static pages + BYOK client-direct** for almost everything (browser → Google/GitHub with keys in `localStorage`), with **one Node backend function** (`/api/heap-capture`) added for live heap-snapshot capture. Deployed on Vercel.
 
 ## Architecture (current)
 
-- **No backend.** The old `app/api/*` route handlers and `src/lib/env.ts` were removed. Each feature calls the provider directly from the client:
+- **Mostly backend-free.** `src/lib/env.ts` and the original `app/api/*` audit/AI routes were removed; the only server code is `app/api/heap-capture` (Node, headless Chromium — see [`decisions.md`](./decisions.md)). Every other feature calls the provider directly from the client:
   - Audits → `https://www.googleapis.com/pagespeedonline/...` (user PageSpeed key).
   - AI (analysis / architecture / system-design / review) → Gemini REST via `src/lib/gemini-browser.ts` `generateStructured()` (user Gemini key; `gemini-2.5-flash`, `thinkingBudget:0`, JSON mode, 429 retry/backoff, token usage tracked).
   - Pipeline → `api.github.com` (user PAT).

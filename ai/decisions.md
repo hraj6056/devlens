@@ -64,3 +64,13 @@ ADR-lite. Newest first. Don't rewrite past entries — supersede with a new one.
 **P7 GitHub Pipeline (real, backend-free):** GitHub PAT added to BYOK keys store + Settings; `src/features/pipeline` does client-direct GitHub REST (repos + open PRs, mapped error codes) via TanStack Query; generates a ready `.github/workflows/devlens-audit.yml` (treosh/lighthouse-ci-action, mobile/desktop, repo default branch) + optional lighthouserc.json. `KeysRequired` generalized (token/key, GitHub/Google).
 **Status:** all 7 DevLens rebrand/build phases shipped. App stays fully static/SSG, BYOK client-direct, no backend.
 **Why:** keep versioned KB current; ai/roadmap.md + status.md still use old PerfLens 12-step naming (stale vs shipped DevLens UI) — rewrite them next if KB accuracy matters.
+
+---
+
+## 2026-06-19 — First backend: heap-capture Node function (Vercel)
+
+**Decision:** Add DevLens's first server endpoint — `app/api/heap-capture/route.ts` (Node runtime, `maxDuration=60`) — driving headless Chromium (`@sparticuz/chromium` + `puppeteer-core` on Vercel/Lambda; installed Chrome locally) to capture a live heap snapshot of any public URL via the DevTools Protocol, analyze it server-side, and return the small `MemoryReport`.
+**Why:** No cloud API exposes heap snapshots; reading another origin's JS heap from a static client is impossible (browser security). Live "any URL" capture *requires* a backend running Chrome. User opted in.
+**Guards:** SSRF — reuses `auditUrlSchema` (rejects localhost/private/metadata). `serverExternalPackages` keeps the chromium binary external. Returns the report, not the multi-MB snapshot.
+**Architecture impact:** DevLens is no longer "fully static / no backend" — it's now **static pages + one Node function**. Everything else (audits, AI, pipeline) stays BYOK client-direct. Memory analysis also supports offline **.heapsnapshot upload** (Web Worker) and a local Puppeteer **capture-script generator**.
+**Caveat:** the `@sparticuz/chromium` path only runs in the Vercel/Lambda env — validated locally via installed Chrome; **true validation needs a Vercel deploy** (watch function size + cold start + timeout on Hobby).

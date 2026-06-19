@@ -2,7 +2,7 @@
 
 AI-powered frontend engineering platform. Audit any site, get structured AI fixes, design architecture and systems, review React code, analyze bundles, and wire up CI — all from one workspace.
 
-**Fully static, backend-free, bring-your-own-key.** The browser talks directly to Google (PageSpeed, Gemini) and GitHub with keys you provide; they live only in your browser and never pass through a server.
+**Bring-your-own-key, mostly static.** The browser talks directly to Google (PageSpeed, Gemini) and GitHub with keys you provide — they live only in your browser. The one exception is live heap capture, which runs headless Chromium in a single Node serverless function.
 
 ## Modules
 
@@ -14,6 +14,7 @@ AI-powered frontend engineering platform. Audit any site, get structured AI fixe
 | System Design | `/system-design` | Frontend system design doc + Mermaid diagram. |
 | Code Review | `/review` | Paste a React component → score, findings, and a split-screen original→improved diff. |
 | Bundle Analyzer | `/bundle` | Upload `stats.json` (parsed in-browser) → totals, chunks, duplicates, suggestions. |
+| Memory Snapshot | `/memory` | Capture a live heap snapshot of any URL (server-side Chromium) or upload a `.heapsnapshot` → detached DOM nodes, heaviest retainers, duplicate strings. |
 | GitHub Pipeline | `/pipeline` | Connect a repo, see open PRs, generate a Lighthouse CI GitHub Actions workflow. |
 
 ## Stack
@@ -48,7 +49,7 @@ npm run format     # Prettier
 
 ## Architecture notes
 
-- **No backend / no API routes.** Each feature calls its provider directly from the client (BYOK). Keys are kept in `localStorage`; large history and AI caches overflow from localStorage to OPFS/IndexedDB automatically.
+- **Almost no backend.** Each feature calls its provider directly from the client (BYOK); keys are kept in `localStorage`, and large history/AI caches overflow from localStorage to OPFS/IndexedDB automatically. The sole server endpoint is `/api/heap-capture` (Node, headless Chromium) for live heap snapshots.
 - **Feature-first** layout under `src/features/<name>/`; external API responses are normalized through adapters into stable UI models before reaching components.
 - Project knowledge base (status, roadmap, decisions, context) lives in [`ai/`](./ai/).
 

@@ -21,9 +21,9 @@ _Last updated: 2026-06-19_
 
 Path alias: `@/*` → repo root (import as `@/src/...`).
 
-## Architecture model — BYOK, client-direct, no backend
+## Architecture model — BYOK client-direct + one backend function
 
-The app is **fully static (SSG)**. There is **no server / no `app/api/*` / no `src/lib/env.ts`**. Every external call goes browser → provider directly, using **user-supplied keys** (BYOK) stored only in `localStorage`:
+The app is **static pages + BYOK client-direct** for almost everything: no `src/lib/env.ts`, and the only server code is **one Node Route Handler**, `app/api/heap-capture` (headless Chromium for live heap snapshots — see [`decisions.md`](./decisions.md)). Every other external call goes browser → provider directly, using **user-supplied keys** (BYOK) stored only in `localStorage`:
 
 | Provider | Used by | Credential (BYOK) | Client entry |
 | --- | --- | --- | --- |
