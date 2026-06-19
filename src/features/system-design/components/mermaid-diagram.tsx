@@ -15,7 +15,19 @@ export function MermaidDiagram({ chart }: { chart: string }) {
     (async () => {
       try {
         const mermaid = (await import("mermaid")).default;
-        mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral" });
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "strict",
+          theme: "neutral",
+          // Don't let Mermaid inject its own "Syntax error" bomb SVG — we show a clean fallback.
+          suppressErrorRendering: true,
+        });
+        // Validate first: with suppressErrors it returns false (not throws) on bad syntax.
+        const ok = await mermaid.parse(chart, { suppressErrors: true });
+        if (!ok) {
+          if (active) setFailed(true);
+          return;
+        }
         const { svg } = await mermaid.render(renderId, chart);
         if (!active) return;
         setFailed(false);
@@ -32,9 +44,12 @@ export function MermaidDiagram({ chart }: { chart: string }) {
 
   if (failed) {
     return (
-      <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
-        <code>{chart}</code>
-      </pre>
+      <div className="min-w-0 space-y-2">
+        <p className="text-faint text-xs">Diagram couldn’t render — showing the Mermaid source:</p>
+        <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
+          <code>{chart}</code>
+        </pre>
+      </div>
     );
   }
 
