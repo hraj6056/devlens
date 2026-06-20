@@ -2,6 +2,7 @@
 
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useArchiveReport } from "@/src/features/history/archive";
 import { ReportExport } from "@/src/lib/report-export";
 import { formatBytes } from "../analyzer";
 import { bundleReportToMarkdown } from "../markdown";
@@ -42,6 +43,18 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export function BundleAnalyzer() {
   const { report, error, isAnalyzing, fileName, analyze } = useBundleAnalysis();
+
+  useArchiveReport(
+    report
+      ? {
+          id: `bundle:${fileName ?? "stats.json"}`,
+          kind: "bundle",
+          title: fileName ?? "stats.json",
+          subtitle: `${formatBytes(report.totalBytes)} · ${report.moduleCount} modules`,
+          markdown: bundleReportToMarkdown(report, fileName ?? undefined),
+        }
+      : null,
+  );
 
   function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

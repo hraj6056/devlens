@@ -35,4 +35,5 @@ export const idb = {
     tx<string | undefined>("readonly", (s) => s.get(key) as IDBRequest<string | undefined>),
   set: (key: string, value: string) => tx("readwrite", (s) => s.put(value, key)).then(() => undefined),
   del: (key: string) => tx("readwrite", (s) => s.delete(key)).then(() => undefined),
+  clear: () => tx("readwrite", (s) => s.clear()).then(() => undefined),
 };

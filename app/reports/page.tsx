@@ -4,7 +4,7 @@ import { ReportHistory } from "@/src/features/history/components/report-history"
 
 export const metadata: Metadata = {
   title: "Reports · DevLens",
-  description: "Saved audit history — search, view, re-run, and delete past audits.",
+  description: "Local history of every generated report — audits, AI, architecture, reviews, and more.",
 };
 
 export default function ReportsPage() {

@@ -2,7 +2,19 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { runStorageMigration } from "@/src/lib/storage-reset";
+
+/** One-time, version-gated purge of stale local data on a new release (keeps API keys). */
+function StorageMigration() {
+  useEffect(() => {
+    runStorageMigration().then((purged) => {
+      // Drop already-hydrated in-memory store state by reloading after a real purge.
+      if (purged) window.location.reload();
+    });
+  }, []);
+  return null;
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -20,6 +32,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <StorageMigration />
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </ThemeProvider>
   );

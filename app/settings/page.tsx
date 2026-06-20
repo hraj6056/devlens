@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AppShell } from "@/src/components/dashboard/app-shell";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { ApiKeysForm } from "@/src/features/settings/components/api-keys-form";
+import { ResetLocalData } from "@/src/features/settings/components/reset-local-data";
 import { UsagePanel } from "@/src/features/settings/components/usage-panel";
 
 export const metadata: Metadata = {
@@ -17,6 +18,8 @@ export default function SettingsPage() {
           <ApiKeysForm />
 
           <UsagePanel />
+
+          <ResetLocalData />
 
           <SectionPanel title="About" eyebrow="Platform">
             <p className="text-muted text-sm leading-6">

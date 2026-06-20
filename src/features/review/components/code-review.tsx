@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useArchiveReport } from "@/src/features/history/archive";
 import { useKeysStore } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { useReview } from "../hooks/use-review";
@@ -66,6 +67,18 @@ export function CodeReview() {
   const [submitted, setSubmitted] = useState<ReviewFile[]>([]);
   const [diffMode, setDiffMode] = useState<DiffMode>("inline");
   const [diffFile, setDiffFile] = useState(0);
+
+  useArchiveReport(
+    result
+      ? {
+          id: `code-review:${submitted.map((f) => f.name).join(",") || "files"}`,
+          kind: "code-review",
+          title: submitted.map((f) => f.name).join(", ") || "Code review",
+          subtitle: `score ${result.score} · ${result.findings.length} findings`,
+          markdown: reviewToMarkdown(result, submitted),
+        }
+      : null,
+  );
 
   const totalChars = files.reduce((n, f) => n + f.code.trim().length, 0);
   const canReview = !review.isPending && totalChars >= 20;

@@ -10,6 +10,7 @@ import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { CruxPanel } from "@/src/features/crux/crux-panel";
 import { useCrux } from "@/src/features/crux/use-crux";
+import { useArchiveReport } from "@/src/features/history/archive";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useAudit } from "../hooks/use-audit";
 import { auditUrlSchema } from "../schema";
@@ -46,6 +47,20 @@ export function AuditWorkspace() {
 
   // CrUX field data for the shown target (cached; the CruxPanel reuses this query).
   const crux = useCrux(report?.url ?? null, report?.strategy ?? "mobile");
+
+  // Auto-save to the local report archive whenever a report is shown.
+  useArchiveReport(
+    report
+      ? {
+          id: `audit:${report.url}@${report.strategy}`,
+          kind: "audit",
+          title: report.url,
+          subtitle: `${report.strategy} · perf ${report.scores.find((s) => s.key === "performance")?.value ?? 0}`,
+          markdown: auditReportToMarkdown(report, crux.data),
+          meta: { url: report.url, strategy: report.strategy },
+        }
+      : null,
+  );
 
   // Persist completed audits; the derived report then reflects the new run.
   useEffect(() => {

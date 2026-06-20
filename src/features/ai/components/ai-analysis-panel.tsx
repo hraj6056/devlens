@@ -8,6 +8,7 @@ import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { findReport, useAuditStore } from "@/src/features/audit/store";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useKeysStore } from "@/src/features/settings/store";
+import { useArchiveReport } from "@/src/features/history/archive";
 import { ReportExport } from "@/src/lib/report-export";
 import { useAnalysis } from "../hooks/use-analysis";
 import { aiAnalysisToMarkdown } from "../markdown";
@@ -35,6 +36,19 @@ export function AiAnalysisPanel() {
   const report = useMemo(() => findReport(entries, url, strategy), [entries, url, strategy]);
   const analysis = useAnalysis(report);
   const result = analysis.data;
+
+  // Auto-save the AI analysis to the local report archive.
+  useArchiveReport(
+    result
+      ? {
+          id: `ai-analysis:${url}`,
+          kind: "ai-analysis",
+          title: url || "AI analysis",
+          subtitle: `${result.insights.length} insights`,
+          markdown: aiAnalysisToMarkdown(result, url),
+        }
+      : null,
+  );
 
   return (
     <SectionPanel title="AI Analysis" eyebrow="Gemini orchestration">

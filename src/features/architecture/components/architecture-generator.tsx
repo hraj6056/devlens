@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useArchiveReport } from "@/src/features/history/archive";
 import { useKeysStore } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { useArchitecture } from "../hooks/use-architecture";
@@ -26,6 +27,18 @@ export function ArchitectureGenerator() {
   const architecture = useArchitecture();
   const { mutate } = architecture;
   const plan = architecture.data;
+
+  useArchiveReport(
+    plan
+      ? {
+          id: `architecture:${plan.feature}`,
+          kind: "architecture",
+          title: plan.feature,
+          subtitle: `${plan.componentTree.length} components`,
+          markdown: architecturePlanToMarkdown(plan),
+        }
+      : null,
+  );
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

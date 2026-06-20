@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useArchiveReport } from "@/src/features/history/archive";
 import { useKeysStore } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { useSystemDesign } from "../hooks/use-system-design";
@@ -33,6 +34,18 @@ export function SystemDesignGenerator() {
   const design = useSystemDesign();
   const { mutate } = design;
   const result = design.data;
+
+  useArchiveReport(
+    result
+      ? {
+          id: `system-design:${result.system}`,
+          kind: "system-design",
+          title: result.system,
+          subtitle: `${result.tradeoffs.length} tradeoffs`,
+          markdown: systemDesignToMarkdown(result),
+        }
+      : null,
+  );
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

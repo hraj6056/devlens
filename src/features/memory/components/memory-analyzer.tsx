@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useArchiveReport } from "@/src/features/history/archive";
 import { useKeysStore } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { formatBytes } from "../analyzer";
@@ -177,6 +178,18 @@ export function MemoryAnalyzer() {
   const maxCtor = report?.heaviestConstructors[0]?.bytes ?? 0;
   const exportTarget = active === "live" ? (live.capturedUrl ?? undefined) : (upload.fileName ?? undefined);
   const exportName = `devlens-memory-${(exportTarget ?? "snapshot").replace(/[^a-z0-9]+/gi, "-").slice(0, 40)}.md`;
+
+  useArchiveReport(
+    report
+      ? {
+          id: `memory:${exportTarget ?? "snapshot"}`,
+          kind: "memory",
+          title: exportTarget ?? "Heap snapshot",
+          subtitle: `${formatBytes(report.totalBytes)} · ${report.detachedNodeCount} detached`,
+          markdown: memoryReportToMarkdown(report, { target: exportTarget, ai: ai.data }),
+        }
+      : null,
+  );
 
   return (
     <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
