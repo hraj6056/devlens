@@ -20,7 +20,7 @@ export function DevLensLogo({ className = "size-8" }: { className?: string }) {
       {/* The 'D' pathway */}
       <path
         d="M10 9V23H16C19.866 23 23 19.866 23 16C23 12.134 19.866 9 16 9H10Z"
-        stroke="var(--ink)"
+        stroke="var(--fg)"
         strokeWidth="2"
         strokeLinejoin="round"
       />
