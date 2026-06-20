@@ -14,7 +14,12 @@ const KEEP_KEYS = new Set(["perflens-keys"]);
 /** localStorage keys this app owns. */
 const OWNED_PREFIXES = ["perflens-", "devlens-"];
 /** Persisted stores that may have overflowed to OPFS / IndexedDB. */
-const LARGE_STORE_NAMES = ["perflens-history", "devlens-analysis-cache-v2", "devlens-report-archive"];
+const LARGE_STORE_NAMES = [
+  "perflens-history",
+  "devlens-analysis-cache-v2",
+  "devlens-report-archive",
+  "devlens-metrics-log",
+];
 
 function ownedKeys(): string[] {
   if (typeof localStorage === "undefined") return [];

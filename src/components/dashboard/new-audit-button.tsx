@@ -23,9 +23,9 @@ export function NewAuditButton() {
       router.push("/settings");
       return;
     }
-    if (pathname !== "/") {
-      router.push("/");
-      // Wait for the dashboard route to mount before focusing the field.
+    if (pathname !== "/audit") {
+      router.push("/audit");
+      // Wait for the audit route to mount before focusing the field.
       window.setTimeout(focusInput, 350);
     } else {
       focusInput();

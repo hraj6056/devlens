@@ -11,6 +11,7 @@ import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { CruxPanel } from "@/src/features/crux/crux-panel";
 import { useCrux } from "@/src/features/crux/use-crux";
 import { useArchiveReport } from "@/src/features/history/archive";
+import { useMetricsLog } from "@/src/features/history/metrics-log";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useAudit } from "../hooks/use-audit";
 import { auditUrlSchema } from "../schema";
@@ -36,6 +37,7 @@ export function AuditWorkspace() {
 
   const entries = useHistoryStore((state) => state.entries);
   const addToHistory = useHistoryStore((state) => state.add);
+  const recordMetric = useMetricsLog((state) => state.record);
 
   const audit = useAudit();
   const { mutate } = audit;
@@ -63,9 +65,14 @@ export function AuditWorkspace() {
   );
 
   // Persist completed audits; the derived report then reflects the new run.
+  // Also append a numeric point to the metrics log for dashboard trends (real
+  // runs only — onboarding samples call addToHistory directly, not this effect).
   useEffect(() => {
-    if (audit.data) addToHistory(audit.data);
-  }, [audit.data, addToHistory]);
+    if (audit.data) {
+      addToHistory(audit.data);
+      recordMetric(audit.data);
+    }
+  }, [audit.data, addToHistory, recordMetric]);
 
   // History "Re-run" bumps runNonce — fire an audit for the (now-updated) target.
   const lastNonce = useRef(0);

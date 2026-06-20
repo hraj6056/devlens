@@ -69,7 +69,7 @@ function EntryCard({ entry }: { entry: ArchiveEntry }) {
               onClick={() => {
                 setUrl(entry.meta!.url);
                 setStrategy(auditStrategy);
-                router.push("/");
+                router.push("/audit");
               }}
             >
               View
@@ -79,7 +79,7 @@ function EntryCard({ entry }: { entry: ArchiveEntry }) {
               size="sm"
               onClick={() => {
                 requestRun(entry.meta!.url, auditStrategy);
-                router.push("/");
+                router.push("/audit");
               }}
             >
               Re-run

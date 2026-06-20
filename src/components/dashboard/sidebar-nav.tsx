@@ -7,6 +7,7 @@ import {
   Code2,
   Cpu,
   GitPullRequest,
+  Gauge,
   History,
   LayoutDashboard,
   type LucideIcon,
@@ -20,6 +21,7 @@ type NavItem = { label: string; href: string; icon: LucideIcon; group: Group };
 
 const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", group: "Analyze", icon: LayoutDashboard },
+  { label: "Audit", href: "/audit", group: "Analyze", icon: Gauge },
   { label: "Bundle Analyzer", href: "/bundle", group: "Analyze", icon: Package },
   { label: "Memory Snapshot", href: "/memory", group: "Analyze", icon: Cpu },
   { label: "Architecture", href: "/architecture", group: "Design", icon: Boxes },
