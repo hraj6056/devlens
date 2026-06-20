@@ -20,6 +20,7 @@ const KIND_LABEL: Record<ReportKind, string> = {
   bundle: "Bundle",
   memory: "Memory",
   runtime: "Runtime",
+  deps: "Dependencies",
 };
 
 function formatWhen(iso: string): string {

@@ -13,7 +13,8 @@ export type ReportKind =
   | "code-review"
   | "bundle"
   | "memory"
-  | "runtime";
+  | "runtime"
+  | "deps";
 
 export type ArchiveEntry = {
   /** Stable dedupe key (kind + subject); regenerating the same subject updates in place. */
