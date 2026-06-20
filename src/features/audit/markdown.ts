@@ -1,11 +1,19 @@
+import type { CruxReport } from "@/src/features/crux/types";
 import { agentPreamble } from "@/src/lib/report-export";
 import type { AuditReport } from "./types";
 
-/** Serialize an audit report to agent-usable Markdown. */
-export function auditReportToMarkdown(report: AuditReport): string {
+/** Serialize an audit report (+ optional CrUX field data) to agent-usable Markdown. */
+export function auditReportToMarkdown(report: AuditReport, crux?: CruxReport | null): string {
   const lines: string[] = [agentPreamble("Performance audit", report.url)];
 
   lines.push(`Strategy: ${report.strategy} · Source: ${report.source}`, "");
+
+  if (crux) {
+    lines.push(`## Field data (real users · CrUX · ${crux.scope === "url" ? "this URL" : "origin"})`);
+    lines.push("| Metric | p75 | Rating |", "| --- | --- | --- |");
+    for (const m of crux.metrics) lines.push(`| ${m.label} | ${m.display} | ${m.rating} |`);
+    lines.push("");
+  }
 
   lines.push("## Scores");
   lines.push("| Category | Score |", "| --- | --- |");

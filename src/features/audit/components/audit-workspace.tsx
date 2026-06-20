@@ -8,6 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { MetricRing } from "@/src/components/dashboard/metric-ring";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { CruxPanel } from "@/src/features/crux/crux-panel";
+import { useCrux } from "@/src/features/crux/use-crux";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useAudit } from "../hooks/use-audit";
 import { auditUrlSchema } from "../schema";
@@ -41,6 +43,9 @@ export function AuditWorkspace() {
   // history — so changing the URL/device surfaces that target's last report, and a
   // half-typed/unseen URL shows nothing.
   const report = useMemo(() => findReport(entries, url, strategy), [entries, url, strategy]);
+
+  // CrUX field data for the shown target (cached; the CruxPanel reuses this query).
+  const crux = useCrux(report?.url ?? null, report?.strategy ?? "mobile");
 
   // Persist completed audits; the derived report then reflects the new run.
   useEffect(() => {
@@ -151,7 +156,7 @@ export function AuditWorkspace() {
               Export report
             </span>
             <ReportExport
-              markdown={auditReportToMarkdown(report)}
+              markdown={auditReportToMarkdown(report, crux.data)}
               filename={`devlens-audit-${report.strategy}.md`}
             />
           </div>
@@ -251,6 +256,8 @@ export function AuditWorkspace() {
               </div>
             )}
           </SectionPanel>
+
+          <CruxPanel url={report.url} strategy={report.strategy} />
 
           {report.diagnostics ? <RenderBlockingPanel diagnostics={report.diagnostics} /> : null}
         </div>
