@@ -17,4 +17,3 @@ export const systemDesignModelSchema = z.object({
   dataFlow: z.string(),
   tradeoffs: z.array(z.object({ choice: z.string(), tradeoff: z.string() })),
 });
-export type SystemDesignModel = z.infer<typeof systemDesignModelSchema>;

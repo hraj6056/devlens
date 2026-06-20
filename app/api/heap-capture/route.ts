@@ -1,8 +1,7 @@
-import chromium from "@sparticuz/chromium";
-import puppeteer from "puppeteer-core";
 import { z } from "zod";
 import { analyzeSnapshot, isHeapSnapshot } from "@/src/features/memory/analyzer";
 import { auditUrlSchema } from "@/src/features/audit/schema";
+import { launchBrowser } from "@/src/lib/chromium";
 
 // Launching headless Chromium needs the Node runtime (not Edge) and time.
 export const runtime = "nodejs";
@@ -10,20 +9,6 @@ export const maxDuration = 60; // seconds — raise on Vercel Pro if heavy sites
 export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({ url: auditUrlSchema });
-
-// On Vercel/Lambda use @sparticuz/chromium's bundled binary; locally use an
-// installed Chrome via puppeteer-core's channel resolution.
-async function launch() {
-  const onLambda = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
-  if (onLambda) {
-    return puppeteer.launch({
-      args: chromium.args,
-      executablePath: await chromium.executablePath(),
-      headless: true,
-    });
-  }
-  return puppeteer.launch({ channel: "chrome", headless: true });
-}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -40,9 +25,9 @@ export async function POST(request: Request) {
   }
   const url = parsed.data.url;
 
-  let browser: Awaited<ReturnType<typeof launch>> | null = null;
+  let browser: Awaited<ReturnType<typeof launchBrowser>> | null = null;
   try {
-    browser = await launch();
+    browser = await launchBrowser();
     const page = await browser.newPage();
     await page.goto(url, { waitUntil: "networkidle0", timeout: 30_000 });
 

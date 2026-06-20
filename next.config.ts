@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
   // whole package into the heap-capture function's deployment bundle.
   outputFileTracingIncludes: {
     "/api/heap-capture": ["./node_modules/@sparticuz/chromium/**/*"],
+    "/api/audit-runner": ["./node_modules/@sparticuz/chromium/**/*"],
   },
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version,

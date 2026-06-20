@@ -33,4 +33,3 @@ export const reviewModelSchema = z.object({
   ),
   explanation: z.string(),
 });
-export type ReviewModel = z.infer<typeof reviewModelSchema>;

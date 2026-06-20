@@ -182,3 +182,45 @@ Data sources already available (no new fetch): `useReportArchive` (all reports),
 ## Effort
 Medium: new `/` dashboard composition + `/audit` route move + nav update + ~6 chart widgets
 reading archive/history/usage. No model/API changes.
+
+---
+
+# Periodic / scheduled audits (deferred — revisit later)
+
+## Goal
+Auto-fill dashboard trends over time without the user manually re-running audits —
+"continuous monitoring observatory."
+
+## Core constraint
+Audits use the user's **BYOK PageSpeed key (browser localStorage)** and results persist in
+**browser localStorage**. A server cron has no access to either. So true unattended monitoring
+needs **server-stored keys + a results DB** → a shift away from the static/BYOK model.
+
+## Options
+
+### A. GitHub Pipeline cron — best fit, no architectural shift
+- Extend the workflow the Pipeline already generates with a `schedule:` trigger:
+  ```yaml
+  on:
+    schedule:
+      - cron: "0 6 * * *"   # daily
+  ```
+- Lighthouse runs periodically in the **user's own CI** (treosh/lighthouse-ci-action), free,
+  no DevLens backend, no key on our server. Results live in their GitHub (artifacts / LHCI).
+- Optional: a "monitoring" preset in `/pipeline` that adds schedule + asserts + (later) posts
+  results back to a DevLens ingest endpoint.
+
+### B. Vercel Cron + server key + KV — true SaaS monitoring (architectural shift)
+- `app/api/cron/audit/route.ts` (or `vercel.json` crons) runs PageSpeed for a configured URL
+  list using a **server-side key** (env or stored), writes results to **Vercel KV / Postgres**;
+  dashboard reads from there instead of (or alongside) localStorage.
+- Costs: breaks BYOK purity, adds a DB, needs Vercel Pro (Hobby cron is limited/daily), and a
+  server-held key. Real product feature — deliberate change.
+
+### C. Client interval while tab open — cheap, weak
+- `setInterval` re-runs audits while the dashboard tab is open. Not serverless; only while open.
+  Marginal value.
+
+## Recommendation
+Start with **A (GitHub cron)** — periodic, zero backend, fits the model. Consider **B** only if
+DevLens moves to an accounts + server-storage model. Revisit when prioritized.

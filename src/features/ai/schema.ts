@@ -31,4 +31,3 @@ export const aiAnalysisModelSchema = z.object({
     }),
   ),
 });
-export type AiAnalysisModel = z.infer<typeof aiAnalysisModelSchema>;

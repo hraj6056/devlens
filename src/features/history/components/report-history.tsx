@@ -19,6 +19,7 @@ const KIND_LABEL: Record<ReportKind, string> = {
   "code-review": "Code review",
   bundle: "Bundle",
   memory: "Memory",
+  runtime: "Runtime",
 };
 
 function formatWhen(iso: string): string {

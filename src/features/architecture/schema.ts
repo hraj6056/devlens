@@ -22,4 +22,3 @@ export const architecturePlanModelSchema = z.object({
   testingStrategy: z.array(z.string()),
   performanceConsiderations: z.array(z.string()),
 });
-export type ArchitecturePlanModel = z.infer<typeof architecturePlanModelSchema>;

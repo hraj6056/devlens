@@ -8,6 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "DevLens — Frontend engineering observatory",
   description: "Audits, AI analysis, architecture, and code review for frontend engineers.",
+  icons: { icon: "/logo.svg" },
 };
 
 export const viewport: Viewport = {
