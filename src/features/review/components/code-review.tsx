@@ -216,73 +216,78 @@ export function CodeReview() {
             </div>
           </SectionPanel>
 
-          <SectionPanel title="Findings" eyebrow={`${result.findings.length} issues`}>
-            {result.findings.length === 0 ? (
-              <p className="text-muted text-sm">No significant issues. Clean code.</p>
-            ) : (
-              <ul className="space-y-2">
-                {result.findings.map((finding, index) => (
-                  <li key={index} className="border-line rounded-md border p-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusPill tone={severityTone(finding.severity)}>{finding.severity}</StatusPill>
-                      <span className="text-faint text-xs font-semibold tracking-wide uppercase">
-                        {finding.category}
-                      </span>
-                      <span className="border-line bg-fill text-muted rounded px-1.5 py-0.5 font-mono text-[10px]">
-                        {finding.file}
-                      </span>
+          {/* Findings beside the diff on desktop; diff sticks while scrolling findings. */}
+          <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-2 lg:items-start">
+            <SectionPanel title="Findings" eyebrow={`${result.findings.length} issues`}>
+              {result.findings.length === 0 ? (
+                <p className="text-muted text-sm">No significant issues. Clean code.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {result.findings.map((finding, index) => (
+                    <li key={index} className="border-line rounded-md border p-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusPill tone={severityTone(finding.severity)}>{finding.severity}</StatusPill>
+                        <span className="text-faint text-xs font-semibold tracking-wide uppercase">
+                          {finding.category}
+                        </span>
+                        <span className="border-line bg-fill text-muted rounded px-1.5 py-0.5 font-mono text-[10px]">
+                          {finding.file}
+                        </span>
+                      </div>
+                      <p className="text-ink mt-2 text-sm font-medium">{finding.issue}</p>
+                      <p className="text-muted mt-1 text-sm">{finding.suggestion}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SectionPanel>
+
+            <div className="min-w-0 lg:sticky lg:top-20">
+              <SectionPanel title="Improved Code" eyebrow="Original → suggestion">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {/* File tabs for the diff */}
+                    <div className="flex flex-wrap gap-1">
+                      {result.files.map((f, i) => (
+                        <button
+                          key={f.name}
+                          type="button"
+                          onClick={() => setDiffFile(i)}
+                          className={`rounded-md px-2 py-1 font-mono text-xs ${
+                            i === diffFile ? "bg-fill text-ink" : "text-muted hover:bg-fill/60"
+                          }`}
+                        >
+                          {f.name}
+                        </button>
+                      ))}
                     </div>
-                    <p className="text-ink mt-2 text-sm font-medium">{finding.issue}</p>
-                    <p className="text-muted mt-1 text-sm">{finding.suggestion}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </SectionPanel>
+                    {/* Inline / split toggle */}
+                    <div className="border-line flex overflow-hidden rounded-md border">
+                      {(["inline", "split"] as DiffMode[]).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setDiffMode(m)}
+                          className={`px-2.5 py-1 font-mono text-[11px] capitalize ${
+                            diffMode === m ? "bg-fill text-ink" : "text-muted hover:text-ink"
+                          }`}
+                        >
+                          {m === "split" ? "Side-by-side" : "Inline"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-          <SectionPanel title="Improved Code" eyebrow="Original → suggestion">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {/* File tabs for the diff */}
-                <div className="flex flex-wrap gap-1">
-                  {result.files.map((f, i) => (
-                    <button
-                      key={f.name}
-                      type="button"
-                      onClick={() => setDiffFile(i)}
-                      className={`rounded-md px-2 py-1 font-mono text-xs ${
-                        i === diffFile ? "bg-fill text-ink" : "text-muted hover:bg-fill/60"
-                      }`}
-                    >
-                      {f.name}
-                    </button>
-                  ))}
+                  {(() => {
+                    const improved = result.files[diffFile];
+                    if (!improved) return null;
+                    const original = submitted.find((f) => f.name === improved.name)?.code ?? "";
+                    return <CodeDiff original={original} improved={improved.improvedCode} mode={diffMode} />;
+                  })()}
                 </div>
-                {/* Inline / split toggle */}
-                <div className="border-line flex overflow-hidden rounded-md border">
-                  {(["inline", "split"] as DiffMode[]).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setDiffMode(m)}
-                      className={`px-2.5 py-1 font-mono text-[11px] capitalize ${
-                        diffMode === m ? "bg-fill text-ink" : "text-muted hover:text-ink"
-                      }`}
-                    >
-                      {m === "split" ? "Side-by-side" : "Inline"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {(() => {
-                const improved = result.files[diffFile];
-                if (!improved) return null;
-                const original = submitted.find((f) => f.name === improved.name)?.code ?? "";
-                return <CodeDiff original={original} improved={improved.improvedCode} mode={diffMode} />;
-              })()}
+              </SectionPanel>
             </div>
-          </SectionPanel>
+          </div>
 
           <SectionPanel title="Explanation" eyebrow="Why it's better">
             <p className="text-muted text-sm leading-6">{result.explanation}</p>

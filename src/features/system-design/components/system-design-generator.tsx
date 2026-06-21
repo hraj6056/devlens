@@ -112,29 +112,34 @@ export function SystemDesignGenerator() {
 
           <ReportExport markdown={systemDesignToMarkdown(result)} filename="devlens-system-design.md" />
 
-          <SectionPanel title="Architecture" eyebrow="Rendering strategy">
-            <p className="text-muted text-sm leading-6">{result.architecture}</p>
-          </SectionPanel>
-
+          {/* Diagram is the hook — lead with it, full width. */}
           <SectionPanel title="Architecture Diagram" eyebrow="Mermaid">
             <MermaidDiagram chart={result.diagram} />
           </SectionPanel>
 
-          <ListPanel title="Routing" items={result.routing} />
-          <ListPanel title="Caching" items={result.caching} />
-          <ListPanel title="Prefetching" items={result.prefetching} />
-          <ListPanel title="Pagination" items={result.pagination} />
-          <ListPanel title="Error Boundaries" items={result.errorBoundaries} />
-          <ListPanel title="Lazy Loading" items={result.lazyLoading} />
+          <div className="grid min-w-0 gap-4 sm:gap-6 md:grid-cols-2">
+            <SectionPanel title="Architecture" eyebrow="Rendering strategy">
+              <p className="text-muted text-sm leading-6">{result.architecture}</p>
+            </SectionPanel>
+            <SectionPanel title="Data Flow" eyebrow="Source → UI">
+              <p className="text-muted text-sm leading-6">{result.dataFlow}</p>
+            </SectionPanel>
+          </div>
+
+          {/* Six strategy lists consolidated into one responsive grid. */}
+          <div className="grid min-w-0 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <ListPanel title="Routing" items={result.routing} />
+            <ListPanel title="Caching" items={result.caching} />
+            <ListPanel title="Prefetching" items={result.prefetching} />
+            <ListPanel title="Pagination" items={result.pagination} />
+            <ListPanel title="Error Boundaries" items={result.errorBoundaries} />
+            <ListPanel title="Lazy Loading" items={result.lazyLoading} />
+          </div>
 
           <SectionPanel title="Folder Structure" eyebrow="Feature-first">
             <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
               <code>{result.folderStructure}</code>
             </pre>
-          </SectionPanel>
-
-          <SectionPanel title="Data Flow" eyebrow="Source → UI">
-            <p className="text-muted text-sm leading-6">{result.dataFlow}</p>
           </SectionPanel>
 
           <SectionPanel title="Tradeoffs" eyebrow="Decisions">

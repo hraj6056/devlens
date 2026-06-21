@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowDown, ArrowUp, Minus } from "lucide-react";
+import { ArrowDown, ArrowUp, LayoutDashboard, Minus } from "lucide-react";
+import { EmptyState } from "@/src/components/dashboard/empty-state";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import type { ReportKind } from "@/src/features/history/archive";
@@ -68,15 +69,14 @@ export function Dashboard() {
 
   if (empty) {
     return (
-      <SectionPanel title="Welcome to DevLens" eyebrow="Dashboard">
-        <p className="text-muted text-sm leading-6">
-          Your observatory is empty. Run an{" "}
-          <Link href="/audit" className="text-primary underline underline-offset-2">
-            audit
-          </Link>{" "}
-          or any tool — trends, KPIs, and recent activity appear here as you generate reports.
-        </p>
-      </SectionPanel>
+      <div className="panel">
+        <EmptyState
+          icon={LayoutDashboard}
+          title="Your observatory is empty"
+          description="Run an audit or any tool — trends, KPIs, and recent activity appear here as you generate reports."
+          action={{ label: "Go to Audit", href: "/audit" }}
+        />
+      </div>
     );
   }
 
@@ -122,20 +122,19 @@ export function Dashboard() {
         />
       </div>
 
-      {/* Engines */}
-      <SectionPanel title="Engines" eyebrow="Key status">
-        <div className="flex flex-wrap gap-2">
-          <StatusPill tone={m.engines.pagespeed ? "good" : "warn"}>
-            PageSpeed {m.engines.pagespeed ? "connected" : "no key"}
-          </StatusPill>
-          <StatusPill tone={m.engines.gemini ? "good" : "warn"}>
-            Gemini {m.engines.gemini ? "connected" : "no key"}
-          </StatusPill>
-          <StatusPill tone={m.engines.github ? "good" : "neutral"}>
-            GitHub {m.engines.github ? "connected" : "optional"}
-          </StatusPill>
-        </div>
-      </SectionPanel>
+      {/* Engines — compact inline strip, not a full panel */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-faint font-mono text-[10px] tracking-[0.16em] uppercase">Engines</span>
+        <StatusPill tone={m.engines.pagespeed ? "good" : "warn"}>
+          PageSpeed {m.engines.pagespeed ? "connected" : "no key"}
+        </StatusPill>
+        <StatusPill tone={m.engines.gemini ? "good" : "warn"}>
+          Gemini {m.engines.gemini ? "connected" : "no key"}
+        </StatusPill>
+        <StatusPill tone={m.engines.github ? "good" : "neutral"}>
+          GitHub {m.engines.github ? "connected" : "optional"}
+        </StatusPill>
+      </div>
 
       {/* Trends */}
       <div className="grid min-w-0 gap-4 sm:gap-6 xl:grid-cols-2">

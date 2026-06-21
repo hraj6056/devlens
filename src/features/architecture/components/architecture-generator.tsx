@@ -105,16 +105,9 @@ export function ArchitectureGenerator() {
 
           <ReportExport markdown={architecturePlanToMarkdown(plan)} filename="devlens-architecture.md" />
 
-          <ListPanel title="Requirements" items={plan.requirements} />
-
-          <SectionPanel title="Folder Structure" eyebrow="Feature-first">
-            <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
-              <code>{plan.folderStructure}</code>
-            </pre>
-          </SectionPanel>
-
-          <SectionPanel title="Component Graph" eyebrow="Dependency map">
-            {plan.componentTree.length > 0 ? (
+          {/* The graph is the hook — lead with it, full width. */}
+          {plan.componentTree.length > 0 ? (
+            <SectionPanel title="Component Graph" eyebrow="Dependency map">
               <div className="space-y-4">
                 <ArchitectureGraph tree={plan.componentTree} />
                 <ul className="grid gap-2 sm:grid-cols-2">
@@ -133,27 +126,29 @@ export function ArchitectureGenerator() {
                   ))}
                 </ul>
               </div>
-            ) : (
-              <p className="text-muted text-sm">No components in this plan.</p>
-            )}
-          </SectionPanel>
+            </SectionPanel>
+          ) : null}
 
-          <SectionPanel title="State Management" eyebrow="Server vs UI">
-            <p className="text-muted text-sm leading-6">{plan.stateManagement}</p>
-          </SectionPanel>
-
-          <ListPanel title="API Layer" items={plan.apiLayer} eyebrow="Data flow" />
-
-          <SectionPanel title="Hooks" eyebrow="Reusable logic">
-            <ul className="space-y-2">
-              {plan.hooks.map((hook, i) => (
-                <li key={`${hook.name}-${i}`} className="border-line rounded-md border p-3">
-                  <p className="text-ink font-mono text-sm font-semibold">{hook.name}</p>
-                  <p className="text-muted mt-1 text-sm">{hook.purpose}</p>
-                </li>
-              ))}
-            </ul>
-          </SectionPanel>
+          {/* Text sections in a 2-col grid to cut the long single-column scroll. */}
+          <div className="grid min-w-0 gap-4 sm:gap-6 md:grid-cols-2">
+            <ListPanel title="Requirements" items={plan.requirements} />
+            <SectionPanel title="State Management" eyebrow="Server vs UI">
+              <p className="text-muted text-sm leading-6">{plan.stateManagement}</p>
+            </SectionPanel>
+            <ListPanel title="API Layer" items={plan.apiLayer} eyebrow="Data flow" />
+            <SectionPanel title="Hooks" eyebrow="Reusable logic">
+              <ul className="space-y-2">
+                {plan.hooks.map((hook, i) => (
+                  <li key={`${hook.name}-${i}`} className="border-line rounded-md border p-3">
+                    <p className="text-ink font-mono text-sm font-semibold">{hook.name}</p>
+                    <p className="text-muted mt-1 text-sm">{hook.purpose}</p>
+                  </li>
+                ))}
+              </ul>
+            </SectionPanel>
+            <ListPanel title="Testing Strategy" items={plan.testingStrategy} />
+            <ListPanel title="Performance Considerations" items={plan.performanceConsiderations} />
+          </div>
 
           <SectionPanel title="Types" eyebrow="TypeScript">
             <div className="flex flex-wrap gap-2">
@@ -165,8 +160,11 @@ export function ArchitectureGenerator() {
             </div>
           </SectionPanel>
 
-          <ListPanel title="Testing Strategy" items={plan.testingStrategy} />
-          <ListPanel title="Performance Considerations" items={plan.performanceConsiderations} />
+          <SectionPanel title="Folder Structure" eyebrow="Feature-first">
+            <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
+              <code>{plan.folderStructure}</code>
+            </pre>
+          </SectionPanel>
         </div>
       ) : null}
     </div>
