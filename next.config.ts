@@ -14,9 +14,30 @@ function gitSha(): string {
   }
 }
 
-// Static security headers for all routes. The Content-Security-Policy is set
-// per-request (with a nonce) in proxy.ts, not here.
+// Content-Security-Policy. `connect-src` must allow the BYOK browser-direct calls
+// (Google PageSpeed/CrUX, Gemini, GitHub, OSV) + Vercel analytics; the bundlephobia/
+// observatory/css/sourcemap/heap calls are same-origin (/api). 'unsafe-inline'/'eval'
+// are needed for Next's hydration + chart/diagram libs (mermaid). A nonce-based CSP
+// grades higher (A+) but forces fully dynamic rendering — every route SSR, no static
+// CDN cache (~10x TTFB). Not worth it for a BYOK client-side perf tool; keep static.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "worker-src 'self' blob:",
+  "connect-src 'self' https://www.googleapis.com https://chromeuxreport.googleapis.com https://generativelanguage.googleapis.com https://api.github.com https://api.osv.dev https://*.vercel-insights.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+// Static security headers for all routes.
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
