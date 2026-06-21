@@ -61,6 +61,10 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 <Link
                   key={item.label}
                   href={item.href}
+                  // Persistent shell links to all routes; viewport-prefetch would pull
+                  // every heavy route chunk (recharts/xyflow/codemirror) on load. Fetch
+                  // on click instead — keeps initial JS lean.
+                  prefetch={false}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${

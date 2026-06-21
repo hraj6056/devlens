@@ -26,6 +26,7 @@ export function EmptyState({
       {action ? (
         <Link
           href={action.href}
+          prefetch={false}
           className="bg-primary text-primary-foreground hover:bg-primary/80 mt-4 inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors"
         >
           {action.label}
