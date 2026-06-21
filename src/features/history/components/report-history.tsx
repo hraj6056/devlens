@@ -137,7 +137,7 @@ export function ReportHistory() {
 
   return (
     <div id="reports" className="scroll-mt-24">
-      <SectionPanel title="Report History" eyebrow="Everything you've generated · saved locally">
+      <SectionPanel title="All reports" eyebrow="Everything you have generated, saved locally">
         {entries.length === 0 ? (
           <p className="text-muted text-sm leading-6">
             No saved reports yet. Run any tool — audit, AI analysis, architecture, system design, code review,

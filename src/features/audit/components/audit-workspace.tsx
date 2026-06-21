@@ -241,8 +241,8 @@ export function AuditWorkspace() {
                       <p className="text-muted mt-1.5 text-sm leading-6">{opportunity.fix}</p>
                       {opportunity.resources.length > 0 ? (
                         <ul className="mt-2 space-y-1">
-                          {opportunity.resources.map((resource) => (
-                            <li key={resource.url} className="flex min-w-0 items-baseline gap-2">
+                          {opportunity.resources.map((resource, i) => (
+                            <li key={`${resource.url}-${i}`} className="flex min-w-0 items-baseline gap-2">
                               <span
                                 className="text-faint min-w-0 truncate font-mono text-xs"
                                 title={resource.url}

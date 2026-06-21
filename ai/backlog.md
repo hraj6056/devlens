@@ -224,3 +224,150 @@ needs **server-stored keys + a results DB** → a shift away from the static/BYO
 ## Recommendation
 Start with **A (GitHub cron)** — periodic, zero backend, fits the model. Consider **B** only if
 DevLens moves to an accounts + server-storage model. Revisit when prioritized.
+
+---
+
+# UI consistency + declutter pass (PLAN — approve before applying)
+
+## Problems (from review)
+1. **Clutter** — pages cram competing elements; weak hierarchy/whitespace.
+2. **Inconsistency** — two paddings (`px-4..lg:px-10` vs `px-3..lg:px-8`); max-widths vary
+   (3xl/4xl/5xl/6xl), set sometimes on the page, sometimes inside the feature component
+   (double-wrapped); duplicate titles (page title + identical first-panel title on
+   Bundle/Memory/Reports/Architecture).
+3. **Too many clicks** — single-page-flow principle not followed everywhere.
+
+## The standard (one source of truth)
+- **`PageContainer`** (`src/components/dashboard/page-container.tsx`, scaffolded):
+  fixed padding `px-4 py-6 sm:px-6 sm:py-8 lg:px-10`, vertical rhythm `space-y-5 sm:space-y-6`,
+  and `size`: `default` = `max-w-4xl`, `wide` = `max-w-6xl`. Pages set only `size`.
+- Every page uses it; **remove all per-component `mx-auto max-w-* space-y-*` wrappers**
+  (audit-workspace, architecture, system-design, review, bundle, memory, pipeline, dep-scan,
+  reports, settings) so width/rhythm live in exactly one place.
+- **Width map:** wide → Dashboard, Audit, Code Review (needs room). default → everything else.
+
+## Declutter rules
+- **Kill duplicate titles:** the page `<AppShell title>` is the H1; the feature's first panel
+  must not repeat it. Rename/remove leading panels titled the same as the page
+  (Bundle/Memory/Reports/Architecture/System Design/Pipeline).
+- Consistent `SectionPanel` use: one eyebrow + title per panel; no stacked headers.
+- More breathing room: standard gap between panels (`space-y-6`), consistent tile padding.
+- Inputs/result areas: one clear primary action per panel; secondary actions quiet/outline.
+
+## Fewer clicks
+- Surface primary action without nesting (e.g., audit URL + Run visible first; samples inline).
+- Prefer progressive disclosure (existing expand drawers) over separate pages/modals.
+- Avoid redundant confirm steps except destructive ones (reset already two-click).
+
+## Rollout (one feature branch, per-page, verify each)
+1. Apply `PageContainer` to all 10 routes; strip inner wrappers.
+2. Remove duplicate titles.
+3. Spacing/hierarchy polish per page.
+4. Lighthouse + visual check each page (light + dark); keep parity.
+
+## Not doing (unless asked)
+- New color theme / new aesthetic / new shell. This is consistency + declutter only.
+
+---
+
+# Page-by-page inventory + arrangement plan (review before building)
+
+Format: **Items** (what the page provides) · **Now** (current placement) · **Issue** · **Proposed**.
+
+## `/` Dashboard  (wide)
+- **Items:** KPI row (4) · Engines · Lighthouse trend · CWV trend · Reports-by-type · Recent activity.
+- **Now:** KPI grid → Engines panel → 2-col trends → 2-col (distribution + recent). Empty state when no data.
+- **Issue:** Mostly OK. Engines is a whole panel for 3 pills (heavy). Trends dominate even with 1 URL.
+- **Proposed:** Fold Engines into the KPI row (compact pills, not a panel). Keep trends 2-col; collapse to 1-col on no-trend. Recent activity gets more room.
+
+## `/audit` Audit  (wide)  ← main complaint
+- **Items:** Audit hero+form · score rings · Core Web Vitals · Performance timeline · Opportunities · CrUX field data · Render-blocking · **AI Analysis** · **Runtime Scan**.
+- **Now:** 2-col grid — left = AuditWorkspace (everything), right = narrow AI Analysis (300–360px). RuntimeScan full-width BELOW the grid.
+- **Issue:** Audit takes ~75% width; **AI Analysis cramped in a narrow rail**; **Runtime Scan stranded at the bottom**, reads as an afterthought. Three peer capabilities, unequal weight.
+- **Proposed:** Make them **peers**. Option A (tabs): one target/URL bar at top, then tabs `Lighthouse | AI Analysis | Runtime` — each full-width, one focus at a time (fewer clicks to read each). Option B (stacked sections): full-width AuditWorkspace → full-width AI Analysis → full-width Runtime, equal weight, no narrow rail. Recommend **A (tabs)** — declutters, gives each equal focus.
+
+## `/architecture` Architecture  (default)
+- **Items:** Prompt form · Requirements · Folder structure · Component graph (React Flow) + node list · State · API layer · Hooks · Types · Testing · Performance · export.
+- **Now:** Single column, ~10 stacked SectionPanels.
+- **Issue:** Long scroll; graph (the star) buried mid-list; many small list panels create clutter.
+- **Proposed:** Lead with the **graph** right after generate; group the text sections into a compact 2-col grid (Requirements/State/API/Hooks/Types/Testing/Perf as paired tiles), folder structure collapsible.
+
+## `/system-design` System Design  (default)
+- **Items:** Prompt form · Architecture · Mermaid diagram · Routing · Caching · Prefetching · Pagination · Error boundaries · Lazy loading · Folder structure · Data flow · Tradeoffs · export.
+- **Now:** Single column, ~12 stacked panels.
+- **Issue:** Very long scroll; 6 single-line list panels (routing/caching/…) each as its own panel = max clutter.
+- **Proposed:** Diagram first; consolidate the 6 strategy lists into one 2–3-col "Strategies" grid; tradeoffs + data flow below.
+
+## `/review` Code Review  (wide)
+- **Items:** Multi-file editor (tabs) · score · findings · diff (inline/split toggle) · explanation · export.
+- **Now:** Single column; editor → score → findings → diff → explanation.
+- **Issue:** Reasonable. Findings + diff both large; lots of vertical travel between a finding and its code.
+- **Proposed:** After review, 2-col on wide: findings (left) + diff (right, sticky), so a finding sits beside the code. Score/summary as a compact header strip.
+
+## `/bundle` Bundle Analyzer  (default→wide?)
+- **Items:** stats.json upload + analysis (overview, suggestions, duplicates, largest assets/modules) · **Dependency Security (OSV)** · exports.
+- **Now:** BundleAnalyzer (own max-w-4xl) then DepScan stacked; page also wraps max-w-4xl (double).
+- **Issue:** Two distinct tools stacked with duplicate "Bundle Analyzer" title (page + panel). Double max-width wrapper.
+- **Proposed:** One page title; tabs or clear section split `Bundle | Dependencies`. Remove duplicate panel title + double wrapper.
+
+## `/memory` Memory Snapshot  (default)
+- **Items:** capture (live/upload/script) · overview · findings · heaviest types · constructors · duplicate strings · AI explanation · export.
+- **Now:** Single column; capture panel → results panels → AI panel.
+- **Issue:** Duplicate title (page "Memory Snapshot" + panel "Memory Snapshot"). Heaviest types + constructors already 2-col (good).
+- **Proposed:** Drop duplicate title; keep capture compact at top; results grid.
+
+## `/pipeline` GitHub Pipeline  (default)
+- **Items:** Repo select · open PRs · CI workflow generator (+ optional lighthouserc).
+- **Now:** Stacked panels; KeysRequired when no token.
+- **Issue:** Fine; workflow generator is long. Minor.
+- **Proposed:** Keep; ensure consistent width/padding.
+
+## `/reports` Report History  (default)
+- **Items:** search · kind filter · entry list (view/re-run/preview/export/delete).
+- **Now:** page title "Report History" + panel title "Report History" (duplicate). max-w-3xl (narrower than others).
+- **Issue:** Duplicate title; inconsistent width (3xl vs 4xl elsewhere).
+- **Proposed:** Drop panel title; standard width.
+
+## `/settings` Settings  (default)
+- **Items:** API keys form · AI usage · Reset local data · About.
+- **Now:** 4 stacked panels, max-w-3xl.
+- **Issue:** Width inconsistent (3xl). Otherwise clean.
+- **Proposed:** Standard width; keep order.
+
+## Cross-cutting
+- Apply `PageContainer` (one padding/width/rhythm); strip per-component wrappers.
+- Remove every duplicate page/panel title.
+- Where a page hosts ≥2 peer tools (audit, bundle), use **tabs** so each gets full width + one-click focus (addresses "audit takes full focus" + "multiple-clicks" concerns).
+
+---
+
+# Refinements (approved) + execution order
+
+### Audit tabs
+- shadcn/ui `Tabs`; persist active tab in a **`?tab=` query param** (refresh/share-safe).
+- Single target/URL bar above tabs `Lighthouse | AI Analysis | Runtime`.
+- NOTE: a Tabs primitive must be added to `components/ui/` (not present yet) — Base UI based.
+
+### Architecture / System Design grid
+- Diagram (React Flow / Mermaid) **full-width ABOVE** the grid — it's the hook.
+- Text lists: adaptive `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`; content density drives columns, not a fixed count. On `default` width cap at 2-col so text stays readable.
+
+### Code Review sticky diff
+- Desktop `lg`: 2-col, Diff/editor `sticky top-20` so findings stay accessible while scrolling code.
+- Mobile/tablet: `flex-col`, findings above editor (2-col split unusable on small screens).
+
+### Inner-wrapper trap (height)
+- CodeMirror + React Flow need explicit height. When stripping `mx-auto max-w-*`, keep their
+  height containers; ensure PageContainer rhythm allows `flex-1` growth without parent overflow.
+
+### Standard EmptyState component
+- New `EmptyState` (icon + title + sub + primary action link). Use on Dashboard + Reports (+ any
+  no-data view) so empty ≠ broken. Lucide icon (Inbox/Search), CTA → relevant tool.
+
+### Execution order (safety-first)
+1. **Foundation:** PageContainer (done) → apply to `/settings` first (simplest), verify.
+2. **Wide routes:** `/audit` (tabs) + `/review` (sticky diff) — validates `wide` + complex layouts.
+3. **Data routes:** `/bundle`, `/memory`, `/reports` — remove duplicate titles.
+4. **Generative routes:** `/architecture`, `/system-design` — grid refactor.
+5. **Dashboard `/`** last — EmptyState + fold Engines into KPI row.
+- Each step: typecheck/lint/knip + Lighthouse (light+dark) before moving on; one feature branch.

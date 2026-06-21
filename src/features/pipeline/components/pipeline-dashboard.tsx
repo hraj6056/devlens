@@ -16,7 +16,7 @@ export function PipelineDashboard() {
 
   if (!hasToken) {
     return (
-      <div className="mx-auto w-full max-w-3xl min-w-0">
+      <div className="min-w-0">
         <KeysRequired engine="GitHub" />
       </div>
     );
@@ -35,7 +35,7 @@ function Connected() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
       <SectionPanel title="Repository" eyebrow="Connected via GitHub">
         {repos.isLoading ? (
           <div className="skeleton h-10 w-full rounded-md" aria-hidden />

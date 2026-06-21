@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { APP_VERSION, GIT_SHA, VERSION_LABEL } from "@/src/lib/version";
+import { APP_VERSION } from "@/src/lib/version";
 import { DevLensLogo } from "./devlens-logo";
 import { EngineStatus } from "./engine-status";
 import { MobileNav } from "./mobile-nav";
@@ -39,19 +39,7 @@ export function AppShell({
 
         <EngineStatus />
 
-        {GIT_SHA === "dev" ? (
-          <p className="text-faint mt-3 px-2 font-mono text-[10px] tracking-wide">{VERSION_LABEL}</p>
-        ) : (
-          <a
-            href={`https://github.com/hraj6056/devlens/commit/${GIT_SHA}`}
-            target="_blank"
-            rel="noreferrer"
-            className="text-faint hover:text-muted mt-3 px-2 font-mono text-[10px] tracking-wide transition-colors"
-            title={`Build ${APP_VERSION} · commit ${GIT_SHA}`}
-          >
-            {VERSION_LABEL}
-          </a>
-        )}
+        <p className="text-faint mt-3 px-2 font-mono text-[10px] tracking-wide">v{APP_VERSION}</p>
       </aside>
 
       <div className="relative z-[1] lg:pl-64">

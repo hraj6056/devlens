@@ -106,8 +106,8 @@ function Hint({ children }: { children: React.ReactNode }) {
 function SizeBars({ items, max }: { items: MemoryGroup[]; max: number }) {
   return (
     <div className="space-y-3">
-      {items.map((item) => (
-        <div key={item.name} className="min-w-0">
+      {items.map((item, i) => (
+        <div key={`${item.name}-${i}`} className="min-w-0">
           <div className="mb-1 flex items-center justify-between gap-3 text-sm">
             <span className="text-ink min-w-0 truncate font-mono text-xs">
               {item.name} <span className="text-faint">×{item.count.toLocaleString()}</span>
@@ -192,8 +192,8 @@ export function MemoryAnalyzer() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="Memory Snapshot" eyebrow="Capture live or upload a .heapsnapshot">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
+      <SectionPanel title="Capture" eyebrow="Live URL or upload a .heapsnapshot">
         <div className="space-y-4">
           <p className="text-muted text-sm leading-6">
             Capture a live heap snapshot of any public URL (headless Chrome runs server-side), or upload a{" "}

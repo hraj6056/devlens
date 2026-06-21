@@ -55,15 +55,15 @@ export function SystemDesignGenerator() {
 
   if (!hasGemini) {
     return (
-      <div className="mx-auto w-full max-w-4xl min-w-0">
+      <div className="min-w-0">
         <KeysRequired engine="Gemini" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="Frontend System Design" eyebrow="System → design + diagram">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
+      <SectionPanel title="Describe the system" eyebrow="System → design + diagram">
         <form onSubmit={handleSubmit} className="space-y-3">
           <label className="text-ink text-sm font-medium" htmlFor="system-description">
             Describe the system or page

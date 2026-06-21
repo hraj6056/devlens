@@ -57,8 +57,8 @@ export function RenderBlockingPanel({ diagnostics }: { diagnostics: PerfDiagnost
                 <span className="text-faint font-mono text-xs">{renderBlocking.length}</span>
               </div>
               <ul className="divide-line-soft mt-2 divide-y">
-                {renderBlocking.map((r) => (
-                  <li key={r.url} className="flex min-w-0 items-center justify-between gap-3 py-2">
+                {renderBlocking.map((r, i) => (
+                  <li key={`${r.url}-${i}`} className="flex min-w-0 items-center justify-between gap-3 py-2">
                     <span className="text-muted min-w-0 truncate font-mono text-xs" title={r.url}>
                       {r.url}
                     </span>

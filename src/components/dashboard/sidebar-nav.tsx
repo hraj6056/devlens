@@ -9,6 +9,7 @@ import {
   GitPullRequest,
   Gauge,
   History,
+  Info,
   LayoutDashboard,
   type LucideIcon,
   Package,
@@ -30,6 +31,7 @@ const NAV: NavItem[] = [
   { label: "History", href: "/reports", group: "Workspace", icon: History },
   { label: "GitHub Pipeline", href: "/pipeline", group: "Workspace", icon: GitPullRequest },
   { label: "Settings", href: "/settings", group: "Workspace", icon: Settings },
+  { label: "About", href: "/about", group: "Workspace", icon: Info },
 ];
 
 const GROUPS: Group[] = ["Analyze", "Design", "Workspace"];

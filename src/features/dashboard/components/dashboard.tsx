@@ -99,7 +99,7 @@ export function Dashboard() {
   const tokenPct = m.budget > 0 ? Math.min(100, Math.round((m.tokens / m.budget) * 100)) : null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 space-y-4 sm:space-y-6">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
       {/* KPI row */}
       <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Reports saved" value={String(m.totalReports)} />

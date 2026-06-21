@@ -140,8 +140,11 @@ export function RuntimeScan() {
               <div>
                 <h3 className="text-faint text-xs font-semibold uppercase">Unused code by file</h3>
                 <ul className="divide-line-soft mt-2 divide-y">
-                  {result.coverage.map((c) => (
-                    <li key={c.url} className="flex min-w-0 items-center justify-between gap-3 py-2">
+                  {result.coverage.map((c, i) => (
+                    <li
+                      key={`${c.url}-${i}`}
+                      className="flex min-w-0 items-center justify-between gap-3 py-2"
+                    >
                       <span className="text-muted min-w-0 truncate font-mono text-xs" title={c.url}>
                         {c.url}
                       </span>

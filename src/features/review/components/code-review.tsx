@@ -104,7 +104,7 @@ export function CodeReview() {
 
   if (!hasGemini) {
     return (
-      <div className="mx-auto w-full max-w-4xl min-w-0">
+      <div className="min-w-0">
         <KeysRequired engine="Gemini" />
       </div>
     );
@@ -113,8 +113,8 @@ export function CodeReview() {
   const activeFile = files[active] ?? files[0];
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="React Code Review" eyebrow="Paste a feature → multi-file review">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
+      <SectionPanel title="Files" eyebrow="Paste a feature → multi-file review">
         <div className="space-y-3">
           {/* File tabs */}
           <div className="border-line-soft flex flex-wrap items-center gap-1 border-b pb-2">

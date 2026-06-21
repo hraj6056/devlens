@@ -11,8 +11,8 @@ import { useBundleAnalysis } from "../use-bundle-analysis";
 function SizeBars({ items, max }: { items: { name: string; bytes: number }[]; max: number }) {
   return (
     <div className="space-y-3">
-      {items.map((item) => (
-        <div key={item.name} className="min-w-0">
+      {items.map((item, i) => (
+        <div key={`${item.name}-${i}`} className="min-w-0">
           <div className="mb-1 flex items-center justify-between gap-3 text-sm">
             <span className="text-ink min-w-0 truncate font-mono text-xs">{item.name}</span>
             <span className="text-faint shrink-0">{formatBytes(item.bytes)}</span>
@@ -65,8 +65,8 @@ export function BundleAnalyzer() {
   const maxModule = report?.largestModules[0]?.bytes ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="Bundle Analyzer" eyebrow="Upload stats.json → analysis">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
+      <SectionPanel title="Bundle" eyebrow="Upload a webpack stats.json">
         <div className="text-muted space-y-3 text-sm leading-6">
           <p>
             Generate stats with <code className="font-mono text-xs">next build</code> +{" "}

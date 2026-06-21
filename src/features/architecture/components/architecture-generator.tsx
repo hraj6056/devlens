@@ -48,15 +48,15 @@ export function ArchitectureGenerator() {
 
   if (!hasGemini) {
     return (
-      <div className="mx-auto w-full max-w-4xl min-w-0">
+      <div className="min-w-0">
         <KeysRequired engine="Gemini" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="Architecture Generator" eyebrow="Feature → plan">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
+      <SectionPanel title="Describe the feature" eyebrow="Feature → architecture plan">
         <form onSubmit={handleSubmit} className="space-y-3">
           <label className="text-ink text-sm font-medium" htmlFor="feature-description">
             Describe the feature
@@ -118,8 +118,8 @@ export function ArchitectureGenerator() {
               <div className="space-y-4">
                 <ArchitectureGraph tree={plan.componentTree} />
                 <ul className="grid gap-2 sm:grid-cols-2">
-                  {plan.componentTree.map((node) => (
-                    <li key={node.name} className="border-line rounded-md border p-3">
+                  {plan.componentTree.map((node, i) => (
+                    <li key={`${node.name}-${i}`} className="border-line rounded-md border p-3">
                       <div className="flex items-center gap-2">
                         <p className="text-ink min-w-0 truncate font-mono text-sm font-semibold">
                           {node.name}
@@ -146,8 +146,8 @@ export function ArchitectureGenerator() {
 
           <SectionPanel title="Hooks" eyebrow="Reusable logic">
             <ul className="space-y-2">
-              {plan.hooks.map((hook) => (
-                <li key={hook.name} className="border-line rounded-md border p-3">
+              {plan.hooks.map((hook, i) => (
+                <li key={`${hook.name}-${i}`} className="border-line rounded-md border p-3">
                   <p className="text-ink font-mono text-sm font-semibold">{hook.name}</p>
                   <p className="text-muted mt-1 text-sm">{hook.purpose}</p>
                 </li>
