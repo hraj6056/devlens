@@ -11,10 +11,13 @@ import { useArchiveReport } from "@/src/features/history/archive";
 import { useKeysStore } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { useReview } from "../hooks/use-review";
+import { buildLintContext } from "../lint/lint-client";
+import { useOfflineLint } from "../lint/use-offline-lint";
 import { reviewToMarkdown } from "../markdown";
 import type { ReviewFile, ReviewSeverity } from "../types";
 import { CodeDiff, type DiffMode } from "./code-diff";
 import { CodeEditor } from "./code-editor";
+import { LintPanel } from "./lint-panel";
 
 const SAMPLE: ReviewFile[] = [
   {
@@ -94,13 +97,18 @@ export function CodeReview() {
     setFiles((fs) => fs.filter((_, i) => i !== idx));
     setActive((a) => Math.max(0, a >= idx ? a - 1 : a));
   }
-  function handleReview() {
+  async function handleReview() {
     const payload = files.filter((f) => f.code.trim().length > 0);
     if (!payload.length) return;
     setSubmitted(payload);
     setDiffFile(0);
-    mutate(payload);
+    // Prime the prompt with offline findings so Gemini goes deeper than lint-grade nits.
+    const lintContext = await buildLintContext(payload);
+    mutate({ files: payload, lintContext });
   }
+
+  const activeFile = files[active] ?? files[0];
+  const liveLint = useOfflineLint(activeFile?.code ?? "", activeFile?.name ?? "Component.tsx");
 
   if (!hasGemini) {
     return (
@@ -109,8 +117,6 @@ export function CodeReview() {
       </div>
     );
   }
-
-  const activeFile = files[active] ?? files[0];
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
@@ -179,6 +185,14 @@ export function CodeReview() {
                 placeholder="Paste this file's React/TypeScript code…"
               />
             </div>
+          ) : null}
+
+          {activeFile?.code.trim() ? (
+            <LintPanel
+              findings={liveLint.findings}
+              processing={liveLint.isProcessing}
+              error={liveLint.error}
+            />
           ) : null}
 
           <Button type="button" onClick={handleReview} disabled={!canReview}>
