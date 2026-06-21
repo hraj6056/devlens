@@ -5,15 +5,27 @@ import type { ReviewFile } from "./types";
  * together (so it can flag cross-file issues) and returns a full rewrite per
  * file. Categories mirror the review feature's UI model.
  */
-export function buildReviewPrompt(files: ReviewFile[]): string {
+export function buildReviewPrompt(files: ReviewFile[], lintContext?: string): string {
   const fileBlocks = files.map((f) => `FILE: ${f.name}\n\`\`\`tsx\n${f.code}\n\`\`\``).join("\n\n");
   const names = files.map((f) => `"${f.name}"`).join(", ");
+
+  // Offline static analysis (oxc) already caught the cheap structural issues. Feed them
+  // in so the model spends budget on deeper judgment, not re-deriving lint-grade nits.
+  const staticBlock = lintContext?.trim()
+    ? [
+        "",
+        "STATIC ANALYSIS (already found offline by DevLens — treat as known; go deeper, don't just restate):",
+        lintContext.trim(),
+        "",
+      ]
+    : [];
 
   return [
     "ROLE: You are a senior React engineer reviewing a feature for correctness and quality. Target: React 19 + TypeScript. Be specific and pragmatic — do not invent issues that aren't present.",
     "",
     `FILES TO REVIEW (${files.length}):`,
     fileBlocks,
+    ...staticBlock,
     "",
     "Evaluate each file AND how they work together: unnecessary re-renders, memoization (only where it helps), state placement, effect usage and dependency arrays, performance, accessibility, maintainability, and cross-file architecture (prop drilling, duplicated logic, boundaries).",
     "",

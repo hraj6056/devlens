@@ -26,7 +26,23 @@ function ensureReady() {
   return ready;
 }
 
-/** byte offset → 1-based line, 0-based column. */
+// ── AST accessors (lint-clean, no `any`) ────────────────────────────────────
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => !!v && typeof v === "object";
+const asStr = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+const get = (v: unknown, k: string): unknown => (isObj(v) ? v[k] : undefined);
+const typeOf = (v: unknown): string | undefined => asStr(get(v, "type"));
+const numOf = (v: unknown, k: string): number => {
+  const n = get(v, k);
+  return typeof n === "number" ? n : 0;
+};
+/** JSX attribute / identifier name (handles JSXIdentifier `{name}` and bare strings). */
+const nameOf = (v: unknown): string | undefined => {
+  const n = get(v, "name");
+  return asStr(n) ?? asStr(get(n, "name"));
+};
+
+// ── source position ─────────────────────────────────────────────────────────
 function offsetToPosition(source: string, offset: number) {
   let line = 1;
   let lineStart = 0;
@@ -38,55 +54,160 @@ function offsetToPosition(source: string, offset: number) {
   }
   return { line, column: offset - lineStart };
 }
-
-function spanToLoc(source: string, start: number, end: number) {
+function locOf(source: string, node: unknown) {
+  const start = numOf(node, "start");
+  const end = numOf(node, "end");
   const s = offsetToPosition(source, start);
   const e = offsetToPosition(source, end);
-  return { line: s.line, column: s.column, endLine: e.line, endColumn: e.column };
+  return { loc: { line: s.line, column: s.column, endLine: e.line, endColumn: e.column }, start, end };
 }
 
 const INDEX_NAMES = new Set(["index", "idx", "i"]);
+const INLINE_LITERAL_TYPES = new Set([
+  "ObjectExpression",
+  "ArrayExpression",
+  "ArrowFunctionExpression",
+  "FunctionExpression",
+]);
+const HOOKS = new Set(["useEffect", "useMemo", "useCallback"]);
 
-/** Loose view of the oxc/ESTree nodes this rule touches — avoids `any` while walking. */
-interface AstNode {
-  type?: string;
-  name?: { name?: string };
-  value?: { type?: string; expression?: { type?: string; name?: string } };
-  start?: number;
-  end?: number;
-  [key: string]: unknown;
+function jsxElementHasKey(el: unknown): boolean {
+  const attrs = get(get(el, "openingElement"), "attributes");
+  if (!Array.isArray(attrs)) return false;
+  return attrs.some((a) => typeOf(a) === "JSXAttribute" && nameOf(a) === "key");
 }
 
-/** Spiked rule: key={index}. Pure walk over the plain `.program` object. */
-function lintIndexAsKey(program: unknown, source: string, push: (f: LintFinding) => void) {
-  const visit = (input: unknown) => {
-    if (!input || typeof input !== "object") return;
-    const node = input as AstNode;
+/** First JSXElement returned by a map callback body (expr body or block `return`). */
+function returnedJsxElement(body: unknown): unknown {
+  if (typeOf(body) === "JSXElement") return body;
+  if (typeOf(body) === "BlockStatement") {
+    const stmts = get(body, "body");
+    if (Array.isArray(stmts)) {
+      const ret = stmts.find((s) => typeOf(s) === "ReturnStatement");
+      const arg = get(ret, "argument");
+      if (typeOf(arg) === "JSXElement") return arg;
+    }
+  }
+  return null;
+}
+
+// ── rules — each inspects one node, pushes 0+ findings ───────────────────────
+function runRules(node: unknown, source: string, push: (f: LintFinding) => void) {
+  const t = typeOf(node);
+
+  // index-as-key + inline-prop-ref both hang off JSXAttribute.
+  if (t === "JSXAttribute") {
+    const attrName = nameOf(node);
+    const value = get(node, "value");
+    const expr = get(value, "expression");
+    const exprType = typeOf(expr);
+
     if (
-      node.type === "JSXAttribute" &&
-      node.name?.name === "key" &&
-      node.value?.type === "JSXExpressionContainer" &&
-      node.value.expression?.type === "Identifier" &&
-      node.value.expression.name &&
-      INDEX_NAMES.has(node.value.expression.name.toLowerCase())
+      attrName === "key" &&
+      typeOf(value) === "JSXExpressionContainer" &&
+      exprType === "Identifier" &&
+      INDEX_NAMES.has(String(asStr(get(expr, "name"))).toLowerCase())
     ) {
-      const start = node.start ?? 0;
-      const end = node.end ?? start;
+      const { loc, start, end } = locOf(source, node);
       push({
         ruleId: "index-as-key",
         severity: "warning",
         category: "correctness",
-        message: `Array index "${node.value.expression.name}" used as a React key — unstable across reorders/insertions.`,
-        loc: spanToLoc(source, start, end),
+        message: `Array index "${asStr(get(expr, "name"))}" used as a React key — unstable across reorders/insertions.`,
+        loc,
         snippet: source.slice(start, end).slice(0, 280),
         suggestion: "Use a stable unique id (e.g. item.id), not the iteration index.",
         docsUrl: "https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key",
       });
     }
-    for (const k in node) {
-      const c = node[k];
+
+    if (
+      attrName &&
+      (attrName === "style" || /^on[A-Z]/.test(attrName)) &&
+      typeOf(value) === "JSXExpressionContainer" &&
+      exprType &&
+      INLINE_LITERAL_TYPES.has(exprType)
+    ) {
+      const { loc, start, end } = locOf(source, node);
+      push({
+        ruleId: "inline-prop-ref",
+        severity: "warning",
+        category: "render-perf",
+        message: `Inline ${exprType === "ObjectExpression" ? "object" : exprType === "ArrayExpression" ? "array" : "function"} in "${attrName}" — new reference every render; re-renders memoized children.`,
+        loc,
+        snippet: source.slice(start, end).slice(0, 280),
+        suggestion: "Hoist the value out of render, or wrap handlers in useCallback / values in useMemo.",
+      });
+    }
+  }
+
+  if (t === "CallExpression") {
+    const callee = get(node, "callee");
+
+    // missing-list-key: x.map(cb) where cb returns a JSXElement with no key.
+    const calleeName =
+      typeOf(callee) === "MemberExpression"
+        ? asStr(get(get(callee, "property"), "name"))
+        : asStr(get(callee, "name"));
+    if (calleeName === "map") {
+      const args = get(node, "arguments");
+      const cb = Array.isArray(args) ? args[0] : undefined;
+      const cbType = typeOf(cb);
+      if (cbType === "ArrowFunctionExpression" || cbType === "FunctionExpression") {
+        const el = returnedJsxElement(get(cb, "body"));
+        if (el && !jsxElementHasKey(el)) {
+          const { loc, start, end } = locOf(source, el);
+          push({
+            ruleId: "missing-list-key",
+            severity: "error",
+            category: "correctness",
+            message: "List element from .map() has no `key` — React can't track items across renders.",
+            loc,
+            snippet: source.slice(start, end).slice(0, 280),
+            suggestion: "Add a stable `key` (e.g. key={item.id}) to the top-level element returned by map().",
+            docsUrl: "https://react.dev/learn/rendering-lists",
+          });
+        }
+      }
+    }
+
+    // hook-deps: useEffect/useMemo/useCallback dep array containing a literal object/array.
+    if (HOOKS.has(asStr(get(callee, "name")) ?? "")) {
+      const args = get(node, "arguments");
+      const deps = Array.isArray(args) ? args[1] : undefined;
+      if (typeOf(deps) === "ArrayExpression") {
+        const elements = get(deps, "elements");
+        if (Array.isArray(elements)) {
+          for (const el of elements) {
+            const et = typeOf(el);
+            if (et === "ObjectExpression" || et === "ArrayExpression") {
+              const { loc, start, end } = locOf(source, el);
+              push({
+                ruleId: "hook-deps",
+                severity: "error",
+                category: "hooks",
+                message: `Literal ${et === "ObjectExpression" ? "object" : "array"} in ${asStr(get(callee, "name"))} dependency array — new reference every render, so the hook re-runs every time.`,
+                loc,
+                snippet: source.slice(start, end).slice(0, 280),
+                suggestion:
+                  "Depend on primitive fields, or memoize the value with useMemo and depend on that.",
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+function lint(program: unknown, source: string, push: (f: LintFinding) => void) {
+  const visit = (input: unknown) => {
+    if (!isObj(input)) return;
+    runRules(input, source, push);
+    for (const k in input) {
+      const c = input[k];
       if (Array.isArray(c)) c.forEach(visit);
-      else if (c && typeof c === "object") visit(c);
+      else if (isObj(c)) visit(c);
     }
   };
   visit(program);
@@ -121,7 +242,7 @@ const api = {
         }
         findings.push(f);
       };
-      lintIndexAsKey(program, code, push); // + future rules
+      lint(program, code, push);
 
       return { filename, findings, parseMs: +(performance.now() - t0).toFixed(2), truncated, error: null };
     } catch (err) {

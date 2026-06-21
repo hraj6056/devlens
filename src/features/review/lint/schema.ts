@@ -18,6 +18,8 @@ export const ruleIdSchema = z.enum(LINT_RULE_IDS);
 export const severitySchema = z.enum(["error", "warning", "info"]);
 export const categorySchema = z.enum(["render-perf", "correctness", "hooks"]);
 
+export type LintSeverity = z.infer<typeof severitySchema>;
+
 /** 1-based line, 0-based column (CodeMirror convention). oxc emits byte-offset spans
  *  (start/end); the worker converts offset→line/col against the source. */
 export const lintLocationSchema = z.object({

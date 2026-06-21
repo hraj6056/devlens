@@ -8,16 +8,22 @@ import { buildReviewPrompt } from "../prompt";
 import { reviewModelSchema } from "../schema";
 import type { ReviewFile, ReviewResult } from "../types";
 
+/** Files plus optional offline-lint context to prime the prompt. */
+export type ReviewInput = { files: ReviewFile[]; lintContext?: string };
+
 /** Reviews one or more pasted React files via Gemini (BYOK); requires a key. */
 export function useReview() {
   const geminiKey = useKeysStore((state) => state.geminiKey);
 
-  return useMutation<ReviewResult, Error, ReviewFile[]>({
-    mutationFn: async (files) => {
+  return useMutation<ReviewResult, Error, ReviewInput>({
+    mutationFn: async ({ files, lintContext }) => {
       const key = geminiKey.trim();
       if (!key) throw new Error("Add your Gemini key in Settings to review components.");
-      const model = await generateStructured(buildReviewPrompt(files), reviewModelSchema, key, (t) =>
-        useUsageStore.getState().add(t),
+      const model = await generateStructured(
+        buildReviewPrompt(files, lintContext),
+        reviewModelSchema,
+        key,
+        (t) => useUsageStore.getState().add(t),
       );
       return { source: "live", ...model };
     },
