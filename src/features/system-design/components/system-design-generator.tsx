@@ -137,7 +137,7 @@ export function SystemDesignGenerator() {
           </div>
 
           <SectionPanel title="Folder Structure" eyebrow="Feature-first">
-            <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
+            <pre className="min-w-0 overflow-x-auto rounded-md bg-(--code-bg) p-4 font-mono text-xs leading-6 text-(--code-fg)">
               <code>{result.folderStructure}</code>
             </pre>
           </SectionPanel>

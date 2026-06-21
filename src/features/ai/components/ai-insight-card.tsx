@@ -27,14 +27,14 @@ export function AiInsightCard({ insight }: { insight: AiInsight }) {
             {insight.category}
           </span>
           <span className="text-line">·</span>
-          <h4 className="text-ink min-w-0 font-semibold break-words">{insight.title}</h4>
+          <h4 className="text-ink min-w-0 font-semibold wrap-break-word">{insight.title}</h4>
           <StatusPill tone={severityTone(insight.severity)}>{insight.severity}</StatusPill>
         </div>
 
         {/* The fix — the headline action of the card. */}
         <div className="flex min-w-0 items-start gap-2">
           <Wrench className="text-accent mt-0.5 size-3.5 shrink-0" aria-hidden />
-          <p className="text-ink min-w-0 text-sm leading-6 font-medium break-words">{insight.fix}</p>
+          <p className="text-ink min-w-0 text-sm leading-6 font-medium wrap-break-word">{insight.fix}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -70,18 +70,18 @@ export function AiInsightCard({ insight }: { insight: AiInsight }) {
                 <p className="text-faint text-[10px] font-semibold tracking-wider uppercase">
                   What&apos;s wrong
                 </p>
-                <p className="mt-1 break-words">{insight.detail}</p>
+                <p className="mt-1 wrap-break-word">{insight.detail}</p>
               </div>
               <div>
                 <p className="text-faint text-[10px] font-semibold tracking-wider uppercase">Root cause</p>
-                <p className="mt-1 break-words">{insight.rootCause}</p>
+                <p className="mt-1 wrap-break-word">{insight.rootCause}</p>
               </div>
               {insight.code ? (
                 <div className="min-w-0">
                   <p className="text-faint text-[10px] font-semibold tracking-wider uppercase">
                     Fix · {insight.code.language}
                   </p>
-                  <pre className="mt-1 min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-3 font-mono text-xs leading-6 text-[var(--code-fg)]">
+                  <pre className="mt-1 min-w-0 overflow-x-auto rounded-md bg-(--code-bg) p-3 font-mono text-xs leading-6 text-(--code-fg)">
                     <code>{insight.code.snippet}</code>
                   </pre>
                 </div>

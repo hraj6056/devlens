@@ -43,9 +43,8 @@ function SizeLookup() {
           {size.isPending ? "Checking…" : "Get size"}
         </Button>
       </div>
-      {size.isError ? (
-        <p className="text-bad mt-2 text-sm">{size.error.message}</p>
-      ) : size.data ? (
+      {size.isError ? <p className="text-bad mt-2 text-sm">{size.error.message}</p> : null}
+      {!size.isError && size.data ? (
         <p className="text-ink mt-2 font-mono text-sm">
           {size.data.name}
           {size.data.version ? `@${size.data.version}` : ""}: {kb(size.data.size)}{" "}
@@ -67,7 +66,9 @@ const SAMPLE = `{
 }`;
 
 function tone(s: DepSeverity): "warn" | "neutral" | "good" {
-  return s === "CRITICAL" || s === "HIGH" ? "warn" : s === "UNKNOWN" ? "good" : "neutral";
+  if (s === "CRITICAL" || s === "HIGH") return "warn";
+  if (s === "UNKNOWN") return "good";
+  return "neutral";
 }
 
 export function DepScan() {

@@ -51,7 +51,7 @@ function MemoryAiPanel({ report, ai }: { report: MemoryReport; ai: MemoryAi }) {
             {result.insights.map((it) => (
               <div key={it.title} className="border-line rounded-lg border p-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="text-ink min-w-0 font-semibold break-words">{it.title}</h4>
+                  <h4 className="text-ink min-w-0 font-semibold wrap-break-word">{it.title}</h4>
                   <StatusPill tone={severityTone(it.severity)}>{it.severity}</StatusPill>
                 </div>
                 <p className="text-muted mt-1.5 text-sm leading-6">{it.detail}</p>
@@ -260,7 +260,7 @@ export function MemoryAnalyzer() {
                     {copied ? "Copied" : "Copy"}
                   </button>
                 </div>
-                <pre className="min-w-0 overflow-x-auto bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
+                <pre className="min-w-0 overflow-x-auto bg-(--code-bg) p-4 font-mono text-xs leading-6 text-(--code-fg)">
                   <code>{script}</code>
                 </pre>
               </div>

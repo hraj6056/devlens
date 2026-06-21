@@ -37,7 +37,7 @@ function parseVital(report: AuditReport, label: string): number | undefined {
   if (!raw) return undefined;
   const m = raw.match(/([\d.]+)\s*(s|ms)?/i);
   if (!m) return undefined;
-  let n = parseFloat(m[1]);
+  let n = Number.parseFloat(m[1]);
   if (!Number.isFinite(n)) return undefined;
   if (m[2]?.toLowerCase() === "s") n *= 1000;
   return n;

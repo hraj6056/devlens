@@ -51,7 +51,7 @@ function toVuln(raw: OsvVuln): Vuln {
 
 /** CVSS vector/score → coarse band. Accepts a numeric base score or a vector string. */
 function cvssToSeverity(score: string): DepSeverity {
-  const n = parseFloat(score);
+  const n = Number.parseFloat(score);
   if (Number.isFinite(n)) {
     if (n >= 9) return "CRITICAL";
     if (n >= 7) return "HIGH";

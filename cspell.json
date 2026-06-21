@@ -1,0 +1,31 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": [
+    "DevLens",
+    "devlens",
+    "BYOK",
+    "bundlephobia",
+    "vulns",
+    "OPFS",
+    "sparticuz",
+    "puppeteer",
+    "treosh",
+    "lighthouserc",
+    "projectwallace",
+    "codemirror",
+    "Recharts",
+    "xyflow",
+    "zustand",
+    "Turbopack",
+    "wcag",
+    "knip",
+    "ofetch",
+    "querybatch",
+    "preflight",
+    "Geist",
+    "tabular",
+    "perflens"
+  ],
+  "ignorePaths": ["node_modules", ".next", "package-lock.json", "public", "ai/**"]
+}

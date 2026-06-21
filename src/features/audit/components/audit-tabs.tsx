@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { AiAnalysisPanel } from "@/src/features/ai/components/ai-analysis-panel";
+import { CssAnalysis } from "@/src/features/preflight/components/css-analysis";
+import { SecurityScan } from "@/src/features/preflight/components/security-scan";
 import { RuntimeScan } from "@/src/features/runtime/components/runtime-scan";
 import { AuditWorkspace } from "./audit-workspace";
 
@@ -10,6 +12,8 @@ const TABS = [
   { value: "lighthouse", label: "Lighthouse" },
   { value: "ai", label: "AI Analysis" },
   { value: "runtime", label: "Runtime" },
+  { value: "security", label: "Security" },
+  { value: "css", label: "CSS" },
 ] as const;
 
 type TabValue = (typeof TABS)[number]["value"];
@@ -53,6 +57,12 @@ export function AuditTabs() {
       </TabsPanel>
       <TabsPanel value="runtime">
         <RuntimeScan />
+      </TabsPanel>
+      <TabsPanel value="security">
+        <SecurityScan />
+      </TabsPanel>
+      <TabsPanel value="css">
+        <CssAnalysis />
       </TabsPanel>
     </Tabs>
   );

@@ -33,8 +33,8 @@ export function SourceMapLinker() {
       setError("Upload a .map file first.");
       return;
     }
-    const ln = parseInt(line, 10);
-    const col = parseInt(column, 10);
+    const ln = Number.parseInt(line, 10);
+    const col = Number.parseInt(column, 10);
     if (!Number.isFinite(ln)) {
       setError("Enter a valid line number.");
       return;
@@ -95,12 +95,12 @@ export function SourceMapLinker() {
 
         {result ? (
           <div className="border-line min-w-0 space-y-2 rounded-md border p-3">
-            <p className="text-ink font-mono text-sm break-words">
+            <p className="text-ink font-mono text-sm wrap-break-word">
               {result.source}:{result.line}:{result.column}
               {result.name ? <span className="text-accent"> · {result.name}</span> : null}
             </p>
             {result.snippet ? (
-              <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-3 font-mono text-xs leading-6 text-[var(--code-fg)]">
+              <pre className="min-w-0 overflow-x-auto rounded-md bg-(--code-bg) p-3 font-mono text-xs leading-6 text-(--code-fg)">
                 <code>{result.snippet}</code>
               </pre>
             ) : (

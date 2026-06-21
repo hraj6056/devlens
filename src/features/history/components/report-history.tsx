@@ -109,7 +109,7 @@ function EntryCard({ entry }: { entry: ArchiveEntry }) {
       </div>
 
       {open ? (
-        <pre className="mt-2 max-h-80 min-w-0 overflow-auto rounded-md bg-[var(--code-bg)] p-3 font-mono text-xs leading-6 text-[var(--code-fg)]">
+        <pre className="mt-2 max-h-80 min-w-0 overflow-auto rounded-md bg-(--code-bg) p-3 font-mono text-xs leading-6 text-(--code-fg)">
           <code>{entry.markdown}</code>
         </pre>
       ) : null}

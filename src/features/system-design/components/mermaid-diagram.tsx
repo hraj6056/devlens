@@ -46,7 +46,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
     return (
       <div className="min-w-0 space-y-2">
         <p className="text-faint text-xs">Diagram couldn’t render — showing the Mermaid source:</p>
-        <pre className="min-w-0 overflow-x-auto rounded-md bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
+        <pre className="min-w-0 overflow-x-auto rounded-md bg-(--code-bg) p-4 font-mono text-xs leading-6 text-(--code-fg)">
           <code>{chart}</code>
         </pre>
       </div>

@@ -113,10 +113,10 @@ export function AuditWorkspace() {
                 </StatusPill>
               ) : null}
             </div>
-            <h2 className="font-display text-ink mt-2 text-2xl font-semibold tracking-tight break-words sm:text-3xl">
+            <h2 className="font-display text-ink mt-2 text-2xl font-semibold tracking-tight wrap-break-word sm:text-3xl">
               {url.trim() || "Run your first audit"}
             </h2>
-            <p className="text-muted mt-2 max-w-xl text-sm leading-6 break-words">
+            <p className="text-muted mt-2 max-w-xl text-sm leading-6 wrap-break-word">
               One workspace for frontend audits, AI explanations, optimization plans, and report history.
             </p>
           </div>
@@ -233,7 +233,7 @@ export function AuditWorkspace() {
                   >
                     <div className="min-w-0">
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
-                        <h3 className="text-ink min-w-0 font-medium break-words">{opportunity.title}</h3>
+                        <h3 className="text-ink min-w-0 font-medium wrap-break-word">{opportunity.title}</h3>
                         <StatusPill tone={opportunity.priority === "High" ? "warn" : "neutral"}>
                           {opportunity.priority}
                         </StatusPill>

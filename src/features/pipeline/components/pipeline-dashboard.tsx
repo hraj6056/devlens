@@ -91,9 +91,9 @@ function Connected() {
                         href={pr.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-ink hover:text-accent inline-flex min-w-0 items-center gap-1 font-medium break-words"
+                        className="text-ink hover:text-accent inline-flex min-w-0 items-center gap-1 font-medium wrap-break-word"
                       >
-                        <span className="min-w-0 break-words">{pr.title}</span>
+                        <span className="min-w-0 wrap-break-word">{pr.title}</span>
                         <ExternalLink className="size-3 shrink-0" />
                       </a>
                       {pr.draft ? <StatusPill>draft</StatusPill> : null}
@@ -190,7 +190,7 @@ function WorkflowGenerator({ baseBranch }: { baseBranch: string }) {
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <pre className="min-w-0 overflow-x-auto bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
+          <pre className="min-w-0 overflow-x-auto bg-(--code-bg) p-4 font-mono text-xs leading-6 text-(--code-fg)">
             <code>{yaml}</code>
           </pre>
         </div>
@@ -200,7 +200,7 @@ function WorkflowGenerator({ baseBranch }: { baseBranch: string }) {
             <div className="border-line bg-surface border-b px-3 py-2">
               <span className="text-faint font-mono text-[11px]">lighthouserc.json</span>
             </div>
-            <pre className="min-w-0 overflow-x-auto bg-[var(--code-bg)] p-4 font-mono text-xs leading-6 text-[var(--code-fg)]">
+            <pre className="min-w-0 overflow-x-auto bg-(--code-bg) p-4 font-mono text-xs leading-6 text-(--code-fg)">
               <code>{config}</code>
             </pre>
           </div>

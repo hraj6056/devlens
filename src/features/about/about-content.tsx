@@ -24,11 +24,13 @@ const PAGES: Page[] = [
     name: "Audit",
     href: "/audit",
     what: "Run a Google PageSpeed/Lighthouse audit of any public URL and dig into it three ways via tabs.",
-    how: "Enter a URL and Run. Lighthouse tab shows scores, Core Web Vitals, opportunities, render-blocking/JS cost, and CrUX real-user field data. AI Analysis turns the report into structured fix-it cards (Gemini). Runtime runs headless Chrome for accessibility violations + exact unused JS/CSS coverage. No key? Use the one-click sample audits.",
+    how: "Enter a URL and Run. Lighthouse tab shows scores, Core Web Vitals, opportunities, render-blocking/JS cost, and CrUX real-user field data. AI Analysis turns the report into structured fix-it cards (Gemini). Runtime runs headless Chrome for accessibility violations + exact unused JS/CSS coverage. Security grades HTTP headers via Mozilla Observatory. CSS reports stylesheet complexity. No key? Use the one-click sample audits.",
     sections: [
       "Lighthouse (scores, CWV, opportunities, render-blocking, CrUX field data)",
       "AI Analysis (Gemini fix cards)",
       "Runtime (axe-core a11y + DevTools coverage)",
+      "Security (Mozilla Observatory header grade)",
+      "CSS (complexity / specificity / !important)",
     ],
   },
   {
@@ -192,6 +194,14 @@ export function AboutContent() {
           <p>
             <code className="text-ink font-mono text-xs">GET /api/bundlephobia?package=name@version</code> —
             cached package size.
+          </p>
+          <p>
+            <code className="text-ink font-mono text-xs">POST /api/css-analyze</code> — CSS complexity for{" "}
+            <code className="font-mono text-xs">{`{ url }`}</code> (server-fetched stylesheets).
+          </p>
+          <p>
+            <code className="text-ink font-mono text-xs">POST /api/observatory</code> — Mozilla Observatory
+            security grade for <code className="font-mono text-xs">{`{ url }`}</code>.
           </p>
         </div>
       </SectionPanel>
