@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useArchiveReport } from "@/src/features/history/archive";
@@ -84,7 +83,7 @@ export function CodeReview() {
   );
 
   const totalChars = files.reduce((n, f) => n + f.code.trim().length, 0);
-  const canReview = !review.isPending && totalChars >= 20;
+  const canReview = !review.isPending && totalChars >= 20 && hasGemini;
 
   function patch(idx: number, next: Partial<ReviewFile>) {
     setFiles((fs) => fs.map((f, i) => (i === idx ? { ...f, ...next } : f)));
@@ -109,14 +108,6 @@ export function CodeReview() {
 
   const activeFile = files[active] ?? files[0];
   const liveLint = useOfflineLint(activeFile?.code ?? "", activeFile?.name ?? "Component.tsx");
-
-  if (!hasGemini) {
-    return (
-      <div className="min-w-0">
-        <KeysRequired engine="Gemini" />
-      </div>
-    );
-  }
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
@@ -193,6 +184,13 @@ export function CodeReview() {
               processing={liveLint.isProcessing}
               error={liveLint.error}
             />
+          ) : null}
+
+          {!hasGemini ? (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+              Offline lints run free, no key needed. Add a Gemini key in Settings for AI architectural
+              refactoring.
+            </div>
           ) : null}
 
           <Button type="button" onClick={handleReview} disabled={!canReview}>

@@ -77,14 +77,22 @@ function jsxElementHasKey(el: unknown): boolean {
   return attrs.some((a) => typeOf(a) === "JSXAttribute" && nameOf(a) === "key");
 }
 
+/** oxc preserves parens as ParenthesizedExpression nodes — unwrap to the inner expr. */
+function unwrapParens(node: unknown): unknown {
+  let n = node;
+  while (typeOf(n) === "ParenthesizedExpression") n = get(n, "expression");
+  return n;
+}
+
 /** First JSXElement returned by a map callback body (expr body or block `return`). */
 function returnedJsxElement(body: unknown): unknown {
-  if (typeOf(body) === "JSXElement") return body;
-  if (typeOf(body) === "BlockStatement") {
-    const stmts = get(body, "body");
+  const b = unwrapParens(body);
+  if (typeOf(b) === "JSXElement") return b;
+  if (typeOf(b) === "BlockStatement") {
+    const stmts = get(b, "body");
     if (Array.isArray(stmts)) {
       const ret = stmts.find((s) => typeOf(s) === "ReturnStatement");
-      const arg = get(ret, "argument");
+      const arg = unwrapParens(get(ret, "argument"));
       if (typeOf(arg) === "JSXElement") return arg;
     }
   }
