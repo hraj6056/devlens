@@ -1,39 +1,26 @@
 /**
- * DevLens mark — a technical reticle around a "D" pathway with a blue "L" focal
- * lens. Colors use theme tokens (not the source's hardcoded hex) so it renders
- * in both light and dark themes.
+ * DevLens mark — rounded square with a "D" pathway and a blue "L" focal lens.
+ * Theme-adaptive: the square + "D" follow the theme (card bg, --fg stroke) so the
+ * D reads in light and dark; the "L" is the brand blue. (The favicon /logo.svg is
+ * a fixed dark variant since favicons can't use CSS vars.)
  */
-export function DevLensLogo({ className = "size-8" }: { className?: string }) {
+export function DevLensLogo({ className = "size-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden>
-      {/* Outer technical border reticle */}
-      <rect
-        x="2"
-        y="2"
-        width="28"
-        height="28"
-        rx="6"
-        stroke="var(--line)"
-        strokeWidth="1.5"
-        strokeDasharray="4 2"
-      />
-      {/* The 'D' pathway */}
+      <rect width="32" height="32" rx="6" fill="var(--card)" stroke="var(--line)" strokeWidth="1" />
       <path
-        d="M10 9V23H16C19.866 23 23 19.866 23 16C23 12.134 19.866 9 16 9H10Z"
+        d="M9 8V24H15C19.4183 24 23 20.4183 23 16C23 11.5817 19.4183 8 15 8H9Z"
         stroke="var(--fg)"
-        strokeWidth="2"
+        strokeWidth="2.5"
         strokeLinejoin="round"
       />
-      {/* The 'L' focal lens accent */}
       <path
-        d="M13 14V20H19"
+        d="M12 13V19H18"
         stroke="var(--primary)"
-        strokeWidth="2"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Center optics dot */}
-      <circle cx="16" cy="16" r="1.5" fill="var(--primary)" />
     </svg>
   );
 }

@@ -42,9 +42,7 @@ export function MobileNav() {
               <div className="border-line bg-surface absolute inset-y-0 left-0 flex w-72 max-w-[82%] flex-col border-r px-4 py-6">
                 <div className="flex items-center justify-between px-2">
                   <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-3">
-                    <span className="border-line bg-card grid size-9 place-items-center rounded-lg border">
-                      <DevLensLogo className="size-7" />
-                    </span>
+                    <DevLensLogo className="size-9 rounded-lg" />
                     <span className="font-display text-ink text-[15px] font-semibold tracking-tight">
                       DevLens
                     </span>
