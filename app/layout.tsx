@@ -16,6 +16,10 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// Nonce-based CSP (proxy.ts) requires per-request rendering so Next can inject the
+// nonce into its scripts. Opts the whole app out of static generation.
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: Readonly<{
