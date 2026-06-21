@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAuditStore } from "@/src/features/audit/store";
-import { useObservatory } from "../use-preflight";
+import { useArchiveReport } from "@/src/features/history/archive";
+import { ReportExport } from "@/src/lib/report-export";
+import { useCachedResult, useToolCache } from "@/src/lib/tool-cache";
+import { securityToMarkdown } from "../markdown";
+import { useObservatory, type SecurityReport } from "../use-preflight";
 
 function gradeTone(grade: string): "good" | "warn" | "neutral" {
   const g = grade[0]?.toUpperCase();
@@ -26,8 +30,26 @@ export function SecurityScan() {
   const target = useAuditStore((s) => s.url);
   const [url, setUrl] = useState("");
   const obs = useObservatory();
-  const r = obs.data;
+  const cached = useCachedResult<SecurityReport>("security", target);
+  const r = obs.data ?? cached;
   const effective = url.trim() || target;
+
+  useEffect(() => {
+    if (obs.data) useToolCache.getState().save(`security:${target}`, obs.data);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [obs.data]);
+
+  useArchiveReport(
+    r
+      ? {
+          id: `security:${r.host}`,
+          kind: "security",
+          title: r.host,
+          subtitle: `grade ${r.grade} · score ${r.score}`,
+          markdown: securityToMarkdown(r),
+        }
+      : null,
+  );
 
   return (
     <SectionPanel title="Security Headers" eyebrow="Mozilla Observatory · grade">
@@ -58,6 +80,10 @@ export function SecurityScan() {
           <div className="border-bad/30 bg-bad/10 text-bad rounded-lg border p-3 text-sm font-medium">
             {obs.error.message}
           </div>
+        ) : null}
+
+        {r ? (
+          <ReportExport markdown={securityToMarkdown(r)} filename={`devlens-security-${r.host}.md`} />
         ) : null}
 
         {r ? (

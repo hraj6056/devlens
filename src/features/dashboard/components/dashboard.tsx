@@ -29,6 +29,8 @@ const KIND_LABEL: Record<ReportKind, string> = {
   memory: "Memory",
   runtime: "Runtime",
   deps: "Dependencies",
+  security: "Security",
+  css: "CSS",
 };
 const KIND_HREF: Record<ReportKind, string> = {
   audit: "/audit",
@@ -40,6 +42,8 @@ const KIND_HREF: Record<ReportKind, string> = {
   memory: "/memory",
   runtime: "/audit",
   deps: "/bundle",
+  security: "/audit",
+  css: "/audit",
 };
 
 function fmtWhen(iso: string): string {

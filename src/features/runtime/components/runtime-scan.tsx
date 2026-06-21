@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScanSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,9 +9,10 @@ import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAuditStore } from "@/src/features/audit/store";
 import { useArchiveReport } from "@/src/features/history/archive";
 import { ReportExport } from "@/src/lib/report-export";
+import { useCachedResult, useToolCache } from "@/src/lib/tool-cache";
 import { runtimeAuditToMarkdown } from "../markdown";
 import { useRuntimeAudit } from "../use-runtime-audit";
-import type { AxeImpact } from "../types";
+import type { AxeImpact, RuntimeAuditPayload } from "../types";
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 
@@ -23,7 +24,12 @@ export function RuntimeScan() {
   const targetUrl = useAuditStore((s) => s.url);
   const [url, setUrl] = useState("");
   const runtime = useRuntimeAudit();
-  const result = runtime.data;
+  // Persist + restore across tab switches / navigation (mutation state is local).
+  const cached = useCachedResult<RuntimeAuditPayload>("runtime", targetUrl);
+  const result = runtime.data ?? cached;
+  useEffect(() => {
+    if (runtime.data) useToolCache.getState().save(`runtime:${runtime.data.url}`, runtime.data);
+  }, [runtime.data]);
   const effectiveUrl = url.trim() || targetUrl;
 
   useArchiveReport(

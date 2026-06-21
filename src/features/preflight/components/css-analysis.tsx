@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { useAuditStore } from "@/src/features/audit/store";
-import { useCssAnalyze } from "../use-preflight";
+import { useArchiveReport } from "@/src/features/history/archive";
+import { ReportExport } from "@/src/lib/report-export";
+import { useCachedResult, useToolCache } from "@/src/lib/tool-cache";
+import { cssToMarkdown } from "../markdown";
+import { useCssAnalyze, type CssReport } from "../use-preflight";
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 
@@ -14,8 +18,25 @@ export function CssAnalysis() {
   const target = useAuditStore((s) => s.url);
   const [url, setUrl] = useState("");
   const css = useCssAnalyze();
-  const r = css.data;
+  const cached = useCachedResult<CssReport>("css", target);
+  const r = css.data ?? cached;
   const effective = url.trim() || target;
+
+  useEffect(() => {
+    if (css.data) useToolCache.getState().save(`css:${css.data.url}`, css.data);
+  }, [css.data]);
+
+  useArchiveReport(
+    r
+      ? {
+          id: `css:${r.url}`,
+          kind: "css",
+          title: r.url,
+          subtitle: `${r.rules} rules · ${r.importants} !important`,
+          markdown: cssToMarkdown(r),
+        }
+      : null,
+  );
 
   const stats = r
     ? [
@@ -64,6 +85,7 @@ export function CssAnalysis() {
 
         {r ? (
           <>
+            <ReportExport markdown={cssToMarkdown(r)} filename="devlens-css.md" />
             <p className="text-faint font-mono text-xs">
               {r.sheets} linked stylesheet(s) + inline · {kb(r.cssBytes)} analyzed
             </p>

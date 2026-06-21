@@ -25,7 +25,8 @@
     "preflight",
     "Geist",
     "tabular",
-    "perflens"
+    "perflens",
+    "nosniff"
   ],
   "ignorePaths": ["node_modules", ".next", "package-lock.json", "public", "ai/**"]
 }

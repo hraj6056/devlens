@@ -19,6 +19,7 @@ const LARGE_STORE_NAMES = [
   "devlens-analysis-cache-v2",
   "devlens-report-archive",
   "devlens-metrics-log",
+  "devlens-tool-cache",
 ];
 
 function ownedKeys(): string[] {

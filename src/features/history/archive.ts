@@ -14,7 +14,9 @@ export type ReportKind =
   | "bundle"
   | "memory"
   | "runtime"
-  | "deps";
+  | "deps"
+  | "security"
+  | "css";
 
 export type ArchiveEntry = {
   /** Stable dedupe key (kind + subject); regenerating the same subject updates in place. */

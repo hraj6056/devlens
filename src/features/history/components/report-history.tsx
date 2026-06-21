@@ -21,6 +21,8 @@ const KIND_LABEL: Record<ReportKind, string> = {
   memory: "Memory",
   runtime: "Runtime",
   deps: "Dependencies",
+  security: "Security",
+  css: "CSS",
 };
 
 function formatWhen(iso: string): string {
