@@ -11,6 +11,12 @@ export function depScanToMarkdown(report: DepScanReport): string {
   lines.push(`- Worst severity: ${report.worst}`, "");
   lines.push("Source: OSV.dev (open-source vulnerability database).", "");
 
+  if (report.alternatives.length) {
+    lines.push("## Lighter alternatives");
+    for (const a of report.alternatives) lines.push(`- \`${a.name}\` → ${a.to} — ${a.note}`);
+    lines.push("");
+  }
+
   if (report.vulnerable.length === 0) {
     lines.push("No known vulnerabilities found. ✅");
     return lines.join("\n");

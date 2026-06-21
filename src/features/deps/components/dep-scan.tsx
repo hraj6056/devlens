@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Weight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
@@ -10,7 +11,51 @@ import { useArchiveReport } from "@/src/features/history/archive";
 import { ReportExport } from "@/src/lib/report-export";
 import { depScanToMarkdown } from "../markdown";
 import { useDepScan } from "../use-dep-scan";
+import { usePackageSize } from "../use-package-size";
 import type { DepSeverity } from "../types";
+
+const kb = (b: number) => `${(b / 1024).toFixed(1)} KB`;
+
+/** On-demand single-package size lookup via the cached bundlephobia proxy. */
+function SizeLookup() {
+  const [pkg, setPkg] = useState("");
+  const size = usePackageSize();
+  return (
+    <div className="border-line-soft mt-2 border-t pt-4">
+      <h3 className="text-faint text-xs font-semibold uppercase">Package size</h3>
+      <p className="text-muted mt-1 mb-2 text-sm leading-6">
+        Check any npm package’s minified + gzip size (via bundlephobia, cached).
+      </p>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input
+          value={pkg}
+          onChange={(e) => setPkg(e.target.value)}
+          placeholder="e.g. dayjs or react@18.2.0"
+          className="h-10 font-mono text-xs"
+        />
+        <Button
+          variant="outline"
+          onClick={() => size.mutate(pkg)}
+          disabled={size.isPending || pkg.trim().length < 1}
+          className="h-10 shrink-0"
+        >
+          <Weight className="size-4" />
+          {size.isPending ? "Checking…" : "Get size"}
+        </Button>
+      </div>
+      {size.isError ? (
+        <p className="text-bad mt-2 text-sm">{size.error.message}</p>
+      ) : size.data ? (
+        <p className="text-ink mt-2 font-mono text-sm">
+          {size.data.name}
+          {size.data.version ? `@${size.data.version}` : ""}: {kb(size.data.size)}{" "}
+          <span className="text-faint">min</span> · <span className="text-good">{kb(size.data.gzip)}</span>{" "}
+          <span className="text-faint">gzip</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 const SAMPLE = `{
   "dependencies": {
@@ -129,8 +174,26 @@ export function DepScan() {
             ) : (
               <p className="text-good text-sm">All scanned dependencies are free of known OSV advisories.</p>
             )}
+
+            {report.alternatives.length > 0 ? (
+              <div>
+                <h3 className="text-faint text-xs font-semibold uppercase">Lighter alternatives</h3>
+                <ul className="mt-2 space-y-2">
+                  {report.alternatives.map((a) => (
+                    <li key={a.name} className="border-line rounded-md border p-3">
+                      <p className="text-ink text-sm font-medium">
+                        <span className="font-mono">{a.name}</span> → {a.to}
+                      </p>
+                      <p className="text-muted mt-1 text-sm leading-6">{a.note}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         ) : null}
+
+        <SizeLookup />
       </div>
     </SectionPanel>
   );

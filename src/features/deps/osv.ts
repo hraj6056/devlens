@@ -1,3 +1,4 @@
+import { findAlternatives } from "./alternatives";
 import type { Dep, DepFinding, DepScanReport, DepSeverity, Vuln } from "./types";
 
 const QUERY_BATCH = "https://api.osv.dev/v1/querybatch";
@@ -82,7 +83,8 @@ function worstOf(findings: DepFinding[]): DepSeverity {
  * query for vuln IDs, then fetch unique vuln details (capped) for severity/fix.
  */
 export async function scanDeps(deps: Dep[]): Promise<DepScanReport> {
-  if (deps.length === 0) return { total: 0, cleanCount: 0, vulnerable: [], worst: "UNKNOWN" };
+  const alternatives = findAlternatives(deps);
+  if (deps.length === 0) return { total: 0, cleanCount: 0, vulnerable: [], worst: "UNKNOWN", alternatives };
 
   const res = await fetch(QUERY_BATCH, {
     method: "POST",
@@ -125,5 +127,5 @@ export async function scanDeps(deps: Dep[]): Promise<DepScanReport> {
   });
   vulnerable.sort((a, b) => SEVERITY_RANK.indexOf(worstOf([b])) - SEVERITY_RANK.indexOf(worstOf([a])));
 
-  return { total: deps.length, cleanCount, vulnerable, worst: worstOf(vulnerable) };
+  return { total: deps.length, cleanCount, vulnerable, worst: worstOf(vulnerable), alternatives };
 }

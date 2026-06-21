@@ -24,4 +24,6 @@ export type DepScanReport = {
   vulnerable: DepFinding[];
   /** Worst severity seen, for the headline. */
   worst: DepSeverity;
+  /** Curated lighter-alternative suggestions (no network). */
+  alternatives: import("./alternatives").AltSuggestion[];
 };
