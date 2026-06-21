@@ -26,7 +26,8 @@
     "Geist",
     "tabular",
     "perflens",
-    "nosniff"
+    "nosniff",
+    "TTFB"
   ],
   "ignorePaths": ["node_modules", ".next", "package-lock.json", "public", "ai/**"]
 }
