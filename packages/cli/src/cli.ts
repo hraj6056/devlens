@@ -1,17 +1,19 @@
 #!/usr/bin/env node
-// @devlens/cli — headless audit runner for CI / local (Pillar 2, shift-left).
-// `devlens run <url>` runs the shared @devlens/core engine (puppeteer: coverage +
-// a11y + heap) and writes a versioned record to .devlens/history/ — the repo-as-DB
-// the dashboard reads back. Uses local Chrome when not on Lambda.
-import { mkdir, writeFile } from "node:fs/promises";
+// @devlens/cli — shift-left perf tooling for CI / local hooks (Pillar 2).
+//   devlens run <url>        headless audit (coverage + a11y + heap) → .devlens/history/
+//   devlens gate <file...>   run the shared oxc lint rules; non-zero exit on errors
+// Run via tsx (extensionless TS, like the bundler): `npm run cli -- <cmd>`.
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { parseSync } from "@oxc-parser/wasm";
 import { runRuntimeAudit } from "@devlens/core";
+import { runLintRules } from "@devlens/lint";
 import { RUN_SCHEMA_VERSION, devLensRunSchema, runFilename, type DevLensRun } from "@devlens/schema/run";
+import type { LintFinding } from "@devlens/schema/lint";
 
 async function runCommand(url: string): Promise<void> {
   process.stderr.write(`Running headless audit on ${url}…\n`);
   const runtime = await runRuntimeAudit(url);
-
   const run: DevLensRun = devLensRunSchema.parse({
     schemaVersion: RUN_SCHEMA_VERSION,
     ts: new Date().toISOString(),
@@ -19,12 +21,10 @@ async function runCommand(url: string): Promise<void> {
     url,
     runtime,
   });
-
   const dir = join(process.cwd(), ".devlens", "history");
   await mkdir(dir, { recursive: true });
   const file = join(dir, runFilename(run.ts));
   await writeFile(file, `${JSON.stringify(run, null, 2)}\n`);
-
   process.stdout.write(`Wrote ${file}\n`);
   process.stderr.write(
     `a11y: ${runtime.accessibility.violations.length} violations, ${runtime.accessibility.passes} passes · ` +
@@ -33,13 +33,44 @@ async function runCommand(url: string): Promise<void> {
   );
 }
 
+async function gateCommand(files: string[]): Promise<void> {
+  let errors = 0;
+  let warnings = 0;
+  for (const file of files) {
+    let source: string;
+    try {
+      source = await readFile(file, "utf8");
+    } catch {
+      process.stderr.write(`skip (unreadable): ${file}\n`);
+      continue;
+    }
+    const result = parseSync(source, { sourceFilename: file, sourceType: "module" });
+    const { findings } = runLintRules(result.program, source);
+    for (const f of findings as LintFinding[]) {
+      if (f.severity === "error") errors++;
+      else if (f.severity === "warning") warnings++;
+      process.stdout.write(
+        `${f.severity === "error" ? "✖" : "⚠"} ${file}:${f.loc.line}:${f.loc.column}  ${f.ruleId}  ${f.message}\n`,
+      );
+    }
+  }
+  process.stderr.write(`\ngate: ${errors} error(s), ${warnings} warning(s) across ${files.length} file(s)\n`);
+  if (errors > 0) process.exitCode = 1;
+}
+
 async function main(argv: string[]): Promise<void> {
-  const [cmd, url] = argv;
-  if (cmd === "run" && url) {
-    await runCommand(url);
+  const [cmd, ...rest] = argv;
+  if (cmd === "run" && rest[0]) {
+    await runCommand(rest[0]);
     return;
   }
-  process.stdout.write("usage: devlens run <url>   (headless audit → .devlens/history/run_<ts>.json)\n");
+  if (cmd === "gate" && rest.length > 0) {
+    await gateCommand(rest);
+    return;
+  }
+  process.stdout.write(
+    "usage:\n  devlens run <url>        headless audit → .devlens/history/\n  devlens gate <file...>   oxc perf lints; exits 1 on errors\n",
+  );
 }
 
 main(process.argv.slice(2)).catch((err: unknown) => {

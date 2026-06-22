@@ -8,6 +8,8 @@
   },
   "dependencies": {
     "@devlens/core": "*",
-    "@devlens/schema": "*"
+    "@devlens/lint": "*",
+    "@devlens/schema": "*",
+    "@oxc-parser/wasm": "^0.60.0"
   }
 }
