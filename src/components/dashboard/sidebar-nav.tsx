@@ -33,14 +33,7 @@ type NavItem = {
 const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", group: "Analyze", icon: LayoutDashboard, operator: true },
   { label: "Audit", href: "/audit", group: "Analyze", icon: Gauge, operator: true },
-  {
-    label: "Bundle Analyzer",
-    href: "/bundle",
-    group: "Analyze",
-    icon: Package,
-    operator: true,
-    pulseLabel: "Budget Scorecard",
-  },
+  { label: "Bundle Analyzer", href: "/bundle", group: "Analyze", icon: Package },
   { label: "Memory Snapshot", href: "/memory", group: "Analyze", icon: Cpu },
   { label: "Dependency Graph", href: "/architecture", group: "Diagnose", icon: Boxes },
   { label: "Latency Blueprint", href: "/system-design", group: "Diagnose", icon: Workflow },

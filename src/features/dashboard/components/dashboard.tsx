@@ -8,6 +8,7 @@ import { EmptyState } from "@/src/components/dashboard/empty-state";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import type { ReportKind } from "@/src/features/history/archive";
+import { RunHistoryPanel } from "@/src/features/history-sync/components/run-history-panel";
 import { useDashboardMetrics } from "../use-dashboard-metrics";
 
 const ScoreTrend = dynamic(() => import("./trend-charts").then((m) => m.ScoreTrend), {
@@ -218,6 +219,8 @@ export function Dashboard() {
           )}
         </SectionPanel>
       </div>
+
+      <RunHistoryPanel />
     </div>
   );
 }
