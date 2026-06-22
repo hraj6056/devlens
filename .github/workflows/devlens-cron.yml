@@ -11,8 +11,6 @@ permissions:
 jobs:
   telemetry:
     runs-on: ubuntu-latest
-    env:
-      PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true" # analyze is static AST — no browser needed
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,8 +24,17 @@ jobs:
       - name: Install deps
         run: npm ci
 
+      # Static AST crawl → analysis_latest.json (Architecture insights). No browser.
       - name: Run architectural analysis
         run: npm run cli:analyze
+
+      # Headless audit of the deployed app → run_*.json (Automated-pipeline panel:
+      # a11y / unused JS / heap). puppeteer-core uses the runner's preinstalled Chrome
+      # via PUPPETEER_EXECUTABLE_PATH (honored by packages/core/src/browser.ts).
+      - name: Run runtime performance audit
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: npm run cli:run -- https://devlens-gamma.vercel.app
 
       - name: Commit ledger update (if changed)
         run: |
@@ -35,8 +42,8 @@ jobs:
           git config user.email "bot@devlens.app"
           git add .devlens/history/*.json
           if git diff --cached --quiet; then
-            echo "No architectural changes — nothing to snapshot."
+            echo "No DevLens changes — nothing to snapshot."
           else
-            git commit -m "chore: nightly architectural snapshot [skip ci]"
+            git commit -m "chore: nightly DevLens snapshot [skip ci]"
             git push origin HEAD:main
           fi
