@@ -1,5 +1,5 @@
 import { agentPreamble } from "@/src/lib/report-export";
-import type { RuntimeAuditPayload } from "./types";
+import type { RuntimeAuditPayload } from "@devlens/schema/runtime";
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 

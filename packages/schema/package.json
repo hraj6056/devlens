@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./lint": "./src/lint.ts",
-    "./run": "./src/run.ts"
+    "./run": "./src/run.ts",
+    "./runtime": "./src/runtime.ts"
   },
   "dependencies": {
     "zod": "^4.4.3"

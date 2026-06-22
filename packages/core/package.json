@@ -1,0 +1,16 @@
+{
+  "name": "@devlens/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@axe-core/puppeteer": "^4.11.3",
+    "@devlens/schema": "*",
+    "@sparticuz/chromium": "^149.0.0",
+    "axe-core": "^4.12.1",
+    "puppeteer-core": "^25.1.0"
+  }
+}

@@ -1,7 +1,7 @@
+import { launchBrowser } from "@devlens/core";
 import { z } from "zod";
 import { analyzeSnapshot, isHeapSnapshot } from "@/src/features/memory/analyzer";
 import { auditUrlSchema } from "@/src/features/audit/schema";
-import { launchBrowser } from "@/src/lib/chromium";
 
 // Launching headless Chromium needs the Node runtime (not Edge) and time.
 export const runtime = "nodejs";

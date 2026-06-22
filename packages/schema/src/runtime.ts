@@ -1,3 +1,6 @@
+/** Runtime-audit contracts (headless-Chrome a11y + coverage + heap). Shared by the
+ *  @devlens/core engine, the audit-runner route, the /audit UI, and @devlens/cli. */
+
 export type AxeImpact = "minor" | "moderate" | "serious" | "critical" | null;
 
 export type AxeViolation = {

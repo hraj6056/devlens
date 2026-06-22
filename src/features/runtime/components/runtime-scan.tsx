@@ -12,7 +12,7 @@ import { ReportExport } from "@/src/lib/report-export";
 import { useCachedResult, useToolCache } from "@/src/lib/tool-cache";
 import { runtimeAuditToMarkdown } from "../markdown";
 import { useRuntimeAudit } from "../use-runtime-audit";
-import type { AxeImpact, RuntimeAuditPayload } from "../types";
+import type { AxeImpact, RuntimeAuditPayload } from "@devlens/schema/runtime";
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 
