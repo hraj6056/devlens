@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { runtimeAuditPayloadSchema } from "./runtime";
 
 /**
  * Repo-as-DB run record (Pillar 2). `@devlens/cli` writes one JSON file per audit
@@ -24,6 +25,8 @@ export const devLensRunSchema = z.object({
   gitSha: z.string().optional(),
   url: z.string().url(),
   lighthouse: lighthouseSummarySchema.optional(),
+  /** Headless-Chrome runtime audit (coverage + a11y + heap) — what @devlens/cli captures. */
+  runtime: runtimeAuditPayloadSchema.optional(),
   notes: z.string().optional(),
 });
 export type DevLensRun = z.infer<typeof devLensRunSchema>;

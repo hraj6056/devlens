@@ -1,31 +1,48 @@
 #!/usr/bin/env node
-// @devlens/cli (M2.2 skeleton) — proves the workspace wiring + shared-schema reuse.
-// Real headless runs (Lighthouse/coverage/a11y) land once packages/core extracts
-// the puppeteer/CDP logic from app/api/audit-runner. For now this constructs and
-// emits a valid repo-DB run record so the .devlens/history contract is exercised.
+// @devlens/cli — headless audit runner for CI / local (Pillar 2, shift-left).
+// `devlens run <url>` runs the shared @devlens/core engine (puppeteer: coverage +
+// a11y + heap) and writes a versioned record to .devlens/history/ — the repo-as-DB
+// the dashboard reads back. Uses local Chrome when not on Lambda.
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { runRuntimeAudit } from "@devlens/core";
 import { RUN_SCHEMA_VERSION, devLensRunSchema, runFilename, type DevLensRun } from "@devlens/schema/run";
 
-function buildRun(url: string, gitSha?: string): DevLensRun {
-  // Placeholder payload — packages/core will fill lighthouse/coverage/a11y.
-  return devLensRunSchema.parse({
+async function runCommand(url: string): Promise<void> {
+  process.stderr.write(`Running headless audit on ${url}…\n`);
+  const runtime = await runRuntimeAudit(url);
+
+  const run: DevLensRun = devLensRunSchema.parse({
     schemaVersion: RUN_SCHEMA_VERSION,
     ts: new Date().toISOString(),
-    gitSha,
+    gitSha: process.env.GIT_SHA,
     url,
+    runtime,
   });
-}
 
-function main(argv: string[]): void {
-  const [cmd, url] = argv;
-  if (cmd === "run" && url) {
-    const run = buildRun(url, process.env.GIT_SHA);
-    process.stdout.write(`${JSON.stringify(run, null, 2)}\n`);
-    process.stderr.write(`(skeleton) would write .devlens/history/${runFilename(run.ts)}\n`);
-    return;
-  }
-  process.stdout.write(
-    "usage: devlens run <url>   (M2.2 skeleton — headless engine pending packages/core)\n",
+  const dir = join(process.cwd(), ".devlens", "history");
+  await mkdir(dir, { recursive: true });
+  const file = join(dir, runFilename(run.ts));
+  await writeFile(file, `${JSON.stringify(run, null, 2)}\n`);
+
+  process.stdout.write(`Wrote ${file}\n`);
+  process.stderr.write(
+    `a11y: ${runtime.accessibility.violations.length} violations, ${runtime.accessibility.passes} passes · ` +
+      `coverage: ${runtime.coverage.length} files, ${Math.round(runtime.totalUnusedBytes / 1024)}KB unused · ` +
+      `heap: ${Math.round(runtime.heap.jsHeapUsed / 1024 / 1024)}MB\n`,
   );
 }
 
-main(process.argv.slice(2));
+async function main(argv: string[]): Promise<void> {
+  const [cmd, url] = argv;
+  if (cmd === "run" && url) {
+    await runCommand(url);
+    return;
+  }
+  process.stdout.write("usage: devlens run <url>   (headless audit → .devlens/history/run_<ts>.json)\n");
+}
+
+main(process.argv.slice(2)).catch((err: unknown) => {
+  process.stderr.write(`error: ${err instanceof Error ? err.message : String(err)}\n`);
+  process.exitCode = 1;
+});
