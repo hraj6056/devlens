@@ -6,7 +6,6 @@ import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import type { MetricPoint } from "@/src/features/history/metrics-log";
 import { RunHistoryPanel } from "@/src/features/history-sync/components/run-history-panel";
-import { useKeysStore } from "@/src/features/settings/store";
 import { useDashboardMetrics } from "../use-dashboard-metrics";
 
 type Vital = { label: string; value: string; status: "Good" | "Needs work" | "Poor" };
@@ -44,7 +43,6 @@ const SCORE_COLOR = (v: number) => (v >= 90 ? "text-good" : v >= 50 ? "text-ambe
 /** Pulse landing: macro health wall — no charts, logs, or raw telemetry. */
 export function PulseDashboard() {
   const m = useDashboardMetrics();
-  const hasPipeline = useKeysStore((s) => s.githubToken.trim().length > 0);
 
   if (m.totalAudits === 0) {
     return (
@@ -101,19 +99,6 @@ export function PulseDashboard() {
               tracked
             </p>
           </div>
-        </div>
-      </SectionPanel>
-
-      <SectionPanel title="Continuous monitoring" eyebrow="CI automation">
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusPill tone={hasPipeline ? "good" : "neutral"}>
-            {hasPipeline ? "GitHub key added" : "Not configured"}
-          </StatusPill>
-          <p className="text-muted text-xs">
-            {hasPipeline
-              ? "Automated checks can run in your repo and feed these trends."
-              : "An engineer can set up automated checks from the GitHub Pipeline."}
-          </p>
         </div>
       </SectionPanel>
 

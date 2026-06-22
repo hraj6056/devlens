@@ -62,13 +62,17 @@ function detectHeavyImports(
     const src = get(n, "source");
     const value = typeof get(src, "value") === "string" ? (get(src, "value") as string) : "";
     if (HEAVY_LIBS.some((lib) => value === lib || value.startsWith(`${lib}/`))) {
+      const start = typeof get(n, "start") === "number" ? (get(n, "start") as number) : 0;
+      const end = typeof get(n, "end") === "number" ? (get(n, "end") as number) : start;
       push({
         kind: "dynamic-import",
         file,
         line: startLine(source, n),
         symbol: value,
         message: `Heavy library "${value}" is statically imported in a route entry — it ships in the route's initial bundle.`,
-        action: `Lazy-load it: const X = dynamic(() => import("${value}")) (next/dynamic) or React.lazy, so it loads after first paint.`,
+        action: `Lazy-load it so it loads after first paint.`,
+        snippet: source.slice(start, end).slice(0, 240),
+        boilerplate: `import dynamic from "next/dynamic";\nconst Heavy = dynamic(() => import("${value}"), { ssr: false });`,
       });
     }
   });
@@ -87,6 +91,26 @@ function maxLoopNesting(node: unknown, depth: number): number {
   return max;
 }
 
+/** Copy-paste Comlink worker recipe for moving a pure function off the main thread. */
+function workerBoilerplate(file: string, symbol: string): string {
+  const base =
+    file
+      .split("/")
+      .pop()
+      ?.replace(/\.(tsx?|jsx?)$/, "") ?? "module";
+  return [
+    `// ${base}.worker.ts — companion worker`,
+    `import * as Comlink from "comlink";`,
+    `import { ${symbol} } from "./${base}";`,
+    `Comlink.expose({ ${symbol} });`,
+    ``,
+    `// in your component / hook:`,
+    `const worker = new Worker(new URL("./${base}.worker.ts", import.meta.url));`,
+    `const api = Comlink.wrap<{ ${symbol}: typeof ${symbol} }>(worker);`,
+    `const result = await api.${symbol}(input); // now off the main thread`,
+  ].join("\n");
+}
+
 /** thread-offload: named pure function with NESTED loops + no DOM/JSX → Web Worker candidate. */
 function detectThreadOffload(
   program: unknown,
@@ -94,7 +118,7 @@ function detectThreadOffload(
   file: string,
   push: (i: Omit<AnalysisInsight, "id">) => void,
 ) {
-  const consider = (name: string | undefined, body: unknown, line: number) => {
+  const consider = (name: string | undefined, body: unknown, node: unknown, line: number) => {
     if (!name || !isObj(body)) return;
     let domOrJsx = false;
     walk(body, (n) => {
@@ -104,6 +128,8 @@ function detectThreadOffload(
     });
     const nesting = maxLoopNesting(body, 0);
     if (nesting >= 2 && !domOrJsx) {
+      const start = typeof get(node, "start") === "number" ? (get(node, "start") as number) : 0;
+      const end = typeof get(node, "end") === "number" ? (get(node, "end") as number) : start;
       push({
         kind: "thread-offload",
         file,
@@ -111,18 +137,20 @@ function detectThreadOffload(
         symbol: name,
         message: `"${name}" has nested loops (depth ${nesting}, ~O(n^${nesting})) with no DOM/JSX access — heavy compute that blocks the main thread.`,
         action: "Move this pure function to a Web Worker (e.g. via Comlink) so it runs off the main thread.",
+        snippet: source.slice(start, end).slice(0, 240),
+        boilerplate: workerBoilerplate(file, name),
       });
     }
   };
   walk(program, (n) => {
     const t = typeOf(n);
     if (t === "FunctionDeclaration") {
-      consider(get(get(n, "id"), "name") as string | undefined, get(n, "body"), startLine(source, n));
+      consider(get(get(n, "id"), "name") as string | undefined, get(n, "body"), n, startLine(source, n));
     } else if (t === "VariableDeclarator") {
       const init = get(n, "init");
       const it = typeOf(init);
       if (it === "ArrowFunctionExpression" || it === "FunctionExpression") {
-        consider(get(get(n, "id"), "name") as string | undefined, get(init, "body"), startLine(source, n));
+        consider(get(get(n, "id"), "name") as string | undefined, get(init, "body"), n, startLine(source, n));
       }
     }
   });

@@ -6,6 +6,7 @@ import { AiAnalysisPanel } from "@/src/features/ai/components/ai-analysis-panel"
 import { CssAnalysis } from "@/src/features/preflight/components/css-analysis";
 import { SecurityScan } from "@/src/features/preflight/components/security-scan";
 import { RuntimeScan } from "@/src/features/runtime/components/runtime-scan";
+import { ArchitectureInsights } from "./architecture-insights";
 import { AuditWorkspace } from "./audit-workspace";
 
 const TABS = [
@@ -14,6 +15,7 @@ const TABS = [
   { value: "runtime", label: "Runtime" },
   { value: "security", label: "Security" },
   { value: "css", label: "CSS" },
+  { value: "architecture", label: "Architecture" },
 ] as const;
 
 type TabValue = (typeof TABS)[number]["value"];
@@ -63,6 +65,9 @@ export function AuditTabs() {
       </TabsPanel>
       <TabsPanel value="css">
         <CssAnalysis />
+      </TabsPanel>
+      <TabsPanel value="architecture">
+        <ArchitectureInsights />
       </TabsPanel>
     </Tabs>
   );

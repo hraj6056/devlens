@@ -12,6 +12,8 @@ export const analysisInsightSchema = z.object({
   symbol: z.string().optional(), // component / function / import source
   message: z.string(),
   action: z.string(),
+  snippet: z.string().optional(), // offending source slice (UI context)
+  boilerplate: z.string().optional(), // copy-paste fix (e.g. Comlink worker)
 });
 export type AnalysisInsight = z.infer<typeof analysisInsightSchema>;
 

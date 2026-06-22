@@ -57,22 +57,22 @@ const PAGES: Page[] = [
     ],
   },
   {
-    name: "Architecture",
+    name: "Dependency Graph",
     href: "/architecture",
-    what: "Turn a feature description into a feature-first architecture plan with a dependency graph.",
-    how: "Describe the feature and Generate. You get an interactive React Flow component graph (the hook), plus requirements, state management, API layer, hooks, types, testing, performance notes, and a folder structure.",
+    what: "Map a feature's module dependencies to surface bundle weight and lazy-loading gaps (Studio).",
+    how: "Describe the feature and Generate. Interactive React Flow graph plus requirements, state, API layer, hooks, types, testing, and performance notes — framed around dependency weight and code-splitting.",
   },
   {
-    name: "System Design",
+    name: "Latency Blueprint",
     href: "/system-design",
-    what: "Generate a frontend system design with an architecture diagram.",
-    how: "Describe the system and Generate. Leads with a Mermaid diagram, then architecture + data flow, six strategy areas (routing, caching, prefetching, pagination, error boundaries, lazy loading), folder structure, and tradeoffs.",
+    what: "Map data-fetching boundaries and caching to cut network latency off the main thread (Studio).",
+    how: "Describe the system and Generate. Mermaid diagram, then architecture + data flow and strategy areas (routing, caching/SWR, prefetching, pagination, error boundaries, lazy loading) + tradeoffs.",
   },
   {
-    name: "Code Review",
+    name: "Execution Pre-flight",
     href: "/review",
-    what: "Review one or more React files and get an improved rewrite with an inline/side-by-side diff.",
-    how: "Add files via tabs (paste each), then Review. Gemini scores the code, lists findings tagged by file and category, and rewrites every file. On desktop, findings sit beside a sticky diff; toggle inline vs side-by-side per file.",
+    what: "Catch render-loop and reconciliation issues before they ship — offline first, AI second (Studio).",
+    how: "Paste files. Instant offline oxc-Wasm lints (index-as-key, missing keys, inline prop refs, hook deps) run in a worker before any AI call. Then optionally Review with Gemini for a scored rewrite + inline/side-by-side diff.",
   },
   {
     name: "GitHub Pipeline",
@@ -100,9 +100,9 @@ export function AboutContent() {
       <SectionPanel title="DevLens" eyebrow="Frontend intelligence platform">
         <div className="text-muted space-y-3 text-sm leading-6">
           <p>
-            DevLens is a frontend engineering platform: website audits, AI analysis, architecture and
-            system-design generation, React code review, bundle analysis, memory profiling, and a GitHub
-            pipeline — built feature-first on Next.js.
+            DevLens is a frontend performance platform: website audits, AI analysis, dependency/latency
+            design, offline code lints, bundle analysis, memory profiling, and a GitHub pipeline — built as a
+            Next.js + npm-workspace monorepo with a Pulse/Studio persona toggle and a shift-left CLI.
           </p>
           <p>
             It’s <strong className="text-ink">bring-your-own-key (BYOK)</strong> and runs almost entirely in
@@ -111,6 +111,25 @@ export function AboutContent() {
             touch our servers. A few capabilities (live heap capture, the runtime scan, the bundlephobia and
             source-map endpoints) run in small serverless functions. Every report exports to agent-ready
             Markdown and is saved to local history.
+          </p>
+        </div>
+      </SectionPanel>
+
+      <SectionPanel title="Two workspaces" eyebrow="Pulse · Studio · one toggle">
+        <div className="text-muted space-y-3 text-sm leading-6">
+          <p>
+            One app, one origin, two surfaces — switch with the header toggle (your choice persists). Same
+            keys and history; no second login.
+          </p>
+          <p>
+            <strong className="text-ink">Pulse</strong> — for product/QA: a clean macro view. Plain-language
+            audit (rings + Core Web Vitals), a bundle Budget Scorecard, automated-run history. Engineering
+            tools are hidden.
+          </p>
+          <p>
+            <strong className="text-ink">Studio</strong> — for engineers: the full cockpit. Lighthouse + AI +
+            Runtime + Security + CSS + Architecture insights, Dependency Graph, Latency Blueprint, Execution
+            Pre-flight, Memory, and the GitHub Pipeline.
           </p>
         </div>
       </SectionPanel>
@@ -127,8 +146,8 @@ export function AboutContent() {
           <p className="flex items-start gap-2">
             <KeyRound className="text-primary mt-0.5 size-4 shrink-0" />
             <span>
-              <strong className="text-ink">Gemini</strong> — AI analysis, architecture, system design, code
-              review, and the memory explanation.
+              <strong className="text-ink">Gemini</strong> — AI analysis, Dependency Graph, Latency Blueprint,
+              Execution Pre-flight, and the memory explanation.
             </span>
           </p>
           <p className="flex items-start gap-2">
@@ -176,7 +195,36 @@ export function AboutContent() {
         </ul>
       </SectionPanel>
 
-      <SectionPanel title="For CI / CLI" eyebrow="Programmatic endpoints">
+      <SectionPanel title="@devlens/cli" eyebrow="Shift-left · monorepo package">
+        <div className="text-muted space-y-2 text-sm leading-6">
+          <p>
+            DevLens is a monorepo: a shared <code className="font-mono text-xs">@devlens/core</code> engine +
+            zod <code className="font-mono text-xs">@devlens/schema</code> power both the web app and a
+            portable CLI. Run it in CI or pre-commit hooks — keys come from env, never bundled.
+          </p>
+          <p>
+            <code className="text-ink font-mono text-xs">devlens run &lt;url&gt;</code> — headless audit
+            (coverage + a11y + heap) → <code className="font-mono text-xs">.devlens/history/run_*.json</code>.
+          </p>
+          <p>
+            <code className="text-ink font-mono text-xs">devlens gate &lt;file…&gt;</code> — the same oxc perf
+            rules as Execution Pre-flight; non-zero exit on errors.
+          </p>
+          <p>
+            <code className="text-ink font-mono text-xs">
+              devlens assert &lt;stats.json&gt; --budget &lt;KB&gt;
+            </code>{" "}
+            — initial-JS budget gate.
+          </p>
+          <p>
+            <code className="text-ink font-mono text-xs">devlens analyze --dir &lt;dir&gt;</code> — project
+            AST scan for thread-offload + code-splitting opportunities → Studio’s Architecture tab reads the
+            output.
+          </p>
+        </div>
+      </SectionPanel>
+
+      <SectionPanel title="Serverless endpoints" eyebrow="Programmatic">
         <div className="text-muted space-y-2 text-sm leading-6">
           <p>
             <code className="text-ink font-mono text-xs">POST /api/sourcemap</code> — resolve a minified

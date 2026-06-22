@@ -1,26 +1,48 @@
 "use client";
 
-import { FolderGit2 } from "lucide-react";
+import { useRef } from "react";
+import { FolderGit2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
+import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useKeysStore } from "@/src/features/settings/store";
 import { useRunIngest } from "../use-run-ingest";
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 const mb = (b: number) => `${Math.round(b / 1024 / 1024)} MB`;
 
-/** Reads .devlens/history (CLI output) from the repo via File System Access — the
- *  operator's view of automated CI runs, no server. Runtime data (coverage/a11y/heap). */
+/** Single CI panel for Pulse: GitHub-key status + reads .devlens/history (CLI output)
+ *  via File System Access — automated runs at a glance, no server. Runtime data. */
 export function RunHistoryPanel() {
-  const { runs, error, busy, supported, ingest } = useRunIngest();
+  const { runs, error, busy, supported, ingest, ingestFiles } = useRunIngest();
+  const hasPipeline = useKeysStore((s) => s.githubToken.trim().length > 0);
+  const fileRef = useRef<HTMLInputElement>(null);
   const latest = runs.at(-1);
 
   return (
-    <SectionPanel title="CI run history" eyebrow="Repo · .devlens/history">
+    <SectionPanel title="Automated pipeline" eyebrow="CI · .devlens/history">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={ingest} disabled={busy || !supported} className="h-9">
-            <FolderGit2 className="size-4" />
-            {busy ? "Reading…" : "Connect .devlens/history"}
+          <StatusPill tone={hasPipeline ? "good" : "neutral"}>
+            {hasPipeline ? "GitHub key added" : "Not configured"}
+          </StatusPill>
+          {supported ? (
+            <Button onClick={ingest} disabled={busy} variant="outline" className="h-9">
+              <FolderGit2 className="size-4" />
+              {busy ? "Reading…" : "Connect .devlens/history"}
+            </Button>
+          ) : null}
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            multiple
+            hidden
+            onChange={(e) => ingestFiles(e.target.files)}
+          />
+          <Button onClick={() => fileRef.current?.click()} disabled={busy} variant="outline" className="h-9">
+            <Upload className="size-4" />
+            Upload run files
           </Button>
           {runs.length > 0 ? (
             <span className="text-faint font-mono text-xs">{runs.length} run(s) loaded</span>

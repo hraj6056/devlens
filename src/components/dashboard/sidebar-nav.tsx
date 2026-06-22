@@ -19,13 +19,28 @@ import {
 } from "lucide-react";
 
 type Group = "Analyze" | "Diagnose" | "Workspace";
-/** `operator: true` → also shown in the simple Pulse persona; others are Engineer-only. */
-type NavItem = { label: string; href: string; icon: LucideIcon; group: Group; operator?: boolean };
+/** `operator: true` → also shown in the simple Pulse persona; others are Engineer-only.
+ *  `pulseLabel` overrides the label in Pulse (where the surface morphs to a simpler tool). */
+type NavItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  group: Group;
+  operator?: boolean;
+  pulseLabel?: string;
+};
 
 const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", group: "Analyze", icon: LayoutDashboard, operator: true },
   { label: "Audit", href: "/audit", group: "Analyze", icon: Gauge, operator: true },
-  { label: "Bundle Analyzer", href: "/bundle", group: "Analyze", icon: Package, operator: true },
+  {
+    label: "Bundle Analyzer",
+    href: "/bundle",
+    group: "Analyze",
+    icon: Package,
+    operator: true,
+    pulseLabel: "Budget Scorecard",
+  },
   { label: "Memory Snapshot", href: "/memory", group: "Analyze", icon: Cpu },
   { label: "Dependency Graph", href: "/architecture", group: "Diagnose", icon: Boxes },
   { label: "Latency Blueprint", href: "/system-design", group: "Diagnose", icon: Workflow },
@@ -85,7 +100,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                       className={`size-[18px] shrink-0 ${active ? "text-primary" : "text-faint group-hover:text-muted"}`}
                       strokeWidth={1.8}
                     />
-                    {item.label}
+                    {persona === "pulse" && item.pulseLabel ? item.pulseLabel : item.label}
                   </Link>
                 );
               })}

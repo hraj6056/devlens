@@ -67,5 +67,29 @@ export function useRunIngest() {
     }
   }, []);
 
-  return { runs, error, busy, supported, ingest };
+  /** Fallback for non-Chromium / manual use: parse a hand-picked set of run_*.json files. */
+  const ingestFiles = useCallback(async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setBusy(true);
+    setError(null);
+    const found: DevLensRun[] = [];
+    let skipped = 0;
+    for (const f of Array.from(files)) {
+      if (!f.name.endsWith(".json")) continue;
+      try {
+        const parsed = devLensRunSchema.safeParse(JSON.parse(await f.text()));
+        if (parsed.success) found.push(parsed.data);
+        else skipped++;
+      } catch {
+        skipped++;
+      }
+    }
+    found.sort((a, b) => a.ts.localeCompare(b.ts));
+    setRuns(found);
+    if (found.length === 0)
+      setError(skipped > 0 ? "No valid run files in that selection." : "No JSON files selected.");
+    setBusy(false);
+  }, []);
+
+  return { runs, error, busy, supported, ingest, ingestFiles };
 }
