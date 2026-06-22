@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./lint": "./src/lint.ts"
+    "./lint": "./src/lint.ts",
+    "./run": "./src/run.ts"
   },
   "dependencies": {
     "zod": "^4.4.3"
