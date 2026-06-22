@@ -106,11 +106,11 @@ export function PulseDashboard() {
       <SectionPanel title="Continuous monitoring" eyebrow="CI automation">
         <div className="flex flex-wrap items-center gap-3">
           <StatusPill tone={hasPipeline ? "good" : "neutral"}>
-            {hasPipeline ? "GitHub automation connected" : "Not configured"}
+            {hasPipeline ? "GitHub key added" : "Not configured"}
           </StatusPill>
           <p className="text-muted text-xs">
             {hasPipeline
-              ? "Automated checks run in your repo and feed these trends."
+              ? "Automated checks can run in your repo and feed these trends."
               : "An engineer can set up automated checks from the GitHub Pipeline."}
           </p>
         </div>
