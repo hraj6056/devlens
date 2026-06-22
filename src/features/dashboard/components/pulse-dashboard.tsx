@@ -5,6 +5,7 @@ import { EmptyState } from "@/src/components/dashboard/empty-state";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import type { MetricPoint } from "@/src/features/history/metrics-log";
+import { RunHistoryPanel } from "@/src/features/history-sync/components/run-history-panel";
 import { useKeysStore } from "@/src/features/settings/store";
 import { useDashboardMetrics } from "../use-dashboard-metrics";
 
@@ -115,6 +116,8 @@ export function PulseDashboard() {
           </p>
         </div>
       </SectionPanel>
+
+      <RunHistoryPanel />
 
       {vitals.length > 0 ? (
         <SectionPanel title="Core Web Vitals" eyebrow="What real visitors feel · latest run">
