@@ -6,6 +6,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseSync } from "@oxc-parser/wasm";
+import { analyzeStats, statsSchema } from "@devlens/bundle";
 import { runRuntimeAudit } from "@devlens/core";
 import { runLintRules } from "@devlens/lint";
 import { RUN_SCHEMA_VERSION, devLensRunSchema, runFilename, type DevLensRun } from "@devlens/schema/run";
@@ -58,6 +59,26 @@ async function gateCommand(files: string[]): Promise<void> {
   if (errors > 0) process.exitCode = 1;
 }
 
+const kb = (b: number) => `${Math.round(b / 1024)} KB`;
+
+async function assertCommand(statsPath: string, budgetKb: number): Promise<void> {
+  const raw = await readFile(statsPath, "utf8");
+  const parsed = statsSchema.safeParse(JSON.parse(raw));
+  if (!parsed.success) {
+    process.stderr.write(`error: ${statsPath} is not a valid webpack/Next stats.json\n`);
+    process.exitCode = 1;
+    return;
+  }
+  const report = analyzeStats(parsed.data);
+  const budgetBytes = budgetKb * 1024;
+  const over = report.initialBytes > budgetBytes;
+  process.stdout.write(
+    `initial JS: ${kb(report.initialBytes)} / budget ${budgetKb} KB · total ${kb(report.totalBytes)} · ` +
+      `${over ? `OVER by ${kb(report.initialBytes - budgetBytes)}` : "within budget"}\n`,
+  );
+  if (over) process.exitCode = 1;
+}
+
 async function main(argv: string[]): Promise<void> {
   const [cmd, ...rest] = argv;
   if (cmd === "run" && rest[0]) {
@@ -68,8 +89,22 @@ async function main(argv: string[]): Promise<void> {
     await gateCommand(rest);
     return;
   }
+  if (cmd === "assert" && rest[0]) {
+    const bi = rest.indexOf("--budget");
+    const budget = bi >= 0 ? Number(rest[bi + 1]) : NaN;
+    if (!Number.isFinite(budget)) {
+      process.stderr.write("error: assert needs --budget <KB>\n");
+      process.exitCode = 1;
+      return;
+    }
+    await assertCommand(rest[0], budget);
+    return;
+  }
   process.stdout.write(
-    "usage:\n  devlens run <url>        headless audit → .devlens/history/\n  devlens gate <file...>   oxc perf lints; exits 1 on errors\n",
+    "usage:\n" +
+      "  devlens run <url>                    headless audit → .devlens/history/\n" +
+      "  devlens gate <file...>               oxc perf lints; exits 1 on errors\n" +
+      "  devlens assert <stats.json> --budget <KB>   initial-JS budget gate; exits 1 if over\n",
   );
 }
 

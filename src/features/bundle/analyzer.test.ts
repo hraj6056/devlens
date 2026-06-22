@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { analyzeStats, formatBytes } from "./analyzer";
-import type { WebpackStats } from "./schema";
+import { analyzeStats, formatBytes } from "@devlens/bundle";
+import type { WebpackStats } from "@devlens/bundle";
 
 describe("formatBytes", () => {
   it("formats B / KB / MB", () => {

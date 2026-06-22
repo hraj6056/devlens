@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { analyzeStats } from "./analyzer";
-import { statsSchema } from "./schema";
-import type { BundleReport, BundleWorkerResponse } from "./types";
+import { analyzeStats } from "@devlens/bundle";
+import { statsSchema } from "@devlens/bundle";
+import type { BundleReport, BundleWorkerResponse } from "@devlens/bundle";
 
 type State = {
   report: BundleReport | null;

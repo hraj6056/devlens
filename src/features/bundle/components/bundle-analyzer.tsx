@@ -4,7 +4,7 @@ import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useArchiveReport } from "@/src/features/history/archive";
 import { ReportExport } from "@/src/lib/report-export";
-import { formatBytes } from "../analyzer";
+import { formatBytes } from "@devlens/bundle";
 import { bundleReportToMarkdown } from "../markdown";
 import { useBundleAnalysis } from "../use-bundle-analysis";
 
