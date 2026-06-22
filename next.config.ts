@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  // Workspace packages ship raw TS (no build step); Next must transpile them.
+  transpilePackages: ["@devlens/schema"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -1,0 +1,13 @@
+{
+  "name": "@devlens/schema",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./lint": "./src/lint.ts"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
+  }
+}

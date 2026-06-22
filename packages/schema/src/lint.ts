@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 /**
- * Offline-lint contract — single source of truth for the oxc worker, the /review UI,
- * and the Gemini context compiler. Lives here for the 2.1 spike; migrates to
- * `packages/schema/lint.ts` in the 2.2 monorepo split (same shape).
+ * Offline-lint contract — single source of truth shared across the workspace:
+ * the oxc worker, the /review UI, and the Gemini context compiler. Consumed by
+ * `apps`/web today; `@devlens/cli` will reuse it for the repo-DB run format.
  */
 
-/** 2.1 rule set — high-precision, low false-positive. Add rules, don't loosen these. */
+/** Rule set — high-precision, low false-positive. Add rules, don't loosen these. */
 export const LINT_RULE_IDS = [
   "inline-prop-ref", // object/array/fn literal as prop → new ref every render
   "missing-list-key", // .map() → JSX with no key prop

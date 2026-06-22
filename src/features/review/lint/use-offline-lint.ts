@@ -3,7 +3,7 @@
 import * as Comlink from "comlink";
 import { useEffect, useRef, useState } from "react";
 import type { LintApi } from "../worker/lint.worker";
-import { type LintFinding } from "./schema";
+import { type LintFinding } from "@devlens/schema/lint";
 
 /**
  * Debounced offline lints for the editor. Spawns the oxc worker once and talks to

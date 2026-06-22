@@ -15,7 +15,7 @@ import {
   type LintFinding,
   type LintRequest,
   type LintResponse,
-} from "../lint/schema";
+} from "@devlens/schema/lint";
 
 // Bundler (Turbopack) emits the .wasm as an asset; resolve its URL for the fetch-based init.
 const WASM_URL = new URL("@oxc-parser/wasm/web/oxc_parser_wasm_bg.wasm", import.meta.url);
