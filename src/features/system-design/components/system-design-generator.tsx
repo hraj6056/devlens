@@ -63,7 +63,7 @@ export function SystemDesignGenerator() {
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="Describe the system" eyebrow="System → design + diagram">
+      <SectionPanel title="Describe the system" eyebrow="System → latency & caching blueprint">
         <form onSubmit={handleSubmit} className="space-y-3">
           <label className="text-ink text-sm font-medium" htmlFor="system-description">
             Describe the system or page
@@ -90,7 +90,7 @@ export function SystemDesignGenerator() {
             ))}
           </div>
           <Button type="submit" disabled={design.isPending || description.trim().length < 3}>
-            {design.isPending ? "Designing…" : "Generate design"}
+            {design.isPending ? "Designing…" : "Generate blueprint"}
           </Button>
         </form>
       </SectionPanel>

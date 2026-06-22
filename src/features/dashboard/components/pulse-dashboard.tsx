@@ -5,6 +5,7 @@ import { EmptyState } from "@/src/components/dashboard/empty-state";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import type { MetricPoint } from "@/src/features/history/metrics-log";
+import { useKeysStore } from "@/src/features/settings/store";
 import { useDashboardMetrics } from "../use-dashboard-metrics";
 
 type Vital = { label: string; value: string; status: "Good" | "Needs work" | "Poor" };
@@ -39,9 +40,10 @@ function vitalsOf(p: MetricPoint): Vital[] {
 const TONE: Record<Vital["status"], "good" | "warn"> = { Good: "good", "Needs work": "warn", Poor: "warn" };
 const SCORE_COLOR = (v: number) => (v >= 90 ? "text-good" : v >= 50 ? "text-amber-500" : "text-bad");
 
-/** Operator landing: macro health wall — no charts, logs, or raw telemetry. */
-export function OperatorDashboard() {
+/** Pulse landing: macro health wall — no charts, logs, or raw telemetry. */
+export function PulseDashboard() {
   const m = useDashboardMetrics();
+  const hasPipeline = useKeysStore((s) => s.githubToken.trim().length > 0);
 
   if (m.totalAudits === 0) {
     return (
@@ -62,7 +64,7 @@ export function OperatorDashboard() {
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="Performance baseline" eyebrow="Operator · production health">
+      <SectionPanel title="Performance baseline" eyebrow="Pulse · production health">
         <div className="flex flex-wrap items-center gap-6">
           <div className="min-w-0">
             <p className="text-faint text-[10px] font-semibold tracking-wider uppercase">
@@ -101,6 +103,19 @@ export function OperatorDashboard() {
         </div>
       </SectionPanel>
 
+      <SectionPanel title="Continuous monitoring" eyebrow="CI automation">
+        <div className="flex flex-wrap items-center gap-3">
+          <StatusPill tone={hasPipeline ? "good" : "neutral"}>
+            {hasPipeline ? "GitHub automation connected" : "Not configured"}
+          </StatusPill>
+          <p className="text-muted text-xs">
+            {hasPipeline
+              ? "Automated checks run in your repo and feed these trends."
+              : "An engineer can set up automated checks from the GitHub Pipeline."}
+          </p>
+        </div>
+      </SectionPanel>
+
       {vitals.length > 0 ? (
         <SectionPanel title="Core Web Vitals" eyebrow="What real visitors feel · latest run">
           <div className="grid min-w-0 gap-3 sm:grid-cols-3">
@@ -114,21 +129,6 @@ export function OperatorDashboard() {
               </div>
             ))}
           </div>
-        </SectionPanel>
-      ) : null}
-
-      {m.recent.length > 0 ? (
-        <SectionPanel title="Recent activity" eyebrow="Last reports">
-          <ul className="divide-line-soft divide-y">
-            {m.recent.slice(0, 5).map((r) => (
-              <li key={r.id} className="flex min-w-0 items-center justify-between gap-3 py-2 text-sm">
-                <span className="text-ink min-w-0 truncate">{r.title}</span>
-                <span className="text-faint shrink-0 text-xs">
-                  {new Date(r.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                </span>
-              </li>
-            ))}
-          </ul>
         </SectionPanel>
       ) : null}
     </div>

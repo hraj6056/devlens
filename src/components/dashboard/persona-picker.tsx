@@ -17,17 +17,17 @@ function useHydrated() {
 const CHOICES: { value: DevLensPersona; icon: typeof Gauge; title: string; blurb: string; accent: string }[] =
   [
     {
-      value: "operator",
+      value: "pulse",
       icon: Gauge,
-      title: "Operator",
+      title: "Pulse",
       blurb:
         "Product, QA, release teams. Core Web Vitals, budgets, and plain-language trends — no code or jargon.",
       accent: "hover:border-good/60",
     },
     {
-      value: "engineer",
+      value: "studio",
       icon: Wrench,
-      title: "Engineer",
+      title: "Studio",
       blurb:
         "Performance + infra engineers. Full cockpit: CDP coverage, AST lints, bundle/memory diagnostics, pipeline config.",
       accent: "hover:border-accent/60",

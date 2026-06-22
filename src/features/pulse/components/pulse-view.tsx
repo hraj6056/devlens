@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ArrowRight, Gauge } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,11 @@ import { MetricRing } from "@/src/components/dashboard/metric-ring";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAudit } from "@/src/features/audit/hooks/use-audit";
+import { auditReportToMarkdown } from "@/src/features/audit/markdown";
 import { useAuditStore } from "@/src/features/audit/store";
+import { useArchiveReport } from "@/src/features/history/archive";
+import { useHistoryStore } from "@/src/features/history/store";
+import { useMetricsLog } from "@/src/features/history/metrics-log";
 import { useKeysStore } from "@/src/features/settings/store";
 import { usePersonaStore } from "@/src/features/settings/persona-store";
 import type { AuditReport, CoreVital } from "@/src/features/audit/types";
@@ -27,7 +32,7 @@ function plainSummary(report: AuditReport): string {
   return `Performance scores ${perf}/100 — ${tier} on ${report.strategy}. ${good} of ${report.vitals.length} Core Web Vitals are healthy.`;
 }
 
-/** Operator surface for /audit: rings + vitals + a plain summary. No tables, AST, or heap. */
+/** Pulse surface for /audit: rings + vitals + a plain summary. No tables, AST, or heap. */
 export function PulseView() {
   const hasKey = useKeysStore((s) => s.pagespeedKey.trim().length > 0);
   const audit = useAudit();
@@ -36,6 +41,30 @@ export function PulseView() {
   const setUrl = useAuditStore((s) => s.setUrl);
   const requestRun = useAuditStore((s) => s.requestRun);
   const setPersona = usePersonaStore((s) => s.setPersona);
+  const addToHistory = useHistoryStore((s) => s.add);
+  const recordMetric = useMetricsLog((s) => s.record);
+
+  // Persist operator checks like the engineer workspace does, so the operator's own
+  // runs feed their dashboard trends + history (same stores, same origin).
+  useEffect(() => {
+    if (audit.data) {
+      addToHistory(audit.data);
+      recordMetric(audit.data);
+    }
+  }, [audit.data, addToHistory, recordMetric]);
+
+  useArchiveReport(
+    report
+      ? {
+          id: `audit:${report.url}@${report.strategy}`,
+          kind: "audit",
+          title: report.url,
+          subtitle: `${report.strategy} · perf ${report.scores.find((s) => s.key === "performance")?.value ?? 0}`,
+          markdown: auditReportToMarkdown(report),
+          meta: { url: report.url, strategy: report.strategy },
+        }
+      : null,
+  );
 
   if (!hasKey) {
     return (
@@ -54,12 +83,12 @@ export function PulseView() {
     if (!report) return;
     // Same store + origin: hand the URL to the engineer workspace and morph in place.
     requestRun(report.url, report.strategy);
-    setPersona("engineer");
+    setPersona("studio");
   }
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="Page health" eyebrow="Operator · plain-language speed check">
+      <SectionPanel title="Page health" eyebrow="Pulse · plain-language speed check">
         <div className="space-y-4">
           <p className="text-muted text-sm leading-6">
             Enter a URL for a quick performance read — scores, Core Web Vitals, and a plain summary. No setup,
@@ -120,11 +149,11 @@ export function PulseView() {
             <div className="min-w-0">
               <p className="text-ink text-sm font-medium">Need the deep dive?</p>
               <p className="text-muted text-xs">
-                Render-blocking, unused JS, AST lints, runtime tracing — switch to the Engineer workspace.
+                Render-blocking, unused JS, AST lints, runtime tracing — switch to Studio.
               </p>
             </div>
             <Button variant="outline" onClick={openInStudio} className="shrink-0">
-              Open in Engineer <ArrowRight className="size-4" />
+              Open in Studio <ArrowRight className="size-4" />
             </Button>
           </div>
         </>

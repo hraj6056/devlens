@@ -3,8 +3,8 @@
 import { usePersonaStore, type DevLensPersona } from "@/src/features/settings/persona-store";
 
 const OPTIONS: { value: DevLensPersona; label: string }[] = [
-  { value: "operator", label: "Operator" },
-  { value: "engineer", label: "Engineer" },
+  { value: "pulse", label: "Pulse" },
+  { value: "studio", label: "Studio" },
 ];
 
 /** Global surface switch — morphs every view between the simple and full personas. */

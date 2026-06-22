@@ -18,8 +18,8 @@ import {
   Workflow,
 } from "lucide-react";
 
-type Group = "Analyze" | "Design" | "Workspace";
-/** `operator: true` → also shown in the simple Operator persona; others are Engineer-only. */
+type Group = "Analyze" | "Diagnose" | "Workspace";
+/** `operator: true` → also shown in the simple Pulse persona; others are Engineer-only. */
 type NavItem = { label: string; href: string; icon: LucideIcon; group: Group; operator?: boolean };
 
 const NAV: NavItem[] = [
@@ -27,16 +27,16 @@ const NAV: NavItem[] = [
   { label: "Audit", href: "/audit", group: "Analyze", icon: Gauge, operator: true },
   { label: "Bundle Analyzer", href: "/bundle", group: "Analyze", icon: Package, operator: true },
   { label: "Memory Snapshot", href: "/memory", group: "Analyze", icon: Cpu },
-  { label: "Architecture", href: "/architecture", group: "Design", icon: Boxes },
-  { label: "System Design", href: "/system-design", group: "Design", icon: Workflow },
-  { label: "Code Review", href: "/review", group: "Design", icon: Code2 },
+  { label: "Dependency Graph", href: "/architecture", group: "Diagnose", icon: Boxes },
+  { label: "Latency Blueprint", href: "/system-design", group: "Diagnose", icon: Workflow },
+  { label: "Execution Pre-flight", href: "/review", group: "Diagnose", icon: Code2 },
   { label: "History", href: "/reports", group: "Workspace", icon: History, operator: true },
   { label: "GitHub Pipeline", href: "/pipeline", group: "Workspace", icon: GitPullRequest },
   { label: "Settings", href: "/settings", group: "Workspace", icon: Settings, operator: true },
   { label: "About", href: "/about", group: "Workspace", icon: Info, operator: true },
 ];
 
-const GROUPS: Group[] = ["Analyze", "Design", "Workspace"];
+const GROUPS: Group[] = ["Analyze", "Diagnose", "Workspace"];
 
 function isActive(href: string, pathname: string): boolean {
   // Same-page anchors (e.g. "/#reports") aren't a distinct route — never mark them active.
@@ -48,8 +48,8 @@ function isActive(href: string, pathname: string): boolean {
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const persona = usePersonaStore((s) => s.persona);
-  // Operator sees a lean nav (no deep-engineering tools); engineer sees everything.
-  const visible = persona === "operator" ? NAV.filter((item) => item.operator) : NAV;
+  // Pulse sees a lean nav (no deep-engineering tools); engineer sees everything.
+  const visible = persona === "pulse" ? NAV.filter((item) => item.operator) : NAV;
 
   return (
     <nav className="mt-7 flex-1 space-y-5 overflow-y-auto" aria-label="Primary navigation">

@@ -4,7 +4,7 @@
  */
 export function buildArchitecturePrompt(description: string): string {
   return [
-    "ROLE: You are a senior frontend architect designing a feature for a Next.js 16 App Router + React 19 + TypeScript codebase that uses feature-first folders (src/features/<name>/), TanStack Query for server state, and Zustand for UI state.",
+    "ROLE: You are a senior frontend architect designing a feature for a Next.js 16 App Router + React 19 + TypeScript codebase that uses feature-first folders (src/features/<name>/), TanStack Query for server state, and Zustand for UI state. Pay special attention to dependency weight, code-splitting, and lazy-loading boundaries that affect initial bundle size and time-to-interactive.",
     "",
     `FEATURE REQUEST: ${description}`,
     "",

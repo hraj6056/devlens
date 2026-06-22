@@ -2,10 +2,10 @@
 
 import { usePersonaStore } from "@/src/features/settings/persona-store";
 import { Dashboard } from "./dashboard";
-import { OperatorDashboard } from "./operator-dashboard";
+import { PulseDashboard } from "./pulse-dashboard";
 
-/** Landing morphs by persona: Operator → macro health wall; Engineer → full telemetry dashboard. */
+/** Landing morphs by persona: Pulse → macro health wall; Engineer → full telemetry dashboard. */
 export function DashboardSurface() {
   const persona = usePersonaStore((s) => s.persona);
-  return persona === "operator" ? <OperatorDashboard /> : <Dashboard />;
+  return persona === "pulse" ? <PulseDashboard /> : <Dashboard />;
 }

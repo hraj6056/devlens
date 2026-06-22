@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/src/components/dashboard/app-shell";
+import { EngineerOnly } from "@/src/components/dashboard/engineer-only";
 import { PageContainer } from "@/src/components/dashboard/page-container";
 import { MemoryAnalyzer } from "@/src/features/memory/components/memory-analyzer";
 
@@ -12,7 +13,9 @@ export default function MemoryPage() {
   return (
     <AppShell title="Memory Snapshot" eyebrow="Heap insights">
       <PageContainer>
-        <MemoryAnalyzer />
+        <EngineerOnly>
+          <MemoryAnalyzer />
+        </EngineerOnly>
       </PageContainer>
     </AppShell>
   );
