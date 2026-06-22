@@ -17,6 +17,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "cli": "tsx packages/cli/src/cli.ts",
+    "cli:run": "tsx packages/cli/src/cli.ts run",
+    "cli:gate": "tsx packages/cli/src/cli.ts gate",
+    "cli:assert": "tsx packages/cli/src/cli.ts assert",
+    "cli:analyze": "tsx packages/cli/src/cli.ts analyze --dir ./src",
     "knip": "knip"
   },
   "lint-staged": {
