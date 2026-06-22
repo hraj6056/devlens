@@ -74,8 +74,9 @@ export function useRunIngest() {
     setError(null);
     const found: DevLensRun[] = [];
     let skipped = 0;
+    // Folder uploads (webkitdirectory) bring the whole tree — only touch run_*.json.
     for (const f of Array.from(files)) {
-      if (!f.name.endsWith(".json")) continue;
+      if (!f.name.startsWith("run_") || !f.name.endsWith(".json")) continue;
       try {
         const parsed = devLensRunSchema.safeParse(JSON.parse(await f.text()));
         if (parsed.success) found.push(parsed.data);
@@ -87,7 +88,11 @@ export function useRunIngest() {
     found.sort((a, b) => a.ts.localeCompare(b.ts));
     setRuns(found);
     if (found.length === 0)
-      setError(skipped > 0 ? "No valid run files in that selection." : "No JSON files selected.");
+      setError(
+        skipped > 0
+          ? "No valid run files in that selection."
+          : "No run_*.json found (pick the repo root or .devlens/history).",
+      );
     setBusy(false);
   }, []);
 

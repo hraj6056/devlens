@@ -64,8 +64,10 @@ export function useAnalysisIngest() {
     if (!files || files.length === 0) return;
     setBusy(true);
     setError(null);
+    // Folder uploads bring the whole tree — pick out analysis_latest.json.
+    const file = Array.from(files).find((f) => f.name === "analysis_latest.json") ?? files[0];
     try {
-      const parsed = analysisReportSchema.safeParse(JSON.parse(await files[0].text()));
+      const parsed = analysisReportSchema.safeParse(JSON.parse(await file.text()));
       if (parsed.success) setReport(parsed.data);
       else setError("That file isn't a valid analysis report (schema mismatch).");
     } catch {

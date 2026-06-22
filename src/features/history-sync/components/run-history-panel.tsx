@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { FolderGit2, Upload } from "lucide-react";
+import { FolderGit2, FolderUp, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
@@ -33,6 +33,22 @@ export function RunHistoryPanel() {
             </Button>
           ) : null}
           <input
+            ref={(el) => el?.setAttribute("webkitdirectory", "")}
+            type="file"
+            hidden
+            onChange={(e) => ingestFiles(e.target.files)}
+            id="run-folder-input"
+          />
+          <Button
+            onClick={() => document.getElementById("run-folder-input")?.click()}
+            disabled={busy}
+            variant="outline"
+            className="h-9"
+          >
+            <FolderUp className="size-4" />
+            Upload folder
+          </Button>
+          <input
             ref={fileRef}
             type="file"
             accept=".json,application/json"
@@ -42,15 +58,18 @@ export function RunHistoryPanel() {
           />
           <Button onClick={() => fileRef.current?.click()} disabled={busy} variant="outline" className="h-9">
             <Upload className="size-4" />
-            Upload run files
+            Upload files
           </Button>
           {runs.length > 0 ? (
             <span className="text-faint font-mono text-xs">{runs.length} run(s) loaded</span>
           ) : null}
         </div>
         <p className="text-muted text-xs leading-5">
-          Point this at your repo’s <code className="font-mono">.devlens/history</code> folder (written by{" "}
-          <code className="font-mono">devlens run</code> in CI). Read locally — nothing uploaded.
+          Reads <code className="font-mono">run_*.json</code> (written by{" "}
+          <code className="font-mono">devlens run</code>). <strong>Upload folder</strong> → pick{" "}
+          <code className="font-mono">.devlens/history</code> (on macOS press <kbd>⌘⇧.</kbd> in the picker to
+          reveal hidden dotfolders), or <strong>Upload files</strong> for individual JSONs. Read locally —
+          nothing uploaded.
         </p>
 
         {error ? <p className="text-faint text-xs">{error}</p> : null}

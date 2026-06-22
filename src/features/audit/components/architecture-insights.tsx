@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Copy, FolderGit2, Upload } from "lucide-react";
+import { Check, Copy, FolderGit2, FolderUp, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
@@ -95,6 +95,22 @@ export function ArchitectureInsights() {
             </Button>
           ) : null}
           <input
+            ref={(el) => el?.setAttribute("webkitdirectory", "")}
+            type="file"
+            hidden
+            id="analysis-folder-input"
+            onChange={(e) => ingestFiles(e.target.files)}
+          />
+          <Button
+            onClick={() => document.getElementById("analysis-folder-input")?.click()}
+            disabled={busy}
+            variant="outline"
+            className="h-9"
+          >
+            <FolderUp className="size-4" />
+            Upload folder
+          </Button>
+          <input
             ref={fileRef}
             type="file"
             accept=".json,application/json"
@@ -103,9 +119,14 @@ export function ArchitectureInsights() {
           />
           <Button onClick={() => fileRef.current?.click()} disabled={busy} variant="outline" className="h-9">
             <Upload className="size-4" />
-            Upload analysis_latest.json
+            Upload file
           </Button>
         </div>
+        <p className="text-faint text-xs leading-5">
+          Tip: <strong>Upload folder</strong> → pick <code className="font-mono">.devlens/history</code> (on
+          macOS, <kbd>⌘⇧.</kbd> reveals hidden dotfolders in the picker), or <strong>Upload file</strong> for{" "}
+          <code className="font-mono">analysis_latest.json</code>.
+        </p>
 
         {error ? <p className="text-faint text-xs">{error}</p> : null}
 
