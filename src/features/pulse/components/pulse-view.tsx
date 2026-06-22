@@ -96,6 +96,7 @@ export function PulseView() {
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input
+              id="audit-url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && run()}

@@ -7,7 +7,8 @@ import { useKeysStore } from "@/src/features/settings/store";
 export function NewAuditButton() {
   const router = useRouter();
   const pathname = usePathname();
-  const hasKeys = useKeysStore((s) => s.pagespeedKey.trim().length > 0 && s.geminiKey.trim().length > 0);
+  // An audit only needs the PageSpeed key (Gemini powers Studio's AI Analysis, not the run).
+  const hasKey = useKeysStore((s) => s.pagespeedKey.trim().length > 0);
 
   function focusInput() {
     const el = document.getElementById("audit-url") as HTMLInputElement | null;
@@ -18,8 +19,8 @@ export function NewAuditButton() {
   }
 
   function handleClick() {
-    // No keys → send the user to Settings to add them first.
-    if (!hasKeys) {
+    // No key → send the user to Settings to add it first.
+    if (!hasKey) {
       router.push("/settings");
       return;
     }

@@ -9,8 +9,10 @@ import { parseSync } from "@oxc-parser/wasm";
 import { analyzeStats, statsSchema } from "@devlens/bundle";
 import { runRuntimeAudit } from "@devlens/core";
 import { runLintRules } from "@devlens/lint";
+import { ANALYSIS_SCHEMA_VERSION, analysisReportSchema } from "@devlens/schema/analysis";
 import { RUN_SCHEMA_VERSION, devLensRunSchema, runFilename, type DevLensRun } from "@devlens/schema/run";
 import type { LintFinding } from "@devlens/schema/lint";
+import { analyzeProject } from "./analyze";
 
 async function runCommand(url: string): Promise<void> {
   process.stderr.write(`Running headless audit on ${url}…\n`);
@@ -79,10 +81,53 @@ async function assertCommand(statsPath: string, budgetKb: number): Promise<void>
   if (over) process.exitCode = 1;
 }
 
+const KIND_TAG: Record<string, string> = {
+  "thread-offload": "🧵 MAIN-THREAD OFF-LOAD",
+  "dynamic-import": "📦 CODE-SPLITTING",
+};
+
+async function analyzeCommand(dir: string): Promise<void> {
+  process.stderr.write(`Analyzing ${dir}…\n`);
+  const { filesScanned, insights } = await analyzeProject(dir);
+  const report = analysisReportSchema.parse({
+    schemaVersion: ANALYSIS_SCHEMA_VERSION,
+    ts: new Date().toISOString(),
+    root: dir,
+    filesScanned,
+    insights,
+  });
+
+  process.stdout.write(
+    "\nDEVLENS ARCHITECTURAL INTELLIGENCE REPORT\n=========================================\n",
+  );
+  if (insights.length === 0) {
+    process.stdout.write("No architectural insights — clean.\n");
+  }
+  for (const i of insights) {
+    process.stdout.write(
+      `\n[${i.id}] ${KIND_TAG[i.kind] ?? i.kind}\nFile:   ${i.file}:${i.line}${i.symbol ? `\nSymbol: ${i.symbol}` : ""}\nWhy:    ${i.message}\nAction: ${i.action}\n`,
+    );
+  }
+
+  const dest = join(process.cwd(), ".devlens", "history");
+  await mkdir(dest, { recursive: true });
+  const file = join(dest, "analysis_latest.json");
+  await writeFile(file, `${JSON.stringify(report, null, 2)}\n`);
+  process.stdout.write(
+    `\n=========================================\n${insights.length} insight(s) across ${filesScanned} files → ${file}\n`,
+  );
+}
+
 async function main(argv: string[]): Promise<void> {
   const [cmd, ...rest] = argv;
   if (cmd === "run" && rest[0]) {
     await runCommand(rest[0]);
+    return;
+  }
+  if (cmd === "analyze") {
+    const di = rest.indexOf("--dir");
+    const dir = di >= 0 ? rest[di + 1] : rest[0];
+    await analyzeCommand(dir ?? "./src");
     return;
   }
   if (cmd === "gate" && rest.length > 0) {
@@ -102,9 +147,10 @@ async function main(argv: string[]): Promise<void> {
   }
   process.stdout.write(
     "usage:\n" +
-      "  devlens run <url>                    headless audit → .devlens/history/\n" +
-      "  devlens gate <file...>               oxc perf lints; exits 1 on errors\n" +
-      "  devlens assert <stats.json> --budget <KB>   initial-JS budget gate; exits 1 if over\n",
+      "  devlens run <url>                           headless audit → .devlens/history/\n" +
+      "  devlens gate <file...>                      oxc perf lints; exits 1 on errors\n" +
+      "  devlens assert <stats.json> --budget <KB>   initial-JS budget gate; exits 1 if over\n" +
+      "  devlens analyze --dir <dir>                 project AST analysis → .devlens/history/analysis_latest.json\n",
   );
 }
 

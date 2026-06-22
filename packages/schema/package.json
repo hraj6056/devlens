@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./analysis": "./src/analysis.ts",
     "./lint": "./src/lint.ts",
     "./run": "./src/run.ts",
     "./runtime": "./src/runtime.ts"
