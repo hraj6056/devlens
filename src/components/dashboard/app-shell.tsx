@@ -4,6 +4,7 @@ import { DevLensLogo } from "./devlens-logo";
 import { EngineStatus } from "./engine-status";
 import { MobileNav } from "./mobile-nav";
 import { NewAuditButton } from "./new-audit-button";
+import { PersonaToggle } from "./persona-toggle";
 import { SidebarNav } from "./sidebar-nav";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -55,6 +56,7 @@ export function AppShell({
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <PersonaToggle />
               <ThemeToggle />
               <NewAuditButton />
             </div>
