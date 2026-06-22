@@ -1,0 +1,42 @@
+name: DevLens Automated Telemetry Cron
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # nightly, midnight UTC
+  workflow_dispatch: {} # allow manual runs
+
+permissions:
+  contents: write # push the analysis JSON back to main
+
+jobs:
+  telemetry:
+    runs-on: ubuntu-latest
+    env:
+      PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true" # analyze is static AST — no browser needed
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Run architectural analysis
+        run: npm run cli:analyze
+
+      - name: Commit ledger update (if changed)
+        run: |
+          git config user.name "devlens-bot"
+          git config user.email "bot@devlens.app"
+          git add .devlens/history/*.json
+          if git diff --cached --quiet; then
+            echo "No architectural changes — nothing to snapshot."
+          else
+            git commit -m "chore: nightly architectural snapshot [skip ci]"
+            git push origin HEAD:main
+          fi

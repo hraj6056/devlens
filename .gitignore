@@ -39,4 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.devlens/
+
+# DevLens GitOps ledger: ignore local runtime state, but TRACK history (repo-DB)
+.devlens/*
+!.devlens/history/
