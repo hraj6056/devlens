@@ -1,52 +1,75 @@
 "use client";
 
-import { useRef } from "react";
-import { FolderGit2, FolderUp, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { FolderUp, GitBranch, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
+import { useRepoHistory, useRepos } from "@/src/features/pipeline/hooks/use-github";
 import { useKeysStore } from "@/src/features/settings/store";
 import { useRunIngest } from "../use-run-ingest";
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 const mb = (b: number) => `${Math.round(b / 1024 / 1024)} MB`;
 
-/** Single CI panel for Pulse: GitHub-key status + reads .devlens/history (CLI output)
- *  via File System Access — automated runs at a glance, no server. Runtime data. */
+/** Studio CI panel: load .devlens/history straight from a GitHub repo (the cron's
+ *  output) via the contents API, or upload locally. Runtime data (coverage/a11y/heap). */
 export function RunHistoryPanel() {
-  const { runs, error, busy, supported, ingest, ingestFiles } = useRunIngest();
-  const hasPipeline = useKeysStore((s) => s.githubToken.trim().length > 0);
+  const { runs: uploaded, error: uploadError, busy, ingestFiles } = useRunIngest();
+  const hasToken = useKeysStore((s) => s.githubToken.trim().length > 0);
+  const repos = useRepos();
+  const [repo, setRepo] = useState<string | null>(null);
+  const history = useRepoHistory(repo);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const runs = history.data?.runs.length ? history.data.runs : uploaded;
   const latest = runs.at(-1);
+  const error = history.isError
+    ? history.error instanceof Error
+      ? history.error.message
+      : "Failed to read repo history"
+    : uploadError;
 
   return (
     <SectionPanel title="Automated pipeline" eyebrow="CI · .devlens/history">
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusPill tone={hasPipeline ? "good" : "neutral"}>
-            {hasPipeline ? "GitHub key added" : "Not configured"}
-          </StatusPill>
-          {supported ? (
-            <Button onClick={ingest} disabled={busy} variant="outline" className="h-9">
-              <FolderGit2 className="size-4" />
-              {busy ? "Reading…" : "Connect .devlens/history"}
-            </Button>
-          ) : null}
+        {hasToken ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <GitBranch className="text-muted size-4" />
+            <Select value={repo ?? undefined} onValueChange={setRepo}>
+              <SelectTrigger className="h-9 w-full max-w-xs" aria-label="Repository">
+                <SelectValue placeholder={repos.isLoading ? "Loading repos…" : "Load from a GitHub repo…"} />
+              </SelectTrigger>
+              <SelectContent>
+                {(repos.data ?? []).map((r) => (
+                  <SelectItem key={r.id} value={r.fullName}>
+                    {r.fullName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {history.isFetching ? <span className="text-faint font-mono text-xs">reading…</span> : null}
+          </div>
+        ) : (
+          <StatusPill tone="neutral">Add a GitHub token in Settings to auto-load</StatusPill>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
           <input
             ref={(el) => el?.setAttribute("webkitdirectory", "")}
             type="file"
             hidden
-            onChange={(e) => ingestFiles(e.target.files)}
             id="run-folder-input"
+            onChange={(e) => ingestFiles(e.target.files)}
           />
           <Button
             onClick={() => document.getElementById("run-folder-input")?.click()}
             disabled={busy}
             variant="outline"
-            className="h-9"
+            className="h-8"
           >
-            <FolderUp className="size-4" />
-            Upload folder
+            <FolderUp className="size-4" /> Upload folder
           </Button>
           <input
             ref={fileRef}
@@ -56,20 +79,19 @@ export function RunHistoryPanel() {
             hidden
             onChange={(e) => ingestFiles(e.target.files)}
           />
-          <Button onClick={() => fileRef.current?.click()} disabled={busy} variant="outline" className="h-9">
-            <Upload className="size-4" />
-            Upload files
+          <Button onClick={() => fileRef.current?.click()} disabled={busy} variant="outline" className="h-8">
+            <Upload className="size-4" /> Upload files
           </Button>
           {runs.length > 0 ? (
-            <span className="text-faint font-mono text-xs">{runs.length} run(s) loaded</span>
+            <span className="text-faint font-mono text-xs">{runs.length} run(s)</span>
           ) : null}
         </div>
+
         <p className="text-muted text-xs leading-5">
-          Reads <code className="font-mono">run_*.json</code> (written by{" "}
-          <code className="font-mono">devlens run</code>). <strong>Upload folder</strong> → pick{" "}
-          <code className="font-mono">.devlens/history</code> (on macOS press <kbd>⌘⇧.</kbd> in the picker to
-          reveal hidden dotfolders), or <strong>Upload files</strong> for individual JSONs. Read locally —
-          nothing uploaded.
+          Pick a repo to read <code className="font-mono">.devlens/history</code> (written by{" "}
+          <code className="font-mono">devlens run</code> in CI) directly from GitHub, or upload the
+          folder/files locally (macOS <kbd>⌘⇧.</kbd> reveals dotfolders). All client-side — nothing leaves
+          your browser.
         </p>
 
         {error ? <p className="text-faint text-xs">{error}</p> : null}

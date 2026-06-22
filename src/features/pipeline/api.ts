@@ -1,3 +1,5 @@
+import { analysisReportSchema, type AnalysisReport } from "@devlens/schema/analysis";
+import { devLensRunSchema, type DevLensRun } from "@devlens/schema/run";
 import type { GitHubPR, GitHubRepo } from "./types";
 
 const BASE = "https://api.github.com";
@@ -77,6 +79,56 @@ export async function listRepos(token: string): Promise<GitHubRepo[]> {
     language: r.language,
     stars: r.stargazers_count,
   }));
+}
+
+type RawContentEntry = { name: string; path: string; type: string };
+type RawContentFile = { content: string; encoding: string };
+
+/** Decode GitHub's base64 (with newlines) file content as UTF-8. */
+function decodeBase64(b64: string): string {
+  const bin = atob(b64.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/**
+ * Read a repo's `.devlens/history/` (written by `devlens run` / `analyze` in CI)
+ * via the GitHub contents API — the GitOps loop without a server. Returns parsed,
+ * schema-validated runs + the latest analysis. Empty if the folder doesn't exist.
+ */
+export async function fetchRepoHistory(
+  token: string,
+  fullName: string,
+): Promise<{ runs: DevLensRun[]; analysis: AnalysisReport | null }> {
+  let entries: RawContentEntry[];
+  try {
+    entries = await githubFetch<RawContentEntry[]>(`/repos/${fullName}/contents/.devlens/history`, token);
+  } catch (e) {
+    // No .devlens/history in the repo yet → empty, not an error.
+    if (e instanceof Error && e.message.includes("(404)")) return { runs: [], analysis: null };
+    throw e;
+  }
+
+  const files = entries.filter((e) => e.type === "file" && e.name.endsWith(".json"));
+  const runs: DevLensRun[] = [];
+  let analysis: AnalysisReport | null = null;
+  for (const f of files) {
+    const file = await githubFetch<RawContentFile>(`/repos/${fullName}/contents/${f.path}`, token);
+    try {
+      const json = JSON.parse(decodeBase64(file.content));
+      if (f.name === "analysis_latest.json") {
+        const p = analysisReportSchema.safeParse(json);
+        if (p.success) analysis = p.data;
+      } else if (f.name.startsWith("run_")) {
+        const p = devLensRunSchema.safeParse(json);
+        if (p.success) runs.push(p.data);
+      }
+    } catch {
+      // skip unparseable file
+    }
+  }
+  runs.sort((a, b) => a.ts.localeCompare(b.ts));
+  return { runs, analysis };
 }
 
 export async function listPullRequests(token: string, fullName: string): Promise<GitHubPR[]> {

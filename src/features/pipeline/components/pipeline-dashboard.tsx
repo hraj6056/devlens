@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Copy, ExternalLink, GitPullRequest, RefreshCw } from "lucide-react";
+import { ArrowRight, Check, Copy, ExternalLink, GitPullRequest, RefreshCw } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
@@ -9,7 +10,7 @@ import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useKeysStore } from "@/src/features/settings/store";
 import { useRepos, usePullRequests } from "../hooks/use-github";
-import { buildAuditWorkflow, buildLighthouseConfig } from "../workflow";
+import { buildDevLensWorkflow } from "../workflow";
 
 export function PipelineDashboard() {
   const hasToken = useKeysStore((s) => s.githubToken.trim().length > 0);
@@ -36,6 +37,23 @@ function Connected() {
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
+      <SectionPanel title="How the loop works" eyebrow="One pipeline, no backend">
+        <div className="text-muted flex flex-col gap-2 text-sm leading-6 sm:flex-row sm:items-center sm:gap-3">
+          <span className="text-ink font-medium">This workflow</span>
+          <ArrowRight className="text-faint hidden size-4 shrink-0 sm:block" />
+          <span>
+            runs the DevLens CLI in CI and commits{" "}
+            <code className="text-ink font-mono text-xs">.devlens/history</code> to your repo
+          </span>
+          <ArrowRight className="text-faint hidden size-4 shrink-0 sm:block" />
+          <span>
+            the <span className="text-ink font-medium">dashboard</span> reads that folder back over the GitHub
+            API — Architecture insights from <code className="text-ink font-mono text-xs">analyze</code>,
+            runtime metrics from <code className="text-ink font-mono text-xs">run</code>.
+          </span>
+        </div>
+      </SectionPanel>
+
       <SectionPanel title="Repository" eyebrow="Connected via GitHub">
         {repos.isLoading ? (
           <div className="skeleton h-10 w-full rounded-md" aria-hidden />
@@ -116,16 +134,22 @@ function Connected() {
   );
 }
 
+const CADENCE_LABEL: Record<"daily" | "weekly" | "on-push", string> = {
+  daily: "Daily (nightly)",
+  weekly: "Weekly (Mondays)",
+  "on-push": "On every push",
+};
+
 function WorkflowGenerator({ baseBranch }: { baseBranch: string }) {
-  const [urls, setUrls] = useState("");
-  const [formFactor, setFormFactor] = useState<"mobile" | "desktop">("mobile");
+  const [cadence, setCadence] = useState<"daily" | "weekly" | "on-push">("daily");
+  const [analyzeDir, setAnalyzeDir] = useState("./src");
+  const [runUrls, setRunUrls] = useState("");
   const [copied, setCopied] = useState(false);
 
   const yaml = useMemo(
-    () => buildAuditWorkflow({ urls: urls.split("\n"), formFactor, baseBranch }),
-    [urls, formFactor, baseBranch],
+    () => buildDevLensWorkflow({ cadence, analyzeDir, runUrls: runUrls.split("\n"), baseBranch }),
+    [cadence, analyzeDir, runUrls, baseBranch],
   );
-  const config = buildLighthouseConfig(formFactor);
 
   async function copy() {
     try {
@@ -138,49 +162,71 @@ function WorkflowGenerator({ baseBranch }: { baseBranch: string }) {
   }
 
   return (
-    <SectionPanel title="CI Workflow" eyebrow="Audit every PR — copy into your repo">
+    <SectionPanel title="Snapshot workflow" eyebrow="Generate · commit to .github/workflows/">
       <div className="space-y-4">
         <p className="text-muted text-sm leading-6">
-          Generate a GitHub Actions workflow that runs Lighthouse on each pull request (via
-          <span className="text-ink font-mono"> treosh/lighthouse-ci-action</span>) and uploads a public
-          report. Commit it to
-          <span className="text-ink font-mono"> .github/workflows/devlens-audit.yml</span>.
+          Runs <code className="text-ink font-mono text-xs">cli analyze</code> (always) and{" "}
+          <code className="text-ink font-mono text-xs">cli run</code> (if you add URLs), then commits{" "}
+          <code className="text-ink font-mono text-xs">.devlens/history/*.json</code> back. The dashboard repo
+          picker reads it — no DevLens server. Save as{" "}
+          <code className="text-ink font-mono text-xs">.github/workflows/devlens-snapshot.yml</code>.
         </p>
 
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_160px]">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label htmlFor="audit-urls" className="text-ink text-sm font-medium">
-              URLs to audit (one per line)
+            <label className="text-ink text-sm font-medium" htmlFor="cadence">
+              Cadence
             </label>
-            <Textarea
-              id="audit-urls"
-              value={urls}
-              onChange={(e) => setUrls(e.target.value)}
-              rows={3}
-              spellCheck={false}
-              placeholder={"https://your-preview-url.vercel.app\nhttps://your-preview-url.vercel.app/pricing"}
-              className="font-mono text-xs"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-ink text-sm font-medium" htmlFor="form-factor">
-              Form factor
-            </label>
-            <Select value={formFactor} onValueChange={(v) => setFormFactor(v as "mobile" | "desktop")}>
-              <SelectTrigger id="form-factor" className="h-10 w-full capitalize">
+            <Select value={cadence} onValueChange={(v) => setCadence(v as typeof cadence)}>
+              <SelectTrigger id="cadence" className="h-10 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="mobile">Mobile</SelectItem>
-                <SelectItem value="desktop">Desktop</SelectItem>
+                {(Object.keys(CADENCE_LABEL) as (keyof typeof CADENCE_LABEL)[]).map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {CADENCE_LABEL[c]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
+          <div className="space-y-1.5">
+            <label className="text-ink text-sm font-medium" htmlFor="analyze-dir">
+              Analyze directory
+            </label>
+            <Input
+              id="analyze-dir"
+              value={analyzeDir}
+              onChange={(e) => setAnalyzeDir(e.target.value)}
+              spellCheck={false}
+              placeholder="./src"
+              className="h-10 font-mono text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="run-urls" className="text-ink text-sm font-medium">
+            Runtime audit URLs <span className="text-faint font-normal">— optional, one per line</span>
+          </label>
+          <Textarea
+            id="run-urls"
+            value={runUrls}
+            onChange={(e) => setRunUrls(e.target.value)}
+            rows={2}
+            spellCheck={false}
+            placeholder={"https://your-app.vercel.app\nhttps://your-app.vercel.app/pricing"}
+            className="font-mono text-xs"
+          />
+          <p className="text-faint text-xs">
+            Leave blank for static analysis only (faster, no browser). Add deployed URLs to also capture
+            coverage / a11y / heap into the Automated-pipeline panel.
+          </p>
         </div>
 
         <div className="border-line min-w-0 overflow-hidden rounded-lg border">
           <div className="border-line bg-surface flex items-center justify-between border-b px-3 py-2">
-            <span className="text-faint font-mono text-[11px]">.github/workflows/devlens-audit.yml</span>
+            <span className="text-faint font-mono text-[11px]">.github/workflows/devlens-snapshot.yml</span>
             <button
               type="button"
               onClick={copy}
@@ -195,16 +241,12 @@ function WorkflowGenerator({ baseBranch }: { baseBranch: string }) {
           </pre>
         </div>
 
-        {config ? (
-          <div className="border-line min-w-0 overflow-hidden rounded-lg border">
-            <div className="border-line bg-surface border-b px-3 py-2">
-              <span className="text-faint font-mono text-[11px]">lighthouserc.json</span>
-            </div>
-            <pre className="min-w-0 overflow-x-auto bg-(--code-bg) p-4 font-mono text-xs leading-6 text-(--code-fg)">
-              <code>{config}</code>
-            </pre>
-          </div>
-        ) : null}
+        <p className="text-faint text-xs leading-5">
+          Prerequisite: a <code className="font-mono">cli</code> npm script wired to the DevLens CLI via{" "}
+          <code className="font-mono">tsx</code> (as in this monorepo) — the package bin is TypeScript, so
+          plain <code className="font-mono">node</code> can&apos;t run it yet. The{" "}
+          <code className="font-mono">contents: write</code> permission lets the bot commit the ledger back.
+        </p>
       </div>
     </SectionPanel>
   );

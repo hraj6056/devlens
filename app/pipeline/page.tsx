@@ -6,7 +6,8 @@ import { PipelineDashboard } from "@/src/features/pipeline/components/pipeline-d
 
 export const metadata: Metadata = {
   title: "GitHub Pipeline · DevLens",
-  description: "Connect a repo, see open PRs, and generate a Lighthouse CI workflow for every pull request.",
+  description:
+    "Connect a repo and generate the DevLens snapshot workflow — analyze + run commit .devlens/history, which the dashboard reads back.",
 };
 
 export default function PipelinePage() {

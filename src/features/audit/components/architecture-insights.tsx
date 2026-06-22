@@ -1,11 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Copy, FolderGit2, FolderUp, Upload } from "lucide-react";
+import { Check, Copy, FolderUp, GitBranch, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAnalysisIngest } from "@/src/features/history-sync/use-analysis-ingest";
+import { useRepoHistory, useRepos } from "@/src/features/pipeline/hooks/use-github";
+import { useKeysStore } from "@/src/features/settings/store";
 import type { AnalysisInsight } from "@devlens/schema/analysis";
 
 const KIND_LABEL: Record<AnalysisInsight["kind"], string> = {
@@ -76,24 +79,47 @@ function InsightCard({ insight }: { insight: AnalysisInsight }) {
 
 /** Studio /audit "Architecture" tab — hydrates devlens analyze output (.devlens/history). */
 export function ArchitectureInsights() {
-  const { report, error, busy, supported, ingest, ingestFiles } = useAnalysisIngest();
+  const { report: uploaded, error: uploadError, busy, ingestFiles } = useAnalysisIngest();
+  const hasToken = useKeysStore((s) => s.githubToken.trim().length > 0);
+  const repos = useRepos();
+  const [repo, setRepo] = useState<string | null>(null);
+  const history = useRepoHistory(repo);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const report = history.data?.analysis ?? uploaded;
+  const error = history.isError
+    ? history.error instanceof Error
+      ? history.error.message
+      : "Failed to read repo history"
+    : uploadError;
 
   return (
     <SectionPanel title="Architecture insights" eyebrow="devlens analyze · .devlens/history">
       <div className="space-y-4">
         <p className="text-muted text-sm leading-6">
-          Run <code className="font-mono text-xs">npx @devlens/cli analyze --dir ./src</code> in your repo,
-          then load its <code className="font-mono text-xs">.devlens/history</code> folder to see project-wide
-          thread-offload and code-splitting opportunities with copy-paste fixes.
+          Run <code className="font-mono text-xs">npx @devlens/cli analyze --dir ./src</code> in your repo (or
+          let the CI cron), then load <code className="font-mono text-xs">.devlens/history</code> from GitHub
+          or locally to see project-wide thread-offload + code-splitting fixes.
         </p>
+        {hasToken ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <GitBranch className="text-muted size-4" />
+            <Select value={repo ?? undefined} onValueChange={setRepo}>
+              <SelectTrigger className="h-9 w-full max-w-xs" aria-label="Repository">
+                <SelectValue placeholder={repos.isLoading ? "Loading repos…" : "Load from a GitHub repo…"} />
+              </SelectTrigger>
+              <SelectContent>
+                {(repos.data ?? []).map((r) => (
+                  <SelectItem key={r.id} value={r.fullName}>
+                    {r.fullName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {history.isFetching ? <span className="text-faint font-mono text-xs">reading…</span> : null}
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center gap-2">
-          {supported ? (
-            <Button onClick={ingest} disabled={busy} className="h-9">
-              <FolderGit2 className="size-4" />
-              {busy ? "Reading…" : "Load from .devlens/history"}
-            </Button>
-          ) : null}
           <input
             ref={(el) => el?.setAttribute("webkitdirectory", "")}
             type="file"
