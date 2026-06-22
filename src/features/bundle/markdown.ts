@@ -1,6 +1,6 @@
 import { agentPreamble } from "@/src/lib/report-export";
-import { formatBytes } from "./analyzer";
-import type { BundleReport } from "./types";
+import { formatBytes } from "@devlens/bundle";
+import type { BundleReport } from "@devlens/bundle";
 
 /** Serialize a bundle report to agent-usable Markdown. */
 export function bundleReportToMarkdown(report: BundleReport, fileName?: string): string {

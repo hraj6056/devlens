@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAuditStore } from "@/src/features/audit/store";
+import { usePersonaStore } from "@/src/features/settings/persona-store";
 import { ReportExport } from "@/src/lib/report-export";
 import { type ArchiveEntry, type ReportKind, useReportArchive } from "../archive";
 
@@ -120,10 +121,18 @@ function EntryCard({ entry }: { entry: ArchiveEntry }) {
 }
 
 export function ReportHistory() {
-  const entries = useReportArchive((s) => s.entries);
+  const allEntries = useReportArchive((s) => s.entries);
   const clear = useReportArchive((s) => s.clear);
+  const persona = usePersonaStore((s) => s.persona);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<ReportKind | "all">("all");
+
+  // Pulse only runs page-health checks — keep engineer artifacts (deps, css,
+  // runtime, security, code-review, architecture, memory…) out of their history.
+  const entries = useMemo(
+    () => (persona === "pulse" ? allEntries.filter((e) => e.kind === "audit") : allEntries),
+    [allEntries, persona],
+  );
 
   const kindsPresent = useMemo(
     () => Array.from(new Set(entries.map((e) => e.kind))) as ReportKind[],

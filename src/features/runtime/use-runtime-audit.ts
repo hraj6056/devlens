@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import type { RuntimeAuditPayload } from "./types";
+import type { RuntimeAuditPayload } from "@devlens/schema/runtime";
 
 /** Run the headless-Chrome runtime audit (a11y + coverage + heap) for a URL. */
 export function useRuntimeAudit() {

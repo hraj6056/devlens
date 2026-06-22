@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
-import { analyzeStats } from "./analyzer";
-import { statsSchema } from "./schema";
-import type { BundleWorkerRequest, BundleWorkerResponse } from "./types";
+import { analyzeStats } from "@devlens/bundle";
+import { statsSchema } from "@devlens/bundle";
+import type { BundleWorkerRequest, BundleWorkerResponse } from "@devlens/bundle";
 
 // Heavy work (parsing a possibly-multi-MB stats.json + analysis) runs here,
 // off the main thread, so the UI never blocks.

@@ -4,7 +4,7 @@
  */
 export function buildSystemDesignPrompt(description: string): string {
   return [
-    "ROLE: You are a staff frontend engineer producing a frontend system design for an interview-grade writeup. Target stack: Next.js 16 App Router, React 19, TypeScript.",
+    "ROLE: You are a staff frontend engineer producing a frontend system design focused on latency: data-fetching boundaries, caching (SWR / edge / service worker), prefetching, and batching to keep the main thread free. Target stack: Next.js 16 App Router, React 19, TypeScript.",
     "",
     `SYSTEM TO DESIGN: ${description}`,
     "",

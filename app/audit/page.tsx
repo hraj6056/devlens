@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/src/components/dashboard/app-shell";
 import { PageContainer } from "@/src/components/dashboard/page-container";
-import { AuditTabs } from "@/src/features/audit/components/audit-tabs";
+import { AuditSurface } from "@/src/features/audit/components/audit-surface";
 
 export const metadata: Metadata = {
   title: "Audit · DevLens",
@@ -12,7 +12,7 @@ export default function AuditPage() {
   return (
     <AppShell title="Audit" eyebrow="Run an audit">
       <PageContainer size="wide">
-        <AuditTabs />
+        <AuditSurface />
       </PageContainer>
     </AppShell>
   );

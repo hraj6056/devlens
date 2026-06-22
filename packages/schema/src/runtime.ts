@@ -1,0 +1,40 @@
+import { z } from "zod";
+
+/** Runtime-audit contracts (headless-Chrome a11y + coverage + heap). Shared by the
+ *  @devlens/core engine, the audit-runner route, the /audit UI, and @devlens/cli.
+ *  zod-first so the CLI can validate run files; types are inferred (single source). */
+
+export const axeImpactSchema = z.enum(["minor", "moderate", "serious", "critical"]).nullable();
+export type AxeImpact = z.infer<typeof axeImpactSchema>;
+
+export const axeViolationSchema = z.object({
+  id: z.string(),
+  impact: axeImpactSchema,
+  help: z.string(),
+  helpUrl: z.string(),
+  /** Number of DOM nodes affected. */
+  count: z.number(),
+  /** A few example offending selectors. */
+  selectors: z.array(z.string()),
+});
+export type AxeViolation = z.infer<typeof axeViolationSchema>;
+
+export const coverageFileSchema = z.object({
+  url: z.string(),
+  totalBytes: z.number(),
+  unusedBytes: z.number(),
+  unusedPct: z.number(),
+});
+export type CoverageFile = z.infer<typeof coverageFileSchema>;
+
+/** Ground-truth runtime audit from headless Chrome — a11y + real coverage + heap. */
+export const runtimeAuditPayloadSchema = z.object({
+  url: z.string(),
+  accessibility: z.object({ violations: z.array(axeViolationSchema), passes: z.number() }),
+  coverage: z.array(coverageFileSchema),
+  /** Total unused bytes across all coverage files. */
+  totalUnusedBytes: z.number(),
+  totalBytes: z.number(),
+  heap: z.object({ jsHeapUsed: z.number(), jsHeapTotal: z.number() }),
+});
+export type RuntimeAuditPayload = z.infer<typeof runtimeAuditPayloadSchema>;

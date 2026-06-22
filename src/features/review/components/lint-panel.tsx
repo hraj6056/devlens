@@ -2,7 +2,7 @@
 
 import { Check, Loader2, Zap } from "lucide-react";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
-import type { LintFinding, LintSeverity } from "../lint/schema";
+import type { LintFinding, LintSeverity } from "@devlens/schema/lint";
 
 const SEV_CLASS: Record<LintSeverity, string> = {
   error: "border-bad/30 bg-bad/10 text-bad",

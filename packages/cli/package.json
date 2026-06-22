@@ -1,0 +1,16 @@
+{
+  "name": "@devlens/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "devlens": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@devlens/bundle": "*",
+    "@devlens/core": "*",
+    "@devlens/lint": "*",
+    "@devlens/schema": "*",
+    "@oxc-parser/wasm": "^0.60.0"
+  }
+}

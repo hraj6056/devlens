@@ -56,7 +56,7 @@ export function ArchitectureGenerator() {
 
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
-      <SectionPanel title="Describe the feature" eyebrow="Feature → architecture plan">
+      <SectionPanel title="Describe the feature" eyebrow="Feature → dependency & code-splitting plan">
         <form onSubmit={handleSubmit} className="space-y-3">
           <label className="text-ink text-sm font-medium" htmlFor="feature-description">
             Describe the feature

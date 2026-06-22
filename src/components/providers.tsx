@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { useEffect, useState } from "react";
+import { PersonaPicker } from "@/src/components/dashboard/persona-picker";
 import { runStorageMigration } from "@/src/lib/storage-reset";
 
 /** One-time, version-gated purge of stale local data on a new release (keeps API keys). */
@@ -34,6 +35,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <StorageMigration />
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <PersonaPicker />
     </ThemeProvider>
   );
 }

@@ -49,6 +49,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  // Workspace packages ship raw TS (no build step); Next must transpile them.
+  // @devlens/core's puppeteer/chromium deps stay external (serverExternalPackages).
+  transpilePackages: ["@devlens/schema", "@devlens/core", "@devlens/lint", "@devlens/bundle"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
