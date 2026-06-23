@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-23T09:10:33.447Z",
+  "ts": "2026-06-23T14:00:49.016Z",
   "root": "./src",
-  "filesScanned": 137,
+  "filesScanned": 139,
   "insights": [
     {
       "id": "XR-01",
