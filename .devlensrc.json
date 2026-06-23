@@ -1,5 +1,7 @@
 {
   "maxEntryBundleLeaks": 0,
   "allowThreadBlockingCompute": false,
-  "maxLoadTimeMemoryBytes": 5242880
+  "maxLoadTimeMemoryBytes": 5242880,
+  "failOnRegression": true,
+  "regressionToleranceBytes": 10240
 }

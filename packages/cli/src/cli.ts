@@ -229,6 +229,27 @@ async function checkCommand(): Promise<void> {
     process.stderr.write("note: no runtime ledger — skipping memory invariant (run `devlens run <url>`).\n");
   }
 
+  // 4. Bundle-size regression ratchet — compare the latest run's total JS against the previous
+  // committed run. Catches the commit that grows the bundle, even if still under the ceiling.
+  if (config.failOnRegression) {
+    if (runFiles.length >= 2) {
+      const curr = parseRun(JSON.parse(await readFile(join(histDir, runFiles[runFiles.length - 1]), "utf8")));
+      const prev = parseRun(JSON.parse(await readFile(join(histDir, runFiles[runFiles.length - 2]), "utf8")));
+      const currBytes = curr.runtime?.totalBytes ?? 0;
+      const prevBytes = prev.runtime?.totalBytes ?? 0;
+      const delta = currBytes - prevBytes;
+      if (delta > config.regressionToleranceBytes) {
+        violations.push({
+          rule: "bundle-regression",
+          message: `total JS grew ${kb(delta)} vs the previous run (${kb(prevBytes)} → ${kb(currBytes)})`,
+          detail: `tolerance ${kb(config.regressionToleranceBytes)} · baseline ${prev.ts}`,
+        });
+      }
+    } else {
+      process.stderr.write("note: <2 runs in history — skipping regression ratchet (need a baseline).\n");
+    }
+  }
+
   const result = checkResultSchema.parse({
     schemaVersion: CHECK_SCHEMA_VERSION,
     ts: new Date().toISOString(),

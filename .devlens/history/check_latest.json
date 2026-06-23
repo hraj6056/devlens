@@ -1,11 +1,13 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-23T19:07:25.526Z",
+  "ts": "2026-06-23T19:22:29.924Z",
   "passed": true,
   "violations": [],
   "config": {
     "maxEntryBundleLeaks": 0,
     "allowThreadBlockingCompute": false,
-    "maxLoadTimeMemoryBytes": 5242880
+    "maxLoadTimeMemoryBytes": 5242880,
+    "failOnRegression": true,
+    "regressionToleranceBytes": 10240
   }
 }

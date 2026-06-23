@@ -8,6 +8,7 @@ const RULE_LABEL: Record<CheckResult["violations"][number]["rule"], string> = {
   "entry-bundle-leak": "Entry bundle leak",
   "thread-blocking-compute": "Thread-blocking compute",
   "memory-ceiling": "Memory ceiling",
+  "bundle-regression": "Bundle regression",
 };
 
 /**

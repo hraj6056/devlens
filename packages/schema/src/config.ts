@@ -21,6 +21,18 @@ export const devLensConfigSchema = z
       .int()
       .positive()
       .default(5 * 1024 * 1024),
+    /**
+     * Ratchet: fail when total downloaded JS grows vs the previous committed run, even if it
+     * sits under any absolute ceiling. Catches the commit that introduces the bloat. Off by
+     * default — needs ≥2 runs in .devlens/history to have a baseline.
+     */
+    failOnRegression: z.boolean().default(false),
+    /** Slack on the regression ratchet so minification/hash noise doesn't flap the gate. */
+    regressionToleranceBytes: z
+      .number()
+      .int()
+      .nonnegative()
+      .default(10 * 1024),
   })
   .strict();
 export type DevLensConfig = z.infer<typeof devLensConfigSchema>;
@@ -31,7 +43,7 @@ export const DEFAULT_DEVLENS_CONFIG: DevLensConfig = devLensConfigSchema.parse({
 export const CHECK_SCHEMA_VERSION = 1;
 
 export const checkViolationSchema = z.object({
-  rule: z.enum(["entry-bundle-leak", "thread-blocking-compute", "memory-ceiling"]),
+  rule: z.enum(["entry-bundle-leak", "thread-blocking-compute", "memory-ceiling", "bundle-regression"]),
   message: z.string(),
   detail: z.string().optional(),
 });
