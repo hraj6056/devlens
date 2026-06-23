@@ -1,12 +1,12 @@
 import type { CDPSession, Page } from "puppeteer-core";
 import { SourceMapConsumer } from "source-map-js";
 import type { MemoryHotspot } from "@devlens/schema/runtime";
+import { isFrameworkNoise, loadSourceMap, sanitizeSourcePath } from "./source-map";
 
 /** 32 KB sampling interval — detailed enough to attribute allocations without tanking CI. */
 const SAMPLING_INTERVAL = 32768;
 /** Ignore frames retaining less than this post-GC (framework eval noise). */
 const MIN_BYTES = 10 * 1024;
-const MAP_FETCH_TIMEOUT = 4000;
 
 type CallFrame = { functionName: string; url: string; lineNumber: number; columnNumber: number };
 export type SampleNode = { callFrame: CallFrame; selfSize: number; children?: SampleNode[] };
@@ -73,18 +73,16 @@ export async function mapProfileToHotspots(head: SampleNode | undefined): Promis
   const mapCache = new Map<string, unknown | null>();
   const hotspots: MemoryHotspot[] = [];
   for (const { frame, bytes } of top) {
-    if (!mapCache.has(frame.url)) mapCache.set(frame.url, await fetchSourceMap(frame.url));
+    if (!mapCache.has(frame.url)) mapCache.set(frame.url, await loadSourceMap(frame.url));
     const map = mapCache.get(frame.url);
     if (!map) continue;
     try {
       const consumer = new SourceMapConsumer(map as ConstructorParameters<typeof SourceMapConsumer>[0]);
       // CDP line/column are 0-indexed; source maps want a 1-indexed line, 0-indexed column.
       const pos = consumer.originalPositionFor({ line: frame.lineNumber + 1, column: frame.columnNumber });
-      if (!pos.source) continue;
-      // Skip webpack's own runtime/bootstrap pseudo-sources — real but not actionable.
-      if (/(^|\/)webpack\/(bootstrap|runtime)/.test(pos.source)) continue;
+      if (!pos.source || isFrameworkNoise(pos.source)) continue;
       hotspots.push({
-        file: pos.source,
+        file: sanitizeSourcePath(pos.source),
         line: pos.line ?? 0,
         column: pos.column ?? 0,
         functionName: frame.functionName || pos.name || "(anonymous)",
@@ -95,18 +93,4 @@ export async function mapProfileToHotspots(head: SampleNode | undefined): Promis
     }
   }
   return hotspots;
-}
-
-/** Fetch a chunk's sibling `.map` over HTTP (served only on the local CI source-maps build). */
-async function fetchSourceMap(chunkUrl: string): Promise<unknown | null> {
-  const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), MAP_FETCH_TIMEOUT);
-  try {
-    const res = await fetch(`${chunkUrl}.map`, { signal: ac.signal });
-    return res.ok ? await res.json() : null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
 }

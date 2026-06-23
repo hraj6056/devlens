@@ -8,6 +8,7 @@ import type {
 import { SourceMapConsumer } from "source-map-js";
 import { launchBrowser } from "./browser";
 import { startHeapSampling, stopHeapSampling } from "./memory-profiler";
+import { loadSourceMap, sanitizeSourcePath } from "./source-map";
 
 type Range = { start: number; end: number };
 type CoverageEntry = { url: string; text: string; ranges: Range[] };
@@ -46,21 +47,18 @@ async function resolveHotspot(
   offset: number,
 ): Promise<CoverageSource | null> {
   try {
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 4000);
-    let res: Response;
-    try {
-      res = await fetch(`${chunkUrl}.map`, { signal: ac.signal });
-    } finally {
-      clearTimeout(timer);
-    }
-    if (!res.ok) return null;
-    const map = await res.json();
+    const map = await loadSourceMap(chunkUrl);
+    if (!map) return null;
     const { line, column } = offsetToLineCol(text, offset);
-    const consumer = new SourceMapConsumer(map);
+    const consumer = new SourceMapConsumer(map as ConstructorParameters<typeof SourceMapConsumer>[0]);
     const pos = consumer.originalPositionFor({ line, column });
     if (!pos.source) return null;
-    return { file: pos.source, line: pos.line ?? 0, column: pos.column ?? 0, name: pos.name ?? null };
+    return {
+      file: sanitizeSourcePath(pos.source),
+      line: pos.line ?? 0,
+      column: pos.column ?? 0,
+      name: pos.name ?? null,
+    };
   } catch {
     return null;
   }
