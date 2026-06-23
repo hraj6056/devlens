@@ -13,6 +13,24 @@ import { ANALYSIS_SCHEMA_VERSION, analysisReportSchema } from "@devlens/schema/a
 import { RUN_SCHEMA_VERSION, devLensRunSchema, runFilename, type DevLensRun } from "@devlens/schema/run";
 import type { LintFinding } from "@devlens/schema/lint";
 import { analyzeProject } from "./analyze";
+import { traceClientBoundaries } from "./trace";
+
+async function traceCommand(deps: string[]): Promise<void> {
+  const results = await traceClientBoundaries(process.cwd(), deps.length ? deps : undefined);
+  if (results.length === 0) {
+    process.stdout.write("No traced heavy deps reach any route's client graph.\n");
+    return;
+  }
+  process.stdout.write("\nCLIENT BOUNDARY TRACE\n=====================\n");
+  for (const r of results) {
+    process.stdout.write(
+      `\n${r.dep}  →  ${r.route}${r.lazy ? "  [lazy: separate chunk]" : "  [entry bundle]"}\n` +
+        `  ${r.chain.join("\n  ↓ ")}\n` +
+        `  first "use client": ${r.firstClientBoundary ?? "(none — server-only path)"}\n`,
+    );
+  }
+  process.stdout.write(`\n=====================\n${results.length} chain(s).\n`);
+}
 
 async function runCommand(url: string): Promise<void> {
   process.stderr.write(`Running headless audit on ${url}…\n`);
@@ -134,6 +152,10 @@ async function main(argv: string[]): Promise<void> {
     await gateCommand(rest);
     return;
   }
+  if (cmd === "trace") {
+    await traceCommand(rest);
+    return;
+  }
   if (cmd === "assert" && rest[0]) {
     const bi = rest.indexOf("--budget");
     const budget = bi >= 0 ? Number(rest[bi + 1]) : NaN;
@@ -150,7 +172,8 @@ async function main(argv: string[]): Promise<void> {
       "  devlens run <url>                           headless audit → .devlens/history/\n" +
       "  devlens gate <file...>                      oxc perf lints; exits 1 on errors\n" +
       "  devlens assert <stats.json> --budget <KB>   initial-JS budget gate; exits 1 if over\n" +
-      "  devlens analyze --dir <dir>                 project AST analysis → .devlens/history/analysis_latest.json\n",
+      "  devlens analyze --dir <dir>                 project AST analysis → .devlens/history/analysis_latest.json\n" +
+      '  devlens trace [dep...]                      trace heavy deps from routes to their first "use client" boundary\n',
   );
 }
 

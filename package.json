@@ -22,7 +22,8 @@
     "cli:assert": "tsx packages/cli/src/cli.ts assert",
     "cli:analyze": "tsx packages/cli/src/cli.ts analyze --dir ./src",
     "knip": "knip",
-    "scan": "osv-scanner --lockfile=package-lock.json --config=osv-scanner.config.toml"
+    "scan": "osv-scanner --lockfile=package-lock.json --config=osv-scanner.config.toml",
+    "cli:trace": "tsx packages/cli/src/cli.ts trace"
   },
   "overrides": {
     "postcss": "8.5.15"
