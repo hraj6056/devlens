@@ -42,13 +42,14 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
-      # --force skips Vercel's build cache → a clean build every push (no stale
-      # .next/cache artifacts). The resulting deployment has content-hashed assets
-      # and repoints the production alias, so the CDN serves the fresh build.
+      # VERCEL_FORCE_NO_BUILD_CACHE=1 skips Vercel's build cache → a clean build every
+      # push (no stale .next/cache artifacts). The resulting deployment has content-
+      # hashed assets and repoints the production alias, so the CDN serves the fresh build.
       - name: Build (fresh, no build cache)
-        run: vercel build --prod --force --token="$VERCEL_TOKEN"
+        run: vercel build --prod --token="$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_FORCE_NO_BUILD_CACHE: "1"
 
       - name: Deploy prebuilt to production
         run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"

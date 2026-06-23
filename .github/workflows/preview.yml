@@ -40,9 +40,10 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
       - name: Build preview (no build cache)
-        run: vercel build --force --token="$VERCEL_TOKEN"
+        run: vercel build --token="$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_FORCE_NO_BUILD_CACHE: "1"
 
       - name: Deploy preview
         id: deploy
