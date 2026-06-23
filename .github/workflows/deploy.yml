@@ -1,0 +1,56 @@
+name: Deploy to Vercel (Production)
+
+# Controlled production deploys via the Vercel CLI instead of Vercel's git
+# auto-deploy. A clean `vercel build` per push avoids stale edge-cached artifacts
+# (the cause of prod serving an older build than main). Auto-deploy is turned off
+# in vercel.json so this workflow is the single source of production deploys.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# One production deploy at a time; newer pushes supersede in-flight ones.
+concurrency:
+  group: vercel-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # Skip the nightly bot's data-only snapshot commits (they commit with [skip ci]).
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    env:
+      # Project identifiers (not secret — usable only with VERCEL_TOKEN).
+      VERCEL_ORG_ID: team_bA2j0bSYOkeX7wbHvM6lZg9t
+      VERCEL_PROJECT_ID: prj_uk4dFIMBnL7qcgfOVg75MftEag7m
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel project settings (production)
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      # --force skips Vercel's build cache → a clean build every push (no stale
+      # .next/cache artifacts). The resulting deployment has content-hashed assets
+      # and repoints the production alias, so the CDN serves the fresh build.
+      - name: Build (fresh, no build cache)
+        run: vercel build --prod --force --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy prebuilt to production
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
