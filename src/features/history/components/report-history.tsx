@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAuditStore } from "@/src/features/audit/store";
-import { usePersonaStore } from "@/src/features/settings/persona-store";
+import { usePersona } from "@/src/features/settings/persona-store";
 import { ReportExport } from "@/src/lib/report-export";
 import { type ArchiveEntry, type ReportKind, useReportArchive } from "../archive";
 
@@ -123,7 +123,7 @@ function EntryCard({ entry }: { entry: ArchiveEntry }) {
 export function ReportHistory() {
   const allEntries = useReportArchive((s) => s.entries);
   const clear = useReportArchive((s) => s.clear);
-  const persona = usePersonaStore((s) => s.persona);
+  const persona = usePersona(); // hydration-safe — see usePersona
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<ReportKind | "all">("all");
 

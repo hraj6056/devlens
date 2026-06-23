@@ -2,7 +2,7 @@
 
 import { Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { usePersonaStore } from "@/src/features/settings/persona-store";
+import { usePersona, usePersonaStore } from "@/src/features/settings/persona-store";
 
 /**
  * Guards engineer-only routes. In the Pulse persona (where these are hidden from
@@ -10,7 +10,7 @@ import { usePersonaStore } from "@/src/features/settings/persona-store";
  * show a clean switch prompt. Engineer persona renders the tool.
  */
 export function EngineerOnly({ children }: Readonly<{ children: React.ReactNode }>) {
-  const persona = usePersonaStore((s) => s.persona);
+  const persona = usePersona(); // hydration-safe — raw store would trip #418 (see usePersona)
   const setPersona = usePersonaStore((s) => s.setPersona);
 
   if (persona === "pulse") {

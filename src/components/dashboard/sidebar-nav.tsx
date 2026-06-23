@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { usePersonaStore } from "@/src/features/settings/persona-store";
+import { usePersona } from "@/src/features/settings/persona-store";
 import {
   Boxes,
   Code2,
@@ -55,7 +55,9 @@ function isActive(href: string, pathname: string): boolean {
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const persona = usePersonaStore((s) => s.persona);
+  // Hydration-safe persona (see usePersona) — avoids app-wide React #418 for users
+  // who persisted "pulse"; the mismatch otherwise regenerated the tree.
+  const persona = usePersona();
   // Pulse sees a lean nav (no deep-engineering tools); engineer sees everything.
   const visible = persona === "pulse" ? NAV.filter((item) => item.operator) : NAV;
 

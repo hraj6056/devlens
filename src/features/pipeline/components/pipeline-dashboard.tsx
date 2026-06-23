@@ -9,12 +9,21 @@ import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useKeysStore } from "@/src/features/settings/store";
+import { useHydrated } from "@/src/lib/use-hydrated";
 import { useRepos, usePullRequests } from "../hooks/use-github";
 import { buildDevLensWorkflow } from "../workflow";
 
 export function PipelineDashboard() {
-  const hasToken = useKeysStore((s) => s.githubToken.trim().length > 0);
+  // Gate on hydration: the persisted token is absent in server HTML. Reading it on
+  // the first client render flips KeysRequired→Connected and trips React #418 — the
+  // tree gets regenerated, which is the "Cadence select flickers / won't change" bug.
+  const hydrated = useHydrated();
+  const tokenPresent = useKeysStore((s) => s.githubToken.trim().length > 0);
+  const hasToken = hydrated && tokenPresent;
 
+  if (!hydrated) {
+    return <div className="min-w-0" aria-hidden />;
+  }
   if (!hasToken) {
     return (
       <div className="min-w-0">
