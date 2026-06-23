@@ -19,11 +19,23 @@ export const axeViolationSchema = z.object({
 });
 export type AxeViolation = z.infer<typeof axeViolationSchema>;
 
+/** Original-source location of the largest unused block in a chunk, resolved via
+ *  the chunk's source map (only present when maps are available — local CI build). */
+export const coverageSourceSchema = z.object({
+  file: z.string(),
+  line: z.number(),
+  column: z.number(),
+  name: z.string().nullable(),
+});
+export type CoverageSource = z.infer<typeof coverageSourceSchema>;
+
 export const coverageFileSchema = z.object({
   url: z.string(),
   totalBytes: z.number(),
   unusedBytes: z.number(),
   unusedPct: z.number(),
+  /** Where the biggest unused span maps back to in source, if a source map resolved. */
+  source: coverageSourceSchema.nullable().optional(),
 });
 export type CoverageFile = z.infer<typeof coverageFileSchema>;
 

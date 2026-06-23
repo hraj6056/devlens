@@ -24,17 +24,36 @@ jobs:
       - name: Install deps
         run: npm ci
 
+      # Build WITH client source maps (CI-only flag) so the audit can map unused JS
+      # back to source. Webpack (not the default Turbopack) reliably emits sibling
+      # `chunk.js.map` files served at `chunk.js.map` — Turbopack barely emits client
+      # sidecar maps in 16.2.9. This build is the audit's, NOT the deploy (Vercel stays
+      # Turbopack); bundler output differs slightly but source attribution is faithful.
+      # The .map files stay in the runner — never deployed.
+      - name: Build with source maps (webpack)
+        env:
+          DEVLENS_SOURCEMAPS: "1"
+        run: npx next build --webpack
+
       # Static AST crawl → analysis_latest.json (Architecture insights). No browser.
       - name: Run architectural analysis
         run: npm run cli:analyze
 
-      # Headless audit of the deployed app → run_*.json (Automated-pipeline panel:
-      # a11y / unused JS / heap). puppeteer-core uses the runner's preinstalled Chrome
-      # via PUPPETEER_EXECUTABLE_PATH (honored by packages/core/src/browser.ts).
-      - name: Run runtime performance audit
+      # Serve the local build and audit localhost → run_*.json (a11y / unused JS / heap,
+      # now with source-mapped hotspots). Server + audit share one step so the background
+      # `next start` survives. Chunk hashes match the local .map files exactly.
+      - name: Serve + runtime audit
         env:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
-        run: npm run cli:run -- https://devlens-gamma.vercel.app
+        run: |
+          npm run start &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000 >/dev/null && break
+            sleep 1
+          done
+          npm run cli:run -- http://localhost:3000
+          kill $SERVER_PID 2>/dev/null || true
 
       - name: Commit ledger update (if changed)
         run: |

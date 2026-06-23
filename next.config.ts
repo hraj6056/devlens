@@ -49,6 +49,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  // Emit client source maps ONLY when DEVLENS_SOURCEMAPS=1 (set in the CI audit job).
+  // Never on Vercel deploys → minified source is never published. Lets `devlens run`
+  // map unused-JS chunks back to source against the local build's sibling .map files.
+  productionBrowserSourceMaps: process.env.DEVLENS_SOURCEMAPS === "1",
   // Workspace packages ship raw TS (no build step); Next must transpile them.
   // @devlens/core's puppeteer/chromium deps stay external (serverExternalPackages).
   transpilePackages: ["@devlens/schema", "@devlens/core", "@devlens/lint", "@devlens/bundle"],

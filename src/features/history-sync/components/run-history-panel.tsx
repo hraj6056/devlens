@@ -13,6 +13,13 @@ import { useRunIngest } from "../use-run-ingest";
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 const mb = (b: number) => `${Math.round(b / 1024 / 1024)} MB`;
 
+/** Strip the bundler scheme (turbopack:///, webpack://…) + leading ./ noise. */
+const prettySource = (file: string) =>
+  file
+    .replace(/^[a-z-]+:\/\/[^/]*\//i, "")
+    .replace(/^\[project\]\//, "")
+    .replace(/^\.\//, "");
+
 /** Studio CI panel: load .devlens/history straight from a GitHub repo (the cron's
  *  output) via the contents API, or upload locally. Runtime data (coverage/a11y/heap). */
 export function RunHistoryPanel() {
@@ -113,6 +120,30 @@ export function RunHistoryPanel() {
                 </div>
               ))}
             </div>
+            {(() => {
+              const hotspots = latest.runtime.coverage.filter((c) => c.source).slice(0, 6);
+              return hotspots.length ? (
+                <div className="space-y-1">
+                  <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
+                    Unused-JS hotspots → source
+                  </p>
+                  <ul className="divide-line-soft divide-y">
+                    {hotspots.map((c) => (
+                      <li key={c.url} className="flex items-center justify-between gap-3 py-1.5 text-xs">
+                        <span className="text-ink min-w-0 truncate font-mono">
+                          {prettySource(c.source!.file)}:{c.source!.line}
+                          {c.source!.name ? <span className="text-faint"> · {c.source!.name}</span> : null}
+                        </span>
+                        <span className="text-muted shrink-0 font-mono tabular-nums">
+                          {kb(c.unusedBytes)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null;
+            })()}
+
             {runs.length > 1 ? (
               <div className="space-y-1">
                 <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
