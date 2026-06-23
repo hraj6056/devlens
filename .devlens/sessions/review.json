@@ -1,0 +1,11 @@
+{
+  "targetUrl": "http://localhost:3000/review",
+  "iterations": 8,
+  "settleMs": 150,
+  "steps": [
+    { "action": "click", "selector": "::-p-text(Load sample)" },
+    { "action": "waitFor", "selector": ".cm-editor" },
+    { "action": "click", "selector": "::-p-text(Add file)" },
+    { "action": "wait", "ms": 150 }
+  ]
+}

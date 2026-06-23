@@ -41,5 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 # DevLens GitOps ledger: ignore local runtime state, but TRACK history (repo-DB)
+# and session fixtures (declarative leak-profiling flows, checked in like CI config).
 .devlens/*
 !.devlens/history/
+!.devlens/sessions/
