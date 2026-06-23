@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "ts": "2026-06-23T09:10:46.144Z",
+  "url": "http://localhost:3000",
+  "runtime": {
+    "url": "http://localhost:3000",
+    "accessibility": {
+      "violations": [],
+      "passes": 19
+    },
+    "coverage": [
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3794-a6b08b49a6403eb7.js",
+        "totalBytes": 222805,
+        "unusedBytes": 136026,
+        "unusedPct": 61.1,
+        "source": {
+          "file": "webpack://_N_E/src/client/components/segment-cache/cache.ts",
+          "line": 1554,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/4bd1b696-c20fe4d52b16ca5c.js",
+        "totalBytes": 199924,
+        "unusedBytes": 134488,
+        "unusedPct": 67.3,
+        "source": {
+          "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "line": 15389,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1205-230b3bd65bf5a687.js",
+        "totalBytes": 119834,
+        "unusedBytes": 109711,
+        "unusedPct": 91.6,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@base-ui/react/esm/select/root/SelectRoot.js",
+          "line": 41,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/434-51f4b30999ba348e.js",
+        "totalBytes": 40547,
+        "unusedBytes": 32109,
+        "unusedPct": 79.2,
+        "source": {
+          "file": "webpack://_N_E/node_modules/zod/v4/core/schemas.js",
+          "line": 975,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8230-7608b8a59a4404be.js",
+        "totalBytes": 33856,
+        "unusedBytes": 25646,
+        "unusedPct": 75.8,
+        "source": {
+          "file": "webpack://_N_E/node_modules/zod/v4/core/to-json-schema.js",
+          "line": 10,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/page-d8812b08b6541471.js",
+        "totalBytes": 32688,
+        "unusedBytes": 23017,
+        "unusedPct": 70.4,
+        "source": {
+          "file": "webpack://_N_E/src/features/history-sync/components/run-history-panel.tsx",
+          "line": 25,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/layout-ddc2227033a3b72c.js",
+        "totalBytes": 26859,
+        "unusedBytes": 19231,
+        "unusedPct": 71.6,
+        "source": {
+          "file": "webpack://_N_E/node_modules/next/font/local/target.css",
+          "line": 2,
+          "column": 76,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8008-efc7ffeca3ca6a49.js",
+        "totalBytes": 16003,
+        "unusedBytes": 12762,
+        "unusedPct": 79.7,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@base-ui/react/esm/floating-ui-react/utils/composite.js",
+          "line": 5,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/9111-88d005e77b216b9d.js",
+        "totalBytes": 51514,
+        "unusedBytes": 12164,
+        "unusedPct": 23.6,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs",
+          "line": 75,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/css/8580f20fe93090c0.css",
+        "totalBytes": 59239,
+        "unusedBytes": 10127,
+        "unusedPct": 17.1
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3747-665566114f62be30.js",
+        "totalBytes": 8332,
+        "unusedBytes": 5954,
+        "unusedPct": 71.5,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@tanstack/query-core/build/modern/utils.js",
+          "line": 139,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/webpack-39aca8de18c91ee8.js",
+        "totalBytes": 6452,
+        "unusedBytes": 4437,
+        "unusedPct": 68.8,
+        "source": {
+          "file": "webpack://_N_E/webpack/runtime/get javascript chunk filename",
+          "line": 2,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/4122-1085387866d2d9b7.js",
+        "totalBytes": 8469,
+        "unusedBytes": 3148,
+        "unusedPct": 37.2,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@base-ui/react/esm/internals/labelable-provider/useLabelableId.js",
+          "line": 11,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8822-d5bfe979f55a13b4.js",
+        "totalBytes": 10960,
+        "unusedBytes": 2253,
+        "unusedPct": 20.6,
+        "source": {
+          "file": "webpack://_N_E/src/components/dashboard/mobile-nav.tsx",
+          "line": 34,
+          "column": 7,
+          "name": "open"
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1479-7d1b1ce609294f27.js",
+        "totalBytes": 8023,
+        "unusedBytes": 2197,
+        "unusedPct": 27.4,
+        "source": {
+          "file": "webpack://_N_E/node_modules/next-themes/dist/index.mjs",
+          "line": 1,
+          "column": 43,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 527,
+        "unusedBytes": 75,
+        "unusedPct": 14.2
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/main-app-47b163cb448bf88a.js",
+        "totalBytes": 583,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 43,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 4473,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 807,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      }
+    ],
+    "totalUnusedBytes": 533345,
+    "totalBytes": 851938,
+    "heap": {
+      "jsHeapUsed": 11625356,
+      "jsHeapTotal": 21327872
+    }
+  }
+}
