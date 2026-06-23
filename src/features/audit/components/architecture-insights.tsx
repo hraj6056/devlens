@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Check, Copy, FolderUp, GitBranch, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAnalysisIngest } from "@/src/features/history-sync/use-analysis-ingest";
@@ -105,18 +105,19 @@ export function ArchitectureInsights() {
         {hasToken ? (
           <div className="flex flex-wrap items-center gap-3">
             <GitBranch className="text-muted size-4" />
-            <Select value={repo ?? undefined} onValueChange={setRepo}>
-              <SelectTrigger className="h-9 w-full max-w-xs" aria-label="Repository">
-                <SelectValue placeholder={repos.isLoading ? "Loading repos…" : "Load from a GitHub repo…"} />
-              </SelectTrigger>
-              <SelectContent>
-                {(repos.data ?? []).map((r) => (
-                  <SelectItem key={r.id} value={r.fullName}>
-                    {r.fullName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <NativeSelect
+              aria-label="Repository"
+              className="h-9 w-full max-w-xs"
+              value={repo ?? ""}
+              onValueChange={setRepo}
+              placeholder={repos.isLoading ? "Loading repos…" : "Load from a GitHub repo…"}
+            >
+              {(repos.data ?? []).map((r) => (
+                <option key={r.id} value={r.fullName}>
+                  {r.fullName}
+                </option>
+              ))}
+            </NativeSelect>
             {history.isFetching ? <span className="text-faint font-mono text-xs">reading…</span> : null}
           </div>
         ) : null}

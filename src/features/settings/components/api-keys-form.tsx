@@ -5,6 +5,7 @@ import { Eye, EyeOff, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
+import { useHydrated } from "@/src/lib/use-hydrated";
 import { useKeysStore } from "../store";
 
 type Field = {
@@ -41,7 +42,12 @@ export function ApiKeysForm() {
   const githubToken = useKeysStore((s) => s.githubToken);
   const setKeys = useKeysStore((s) => s.setKeys);
   const clearKeys = useKeysStore((s) => s.clearKeys);
-  const values = { pagespeedKey, geminiKey, githubToken };
+  // Persisted values are absent from server HTML — show empty (server default) until
+  // hydrated so the controlled inputs don't diverge and trip React #418 on /settings.
+  const hydrated = useHydrated();
+  const values = hydrated
+    ? { pagespeedKey, geminiKey, githubToken }
+    : { pagespeedKey: "", geminiKey: "", githubToken: "" };
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
 
   return (

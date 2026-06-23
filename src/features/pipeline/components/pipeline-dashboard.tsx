@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, Copy, ExternalLink, GitPullRequest, RefreshCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
@@ -64,18 +64,19 @@ function Connected() {
           <ErrorRow message={repos.error instanceof Error ? repos.error.message : "Failed to load repos"} />
         ) : (
           <div className="flex flex-wrap items-center gap-3">
-            <Select value={selected ?? undefined} onValueChange={setSelected}>
-              <SelectTrigger className="h-10 w-full max-w-md" aria-label="Repository">
-                <SelectValue placeholder="Select a repository…" />
-              </SelectTrigger>
-              <SelectContent>
-                {repos.data?.map((repo) => (
-                  <SelectItem key={repo.id} value={repo.fullName}>
-                    {repo.fullName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <NativeSelect
+              aria-label="Repository"
+              className="w-full max-w-md"
+              value={selected ?? ""}
+              onValueChange={setSelected}
+              placeholder="Select a repository…"
+            >
+              {repos.data?.map((repo) => (
+                <option key={repo.id} value={repo.fullName}>
+                  {repo.fullName}
+                </option>
+              ))}
+            </NativeSelect>
             {selectedRepo ? (
               <div className="text-faint flex items-center gap-2 font-mono text-xs">
                 <StatusPill tone={selectedRepo.private ? "warn" : "good"}>
@@ -180,18 +181,18 @@ function WorkflowGenerator({ baseBranch }: { baseBranch: string }) {
             <label className="text-ink text-sm font-medium" htmlFor="cadence">
               Cadence
             </label>
-            <Select value={cadence} onValueChange={(v) => setCadence(v as typeof cadence)}>
-              <SelectTrigger id="cadence" className="h-10 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(CADENCE_LABEL) as (keyof typeof CADENCE_LABEL)[]).map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {CADENCE_LABEL[c]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <NativeSelect
+              id="cadence"
+              className="w-full"
+              value={cadence}
+              onValueChange={(v) => setCadence(v as typeof cadence)}
+            >
+              {(Object.keys(CADENCE_LABEL) as (keyof typeof CADENCE_LABEL)[]).map((c) => (
+                <option key={c} value={c}>
+                  {CADENCE_LABEL[c]}
+                </option>
+              ))}
+            </NativeSelect>
           </div>
           <div className="space-y-1.5">
             <label className="text-ink text-sm font-medium" htmlFor="analyze-dir">

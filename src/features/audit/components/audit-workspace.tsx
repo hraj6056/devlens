@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { MetricRing } from "@/src/components/dashboard/metric-ring";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
@@ -139,19 +139,15 @@ export function AuditWorkspace() {
               placeholder="https://example.com"
             />
             <div className="flex items-center gap-2">
-              <Select value={strategy} onValueChange={(value) => setStrategy(value as AuditStrategy)}>
-                <SelectTrigger
-                  aria-label="Strategy"
-                  className="h-10 w-auto shrink-0 capitalize"
-                  data-size="default"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="mobile">Mobile</SelectItem>
-                  <SelectItem value="desktop">Desktop</SelectItem>
-                </SelectContent>
-              </Select>
+              <NativeSelect
+                aria-label="Strategy"
+                className="w-auto shrink-0 capitalize"
+                value={strategy}
+                onValueChange={(value) => setStrategy(value as AuditStrategy)}
+              >
+                <option value="mobile">Mobile</option>
+                <option value="desktop">Desktop</option>
+              </NativeSelect>
               <Button type="submit" disabled={audit.isPending || !urlValid} className="h-10 flex-1">
                 {audit.isPending ? "Running Lighthouse…" : "Run audit"}
               </Button>
