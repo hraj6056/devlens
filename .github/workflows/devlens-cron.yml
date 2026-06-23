@@ -55,6 +55,13 @@ jobs:
           npm run cli:run -- http://localhost:3000
           kill $SERVER_PID 2>/dev/null || true
 
+      # Gate the fresh ledgers against .devlensrc.json → check_latest.json. Don't abort the
+      # job here: we still want to commit the verdict (so the dashboard banner reflects it)
+      # before failing. Capture the result and enforce it in the final step.
+      - name: Architecture invariant gate (devlens check)
+        id: devlens_check
+        run: npm run cli:check || echo "failed=1" >> "$GITHUB_OUTPUT"
+
       - name: Commit ledger update (if changed)
         run: |
           git config user.name "devlens-bot"
@@ -66,3 +73,9 @@ jobs:
             git commit -m "chore: nightly DevLens snapshot [skip ci]"
             git push origin HEAD:main
           fi
+
+      - name: Enforce invariant gate
+        if: steps.devlens_check.outputs.failed == '1'
+        run: |
+          echo "::error::DevLens architecture invariants breached — see check_latest.json"
+          exit 1

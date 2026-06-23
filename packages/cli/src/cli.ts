@@ -3,14 +3,29 @@
 //   devlens run <url>        headless audit (coverage + a11y + heap) → .devlens/history/
 //   devlens gate <file...>   run the shared oxc lint rules; non-zero exit on errors
 // Run via tsx (extensionless TS, like the bundler): `npm run cli -- <cmd>`.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseSync } from "@oxc-parser/wasm";
 import { analyzeStats, statsSchema } from "@devlens/bundle";
 import { runRuntimeAudit } from "@devlens/core";
 import { runLintRules } from "@devlens/lint";
 import { ANALYSIS_SCHEMA_VERSION, analysisReportSchema } from "@devlens/schema/analysis";
-import { RUN_SCHEMA_VERSION, devLensRunSchema, runFilename, type DevLensRun } from "@devlens/schema/run";
+import {
+  CHECK_SCHEMA_VERSION,
+  checkResultSchema,
+  DEFAULT_DEVLENS_CONFIG,
+  devLensConfigSchema,
+  DEVLENSRC_FILENAME,
+  type CheckViolation,
+  type DevLensConfig,
+} from "@devlens/schema/config";
+import {
+  RUN_SCHEMA_VERSION,
+  devLensRunSchema,
+  parseRun,
+  runFilename,
+  type DevLensRun,
+} from "@devlens/schema/run";
 import type { LintFinding } from "@devlens/schema/lint";
 import { analyzeProject } from "./analyze";
 import { traceClientBoundaries } from "./trace";
@@ -80,6 +95,7 @@ async function gateCommand(files: string[]): Promise<void> {
 }
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
+const mb = (b: number) => `${(b / 1024 / 1024).toFixed(2)} MB`;
 
 async function assertCommand(statsPath: string, budgetKb: number): Promise<void> {
   const raw = await readFile(statsPath, "utf8");
@@ -139,6 +155,100 @@ async function analyzeCommand(dir: string): Promise<void> {
   );
 }
 
+/** Load `.devlensrc.json` (strict-validated) or fall back to defaults. Throws on a malformed file. */
+async function loadConfig(root: string): Promise<DevLensConfig> {
+  try {
+    const raw = await readFile(join(root, DEVLENSRC_FILENAME), "utf8");
+    return devLensConfigSchema.parse(JSON.parse(raw));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return DEFAULT_DEVLENS_CONFIG;
+    throw err; // bad JSON / unknown key / wrong type → surface, don't silently pass
+  }
+}
+
+/**
+ * `devlens check` — architecture-invariant gate. Reads the latest static (analysis_latest)
+ * and runtime (run_*) ledgers, evaluates them against `.devlensrc.json`, writes a structured
+ * verdict to check_latest.json (for the dashboard banner), and exits 1 on any breach. This is
+ * the "freeze the line" command: a leaked heavy dep or blocking compute loop fails the build.
+ */
+async function checkCommand(): Promise<void> {
+  const root = process.cwd();
+  const histDir = join(root, ".devlens", "history");
+  const config = await loadConfig(root);
+
+  let analysis;
+  try {
+    analysis = analysisReportSchema.parse(
+      JSON.parse(await readFile(join(histDir, "analysis_latest.json"), "utf8")),
+    );
+  } catch {
+    process.stderr.write("error: no analysis ledger. Run `devlens analyze --dir ./src` first.\n");
+    process.exitCode = 1;
+    return;
+  }
+
+  const violations: CheckViolation[] = [];
+
+  // 1. Static entry-bundle leaks — heavy deps that ride the route's synchronous entry graph.
+  const leaks = (analysis.clientBoundaries ?? []).filter((b) => !b.lazy);
+  if (leaks.length > config.maxEntryBundleLeaks) {
+    for (const l of leaks) {
+      violations.push({
+        rule: "entry-bundle-leak",
+        message: `heavy dep "${l.dep}" is in the static entry graph for ${l.route}`,
+        detail: l.chain.join(" → "),
+      });
+    }
+  }
+
+  // 2. Main-thread blocking compute — every thread-offload insight, unless explicitly allowed.
+  if (!config.allowThreadBlockingCompute) {
+    for (const i of analysis.insights.filter((i) => i.kind === "thread-offload")) {
+      violations.push({
+        rule: "thread-blocking-compute",
+        message: `${i.symbol ?? "compute"} at ${i.file}:${i.line}`,
+        detail: i.message,
+      });
+    }
+  }
+
+  // 3. Load-time memory ceiling — aggregate heap retention from the most recent runtime ledger.
+  const runFiles = (await readdir(histDir).catch(() => [])).filter((f) => f.startsWith("run_")).sort();
+  const latestRun = runFiles.at(-1);
+  if (latestRun) {
+    const run = parseRun(JSON.parse(await readFile(join(histDir, latestRun), "utf8")));
+    const memBytes = (run.runtime?.memoryHotspots ?? []).reduce((acc, h) => acc + h.bytes, 0);
+    if (memBytes > config.maxLoadTimeMemoryBytes) {
+      violations.push({
+        rule: "memory-ceiling",
+        message: `load-time heap retention ${mb(memBytes)} exceeds ceiling ${mb(config.maxLoadTimeMemoryBytes)}`,
+      });
+    }
+  } else {
+    process.stderr.write("note: no runtime ledger — skipping memory invariant (run `devlens run <url>`).\n");
+  }
+
+  const result = checkResultSchema.parse({
+    schemaVersion: CHECK_SCHEMA_VERSION,
+    ts: new Date().toISOString(),
+    passed: violations.length === 0,
+    violations,
+    config,
+  });
+  await mkdir(histDir, { recursive: true });
+  await writeFile(join(histDir, "check_latest.json"), `${JSON.stringify(result, null, 2)}\n`);
+
+  if (violations.length > 0) {
+    process.stdout.write("\n🛑 DevLens architecture assertion FAILED:\n");
+    for (const v of violations) process.stdout.write(`  - [${v.rule}] ${v.message}\n`);
+    process.stdout.write(`\nFound ${violations.length} regression(s). Failing build.\n`);
+    process.exitCode = 1;
+    return;
+  }
+  process.stdout.write("✅ DevLens architectural invariants passed — clear to merge.\n");
+}
+
 async function main(argv: string[]): Promise<void> {
   const [cmd, ...rest] = argv;
   if (cmd === "run" && rest[0]) {
@@ -159,6 +269,10 @@ async function main(argv: string[]): Promise<void> {
     await traceCommand(rest);
     return;
   }
+  if (cmd === "check") {
+    await checkCommand();
+    return;
+  }
   if (cmd === "assert" && rest[0]) {
     const bi = rest.indexOf("--budget");
     const budget = bi >= 0 ? Number(rest[bi + 1]) : NaN;
@@ -176,7 +290,8 @@ async function main(argv: string[]): Promise<void> {
       "  devlens gate <file...>                      oxc perf lints; exits 1 on errors\n" +
       "  devlens assert <stats.json> --budget <KB>   initial-JS budget gate; exits 1 if over\n" +
       "  devlens analyze --dir <dir>                 project AST analysis → .devlens/history/analysis_latest.json\n" +
-      '  devlens trace [dep...]                      trace heavy deps from routes to their first "use client" boundary\n',
+      '  devlens trace [dep...]                      trace heavy deps from routes to their first "use client" boundary\n' +
+      "  devlens check                               gate the latest ledgers against .devlensrc.json; exits 1 on breach\n",
   );
 }
 

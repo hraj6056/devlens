@@ -1,0 +1,5 @@
+{
+  "maxEntryBundleLeaks": 0,
+  "allowThreadBlockingCompute": true,
+  "maxLoadTimeMemoryBytes": 5242880
+}
