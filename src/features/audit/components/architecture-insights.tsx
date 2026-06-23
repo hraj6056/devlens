@@ -10,6 +10,7 @@ import { useAnalysisIngest } from "@/src/features/history-sync/use-analysis-inge
 import { useRepoHistory, useRepos } from "@/src/features/pipeline/hooks/use-github";
 import { useKeyFlag } from "@/src/features/settings/store";
 import type { AnalysisInsight } from "@devlens/schema/analysis";
+import { BuildStatusBanner } from "./build-status-banner";
 
 const KIND_LABEL: Record<AnalysisInsight["kind"], string> = {
   "thread-offload": "Thread off-loading",
@@ -88,6 +89,7 @@ export function ArchitectureInsights() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const report = history.data?.analysis ?? uploaded;
+  const check = history.data?.check ?? null;
   const error = history.isError
     ? history.error instanceof Error
       ? history.error.message
@@ -157,6 +159,14 @@ export function ArchitectureInsights() {
         </p>
 
         {error ? <p className="text-faint text-xs">{error}</p> : null}
+
+        {check ? (
+          <BuildStatusBanner
+            check={check}
+            analysis={history.data?.analysis ?? null}
+            runs={history.data?.runs ?? []}
+          />
+        ) : null}
 
         {report ? (
           <>

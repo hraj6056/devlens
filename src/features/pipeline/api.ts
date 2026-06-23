@@ -1,4 +1,5 @@
 import type { AnalysisReport } from "@devlens/schema/analysis";
+import type { CheckResult } from "@devlens/schema/config";
 import type { DevLensRun } from "@devlens/schema/run";
 import type { GitHubPR, GitHubRepo } from "./types";
 
@@ -99,26 +100,28 @@ function decodeBase64(b64: string): string {
 export async function fetchRepoHistory(
   token: string,
   fullName: string,
-): Promise<{ runs: DevLensRun[]; analysis: AnalysisReport | null }> {
+): Promise<{ runs: DevLensRun[]; analysis: AnalysisReport | null; check: CheckResult | null }> {
   let entries: RawContentEntry[];
   try {
     entries = await githubFetch<RawContentEntry[]>(`/repos/${fullName}/contents/.devlens/history`, token);
   } catch (e) {
     // No .devlens/history in the repo yet → empty, not an error.
-    if (e instanceof Error && e.message.includes("(404)")) return { runs: [], analysis: null };
+    if (e instanceof Error && e.message.includes("(404)")) return { runs: [], analysis: null, check: null };
     throw e;
   }
 
   // Lazy zod (heavy): only load the validators when a repo is actually fetched,
   // keeping zod out of any route entry that merely imports this module's hooks.
-  const [{ analysisReportSchema }, { devLensRunSchema }] = await Promise.all([
+  const [{ analysisReportSchema }, { devLensRunSchema }, { checkResultSchema }] = await Promise.all([
     import("@devlens/schema/analysis"),
     import("@devlens/schema/run"),
+    import("@devlens/schema/config"),
   ]);
 
   const files = entries.filter((e) => e.type === "file" && e.name.endsWith(".json"));
   const runs: DevLensRun[] = [];
   let analysis: AnalysisReport | null = null;
+  let check: CheckResult | null = null;
   for (const f of files) {
     const file = await githubFetch<RawContentFile>(`/repos/${fullName}/contents/${f.path}`, token);
     try {
@@ -126,6 +129,9 @@ export async function fetchRepoHistory(
       if (f.name === "analysis_latest.json") {
         const p = analysisReportSchema.safeParse(json);
         if (p.success) analysis = p.data;
+      } else if (f.name === "check_latest.json") {
+        const p = checkResultSchema.safeParse(json);
+        if (p.success) check = p.data;
       } else if (f.name.startsWith("run_")) {
         const p = devLensRunSchema.safeParse(json);
         if (p.success) runs.push(p.data);
@@ -135,7 +141,7 @@ export async function fetchRepoHistory(
     }
   }
   runs.sort((a, b) => a.ts.localeCompare(b.ts));
-  return { runs, analysis };
+  return { runs, analysis, check };
 }
 
 export async function listPullRequests(token: string, fullName: string): Promise<GitHubPR[]> {
