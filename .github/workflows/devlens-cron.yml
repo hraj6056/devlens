@@ -52,7 +52,8 @@ jobs:
             curl -sf http://localhost:3000 >/dev/null && break
             sleep 1
           done
-          npm run cli:run -- http://localhost:3000
+          # Base audit (homepage) + interactive session leak profile of /review in one run file.
+          npm run cli:run -- http://localhost:3000 --session .devlens/sessions/review.json
           kill $SERVER_PID 2>/dev/null || true
 
       # Gate the fresh ledgers against .devlensrc.json → check_latest.json. Don't abort the
