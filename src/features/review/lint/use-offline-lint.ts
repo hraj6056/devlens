@@ -1,6 +1,6 @@
 "use client";
 
-import * as Comlink from "comlink";
+import type { Remote } from "comlink";
 import { useEffect, useRef, useState } from "react";
 import type { LintApi } from "../worker/lint.worker";
 import { type LintFinding } from "@devlens/schema/lint";
@@ -12,17 +12,25 @@ import { type LintFinding } from "@devlens/schema/lint";
  * Turbopack uses to discover + bundle the worker and its .wasm asset.
  */
 export function useOfflineLint(code: string, filename: string, delay = 350) {
-  const apiRef = useRef<Comlink.Remote<LintApi> | null>(null);
+  const apiRef = useRef<Remote<LintApi> | null>(null);
   const [findings, setFindings] = useState<LintFinding[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const worker = new Worker(new URL("../worker/lint.worker.ts", import.meta.url));
-    apiRef.current = Comlink.wrap<LintApi>(worker);
+    let cancelled = false;
+    let worker: Worker | undefined;
+    // Lazy comlink → off the /review entry; loads in parallel right after mount.
+    void (async () => {
+      const Comlink = await import("comlink");
+      if (cancelled) return;
+      worker = new Worker(new URL("../worker/lint.worker.ts", import.meta.url));
+      apiRef.current = Comlink.wrap<LintApi>(worker);
+    })();
     return () => {
+      cancelled = true;
       apiRef.current = null;
-      worker.terminate();
+      worker?.terminate();
     };
   }, []);
 

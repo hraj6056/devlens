@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,9 +15,20 @@ import { buildLintContext } from "../lint/lint-client";
 import { useOfflineLint } from "../lint/use-offline-lint";
 import { reviewToMarkdown } from "../markdown";
 import type { ReviewFile, ReviewSeverity } from "../types";
-import { CodeDiff, type DiffMode } from "./code-diff";
-import { CodeEditor } from "./code-editor";
+import type { DiffMode } from "./code-diff";
 import { LintPanel } from "./lint-panel";
+
+// CodeMirror (@codemirror/*) is heavy — lazy-load the editor + diff panes so CodeMirror
+// stays out of the /review entry bundle, loading only when these render.
+const editorSkeleton = () => <div className="skeleton h-40 rounded-md" aria-hidden />;
+const CodeEditor = dynamic(() => import("./code-editor").then((m) => m.CodeEditor), {
+  ssr: false,
+  loading: editorSkeleton,
+});
+const CodeDiff = dynamic(() => import("./code-diff").then((m) => m.CodeDiff), {
+  ssr: false,
+  loading: editorSkeleton,
+});
 
 const SAMPLE: ReviewFile[] = [
   {

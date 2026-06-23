@@ -1,6 +1,6 @@
 "use client";
 
-import * as Comlink from "comlink";
+import type { Remote } from "comlink";
 import type { LintApi } from "../worker/lint.worker";
 import { toGeminiContext } from "@devlens/schema/lint-context";
 import type { LintResponse } from "@devlens/schema/lint";
@@ -11,17 +11,19 @@ import type { ReviewFile } from "../types";
  * per-editor live worker in use-offline-lint. Used at review time to compile the
  * offline findings of *all* files into Gemini context. 2.x can pool these into one.
  */
-let api: Comlink.Remote<LintApi> | null = null;
-function getApi(): Comlink.Remote<LintApi> {
+let api: Remote<LintApi> | null = null;
+async function getApi(): Promise<Remote<LintApi>> {
   if (!api) {
+    // Lazy: keep comlink out of the /review entry — load it only when linting runs.
+    const Comlink = await import("comlink");
     const worker = new Worker(new URL("../worker/lint.worker.ts", import.meta.url));
     api = Comlink.wrap<LintApi>(worker);
   }
   return api;
 }
 
-export function lintFile(code: string, filename: string): Promise<LintResponse> {
-  return getApi().lint({ code, filename });
+export async function lintFile(code: string, filename: string): Promise<LintResponse> {
+  return (await getApi()).lint({ code, filename });
 }
 
 /** Lint every file and build the per-file Gemini context block (empty string if clean). */

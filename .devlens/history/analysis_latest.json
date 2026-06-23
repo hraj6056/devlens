@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-23T17:44:22.513Z",
+  "ts": "2026-06-23T18:15:24.072Z",
   "root": "./src",
   "filesScanned": 139,
   "insights": [
@@ -101,34 +101,10 @@
         "app/review/page.tsx",
         "src/features/review/components/code-review.tsx",
         "src/features/review/lint/lint-client.ts",
-        "comlink"
+        "import(comlink)"
       ],
       "firstClientBoundary": "src/features/review/components/code-review.tsx",
-      "lazy": false
-    },
-    {
-      "route": "app/review/page.tsx",
-      "dep": "@codemirror/view",
-      "chain": [
-        "app/review/page.tsx",
-        "src/features/review/components/code-review.tsx",
-        "src/features/review/components/code-diff.tsx",
-        "@codemirror/view"
-      ],
-      "firstClientBoundary": "src/features/review/components/code-review.tsx",
-      "lazy": false
-    },
-    {
-      "route": "app/review/page.tsx",
-      "dep": "@codemirror/state",
-      "chain": [
-        "app/review/page.tsx",
-        "src/features/review/components/code-review.tsx",
-        "src/features/review/components/code-diff.tsx",
-        "@codemirror/state"
-      ],
-      "firstClientBoundary": "src/features/review/components/code-review.tsx",
-      "lazy": false
+      "lazy": true
     },
     {
       "route": "app/system-design/page.tsx",
