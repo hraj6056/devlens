@@ -7,8 +7,9 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseSync } from "@oxc-parser/wasm";
 import { analyzeStats, statsSchema } from "@devlens/bundle";
-import { runRuntimeAudit } from "@devlens/core";
+import { runRuntimeAudit, runSessionAudit } from "@devlens/core";
 import { runLintRules } from "@devlens/lint";
+import { sessionConfigSchema, type SessionConfig } from "@devlens/schema/session";
 import { ANALYSIS_SCHEMA_VERSION, analysisReportSchema } from "@devlens/schema/analysis";
 import {
   CHECK_SCHEMA_VERSION,
@@ -47,14 +48,34 @@ async function traceCommand(deps: string[]): Promise<void> {
   process.stdout.write(`\n=====================\n${results.length} chain(s).\n`);
 }
 
-async function runCommand(url: string): Promise<void> {
-  process.stderr.write(`Running headless audit on ${url}…\n`);
-  const runtime = await runRuntimeAudit(url);
+async function runCommand(url: string | undefined, sessionPath?: string): Promise<void> {
+  // With --session, the target comes from the fixture unless an explicit URL overrides it.
+  let session: SessionConfig | undefined;
+  if (sessionPath) {
+    session = sessionConfigSchema.parse(JSON.parse(await readFile(sessionPath, "utf8")));
+  }
+  const target = url ?? session?.targetUrl;
+  if (!target) {
+    process.stderr.write("error: run needs a <url> or a --session file with a targetUrl.\n");
+    process.exitCode = 1;
+    return;
+  }
+
+  process.stderr.write(`Running headless audit on ${target}…\n`);
+  const runtime = await runRuntimeAudit(target);
+
+  if (session) {
+    process.stderr.write(
+      `Profiling session: ${session.steps.length} step(s) × ${session.iterations} iteration(s)…\n`,
+    );
+    runtime.sessionLeaks = await runSessionAudit(session);
+  }
+
   const run: DevLensRun = devLensRunSchema.parse({
     schemaVersion: RUN_SCHEMA_VERSION,
     ts: new Date().toISOString(),
     gitSha: process.env.GIT_SHA,
-    url,
+    url: target,
     runtime,
   });
   const dir = join(process.cwd(), ".devlens", "history");
@@ -67,6 +88,13 @@ async function runCommand(url: string): Promise<void> {
       `coverage: ${runtime.coverage.length} files, ${Math.round(runtime.totalUnusedBytes / 1024)}KB unused · ` +
       `heap: ${Math.round(runtime.heap.jsHeapUsed / 1024 / 1024)}MB\n`,
   );
+  if (runtime.sessionLeaks) {
+    const s = runtime.sessionLeaks;
+    const leaked = s.hotspots.reduce((n, h) => n + h.bytes, 0);
+    process.stderr.write(
+      `session leaks: ${s.hotspots.length} hotspot(s), ${kb(leaked)} retained post-GC over ${s.iterations} iteration(s)\n`,
+    );
+  }
 }
 
 async function gateCommand(files: string[]): Promise<void> {
@@ -272,8 +300,16 @@ async function checkCommand(): Promise<void> {
 
 async function main(argv: string[]): Promise<void> {
   const [cmd, ...rest] = argv;
-  if (cmd === "run" && rest[0]) {
-    await runCommand(rest[0]);
+  if (cmd === "run") {
+    const si = rest.indexOf("--session");
+    const sessionPath = si >= 0 ? rest[si + 1] : undefined;
+    const url = rest.find((a) => /^https?:\/\//.test(a));
+    if (!url && !sessionPath) {
+      process.stderr.write("error: run needs a <url> or --session <path>.\n");
+      process.exitCode = 1;
+      return;
+    }
+    await runCommand(url, sessionPath);
     return;
   }
   if (cmd === "analyze") {
@@ -307,7 +343,7 @@ async function main(argv: string[]): Promise<void> {
   }
   process.stdout.write(
     "usage:\n" +
-      "  devlens run <url>                           headless audit → .devlens/history/\n" +
+      "  devlens run <url> [--session <path>]        headless audit (+ interactive leak profile) → .devlens/history/\n" +
       "  devlens gate <file...>                      oxc perf lints; exits 1 on errors\n" +
       "  devlens assert <stats.json> --budget <KB>   initial-JS budget gate; exits 1 if over\n" +
       "  devlens analyze --dir <dir>                 project AST analysis → .devlens/history/analysis_latest.json\n" +

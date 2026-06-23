@@ -9,7 +9,7 @@ const MIN_BYTES = 10 * 1024;
 const MAP_FETCH_TIMEOUT = 4000;
 
 type CallFrame = { functionName: string; url: string; lineNumber: number; columnNumber: number };
-type SampleNode = { callFrame: CallFrame; selfSize: number; children?: SampleNode[] };
+export type SampleNode = { callFrame: CallFrame; selfSize: number; children?: SampleNode[] };
 
 /**
  * Start CDP sampling-heap profiling on a page (call before navigation). Returns the
@@ -39,6 +39,15 @@ export async function stopHeapSampling(cdp: CDPSession): Promise<MemoryHotspot[]
   } finally {
     await cdp.detach().catch(() => {});
   }
+  return mapProfileToHotspots(head);
+}
+
+/**
+ * Aggregate a sampling-heap profile's surviving self-bytes by frame, then source-map the
+ * heaviest back to file:line (best-effort, skipping webpack runtime noise). Shared by the
+ * load-time profiler (stopHeapSampling) and the interactive-session profiler. Never throws.
+ */
+export async function mapProfileToHotspots(head: SampleNode | undefined): Promise<MemoryHotspot[]> {
   if (!head) return [];
 
   // Aggregate retained self-bytes by compiled frame location (a line can recur across stacks).

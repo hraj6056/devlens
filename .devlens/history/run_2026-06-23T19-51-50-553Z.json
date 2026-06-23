@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "ts": "2026-06-23T19:51:50.553Z",
+  "url": "http://localhost:3000/review",
+  "runtime": {
+    "url": "http://localhost:3000/review",
+    "accessibility": {
+      "violations": [
+        {
+          "id": "aria-input-field-name",
+          "impact": "serious",
+          "help": "ARIA input fields must have an accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/aria-input-field-name?application=axe-puppeteer",
+          "count": 1,
+          "selectors": [".cm-content"]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axe-puppeteer",
+          "count": 1,
+          "selectors": [".cm-placeholder"]
+        }
+      ],
+      "passes": 20
+    },
+    "coverage": [
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3794-d6600fe0afb7a3a8.js",
+        "totalBytes": 222434,
+        "unusedBytes": 135123,
+        "unusedPct": 60.7,
+        "source": {
+          "file": "webpack://_N_E/src/client/components/segment-cache/cache.ts",
+          "line": 1554,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/4bd1b696-add281566063bc91.js",
+        "totalBytes": 199924,
+        "unusedBytes": 121242,
+        "unusedPct": 60.6,
+        "source": {
+          "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "line": 15389,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/363642f4.86fef97a977d58fa.js",
+        "totalBytes": 169586,
+        "unusedBytes": 118978,
+        "unusedPct": 70.2,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@codemirror/view/dist/index.js",
+          "line": 10255,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3619.6a2ef926e843a500.js",
+        "totalBytes": 239204,
+        "unusedBytes": 111113,
+        "unusedPct": 46.5,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@codemirror/autocomplete/dist/index.js",
+          "line": 502,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/2228.0d3a7c1be5eba7c0.js",
+        "totalBytes": 22784,
+        "unusedBytes": 19276,
+        "unusedPct": 84.6,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@codemirror/commands/dist/index.js",
+          "line": 479,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/layout-ce06536021604b37.js",
+        "totalBytes": 27137,
+        "unusedBytes": 18846,
+        "unusedPct": 69.4,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@tanstack/query-core/build/modern/query.js",
+          "line": 23,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/review/page-ae72238218f825f2.js",
+        "totalBytes": 15726,
+        "unusedBytes": 10207,
+        "unusedPct": 64.9,
+        "source": {
+          "file": "webpack://_N_E/src/features/review/components/code-review.tsx",
+          "line": 222,
+          "column": 7,
+          "name": "result"
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/css/d26321ac80ed115f.css",
+        "totalBytes": 56784,
+        "unusedBytes": 9423,
+        "unusedPct": 16.6
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/5547-542feffc143c3c50.js",
+        "totalBytes": 41542,
+        "unusedBytes": 6697,
+        "unusedPct": 16.1,
+        "source": {
+          "file": "webpack://_N_E/src/shared/lib/utils.ts",
+          "line": 326,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1334-84d974b1133d1936.js",
+        "totalBytes": 10401,
+        "unusedBytes": 6449,
+        "unusedPct": 62,
+        "source": {
+          "file": "webpack://_N_E/src/lib/gemini-browser.ts",
+          "line": 55,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3747-665566114f62be30.js",
+        "totalBytes": 8332,
+        "unusedBytes": 5754,
+        "unusedPct": 69.1,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@tanstack/query-core/build/modern/utils.js",
+          "line": 4,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/4220-54ca7a502118de66.js",
+        "totalBytes": 10400,
+        "unusedBytes": 4857,
+        "unusedPct": 46.7,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@tanstack/query-core/build/modern/mutation.js",
+          "line": 9,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/6348.dcd5be8051490e23.js",
+        "totalBytes": 4332,
+        "unusedBytes": 3515,
+        "unusedPct": 81.1,
+        "source": {
+          "file": "webpack://_N_E/node_modules/comlink/dist/esm/comlink.mjs",
+          "line": 74,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8822-03d94d0b39e3836c.js",
+        "totalBytes": 11253,
+        "unusedBytes": 2259,
+        "unusedPct": 20.1,
+        "source": {
+          "file": "webpack://_N_E/src/components/dashboard/mobile-nav.tsx",
+          "line": 34,
+          "column": 7,
+          "name": "open"
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1479-7d1b1ce609294f27.js",
+        "totalBytes": 8023,
+        "unusedBytes": 2197,
+        "unusedPct": 27.4,
+        "source": {
+          "file": "webpack://_N_E/node_modules/next-themes/dist/index.mjs",
+          "line": 1,
+          "column": 43,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/webpack-ab91bf93e934ae83.js",
+        "totalBytes": 6759,
+        "unusedBytes": 1527,
+        "unusedPct": 22.6,
+        "source": {
+          "file": "webpack://_N_E/webpack/runtime/css loading",
+          "line": 78,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3994.17dcd12773c160f9.js",
+        "totalBytes": 1427,
+        "unusedBytes": 135,
+        "unusedPct": 9.5,
+        "source": {
+          "file": "webpack://_N_E/src/features/review/components/code-editor.tsx",
+          "line": 66,
+          "column": 43,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 527,
+        "unusedBytes": 75,
+        "unusedPct": 14.2
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 43,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 3610,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      }
+    ],
+    "totalUnusedBytes": 577673,
+    "totalBytes": 1060228,
+    "heap": {
+      "jsHeapUsed": 13399072,
+      "jsHeapTotal": 22659072
+    },
+    "memoryHotspots": [
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 4557,
+        "column": 0,
+        "functionName": "aw",
+        "bytes": 132200
+      },
+      {
+        "file": "webpack://_N_E/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 614,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 102536
+      },
+      {
+        "file": "webpack://_N_E/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 486,
+        "column": 0,
+        "functionName": "i",
+        "bytes": 78984
+      },
+      {
+        "file": "webpack://_N_E/node_modules/@codemirror/view/dist/index.js",
+        "line": 6446,
+        "column": 0,
+        "functionName": "ensureLineGaps",
+        "bytes": 65908
+      },
+      {
+        "file": "webpack://_N_E/node_modules/@lezer/common/dist/index.js",
+        "line": 290,
+        "column": 0,
+        "functionName": "extend",
+        "bytes": 65648
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 7678,
+        "column": 0,
+        "functionName": "id",
+        "bytes": 65620
+      },
+      {
+        "file": "webpack://_N_E/src/client/set-attributes-from-props.ts",
+        "line": 59,
+        "column": 0,
+        "functionName": "3967",
+        "bytes": 65580
+      },
+      {
+        "file": "webpack://_N_E/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 147,
+        "column": 0,
+        "functionName": "d",
+        "bytes": 65572
+      },
+      {
+        "file": "webpack://_N_E/node_modules/style-mod/src/style-mod.js",
+        "line": 29,
+        "column": 0,
+        "functionName": "t",
+        "bytes": 49160
+      },
+      {
+        "file": "webpack://_N_E/src/client/components/router-reducer/ppr-navigations.ts",
+        "line": 605,
+        "column": 9,
+        "functionName": "T",
+        "bytes": 33604
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 12783,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 33400
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 8273,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 33320
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 10372,
+        "column": 0,
+        "functionName": "uo",
+        "bytes": 33264
+      },
+      {
+        "file": "webpack://_N_E/src/client/components/router-reducer/reducers/find-head-in-cache.ts",
+        "line": 8,
+        "column": 16,
+        "functionName": "u",
+        "bytes": 33264
+      },
+      {
+        "file": "webpack://_N_E/src/lib/idb.ts",
+        "line": 25,
+        "column": 21,
+        "functionName": "(anonymous)",
+        "bytes": 33012
+      },
+      {
+        "file": "webpack://_N_E/node_modules/@codemirror/view/dist/index.js",
+        "line": 7352,
+        "column": 0,
+        "functionName": "forceFlush",
+        "bytes": 32940
+      }
+    ],
+    "sessionLeaks": {
+      "targetUrl": "http://localhost:3000/review",
+      "iterations": 8,
+      "steps": 4,
+      "hotspots": [
+        {
+          "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "line": 1529,
+          "column": 0,
+          "functionName": "nD",
+          "bytes": 33024
+        }
+      ]
+    }
+  }
+}

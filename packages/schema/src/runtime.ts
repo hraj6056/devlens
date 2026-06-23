@@ -51,6 +51,17 @@ export const memoryHotspotSchema = z.object({
 });
 export type MemoryHotspot = z.infer<typeof memoryHotspotSchema>;
 
+/** Post-GC survivors after an interactive-session loop, source-mapped — the leak report.
+ *  The `sessionConfig` *input* (the click matrix) lives in ./session; this is its output. */
+export const sessionLeakReportSchema = z.object({
+  targetUrl: z.string(),
+  iterations: z.number(),
+  steps: z.number(),
+  /** Allocations still retained after the final forced GC, mapped to source. */
+  hotspots: z.array(memoryHotspotSchema),
+});
+export type SessionLeakReport = z.infer<typeof sessionLeakReportSchema>;
+
 /** Ground-truth runtime audit from headless Chrome — a11y + real coverage + heap. */
 export const runtimeAuditPayloadSchema = z.object({
   url: z.string(),
@@ -62,5 +73,7 @@ export const runtimeAuditPayloadSchema = z.object({
   heap: z.object({ jsHeapUsed: z.number(), jsHeapTotal: z.number() }),
   /** Load-time allocation hotspots mapped to source (present when maps resolved). */
   memoryHotspots: z.array(memoryHotspotSchema).optional(),
+  /** Interactive-session leak report (present only on `devlens run --session`). */
+  sessionLeaks: sessionLeakReportSchema.optional(),
 });
 export type RuntimeAuditPayload = z.infer<typeof runtimeAuditPayloadSchema>;

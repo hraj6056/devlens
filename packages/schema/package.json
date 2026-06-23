@@ -11,7 +11,8 @@
     "./lint-context": "./src/lint-context.ts",
     "./run": "./src/run.ts",
     "./runtime": "./src/runtime.ts",
-    "./config": "./src/config.ts"
+    "./config": "./src/config.ts",
+    "./session": "./src/session.ts"
   },
   "dependencies": {
     "zod": "^4.4.3"
