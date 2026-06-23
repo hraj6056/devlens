@@ -77,8 +77,8 @@ const PAGES: Page[] = [
   {
     name: "GitHub Pipeline",
     href: "/pipeline",
-    what: "Connect a repo, see open PRs, and generate a Lighthouse CI GitHub Actions workflow.",
-    how: "Add a GitHub token in Settings, pick a repository, view its open pull requests, then generate a ready-to-commit .github/workflows/devlens-audit.yml (with an optional lighthouserc.json) that runs Lighthouse on every PR.",
+    what: "Connect a repo, see open PRs, and generate the DevLens snapshot workflow that feeds your dashboard.",
+    how: "Add a GitHub token in Settings, pick a repository, then generate a ready-to-commit .github/workflows/devlens-snapshot.yml. It runs the DevLens CLI in CI (analyze, plus run for any URLs you add) and commits .devlens/history back — the dashboard reads that folder over the GitHub API. No DevLens server.",
   },
   {
     name: "Reports",
