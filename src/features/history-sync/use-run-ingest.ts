@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { devLensRunSchema, type DevLensRun } from "@devlens/schema/run";
+import type { DevLensRun } from "@devlens/schema/run";
+
+// zod is heavy; load the validator lazily so it never ships in the route entry —
+// it's only needed once the user actually picks/uploads files. (Import-trace showed
+// this static import was dragging all of zod onto the / dashboard.)
+const loadSchema = () => import("@devlens/schema/run").then((m) => m.devLensRunSchema);
 
 /** Minimal File System Access API surface (not in lib.dom yet); Chromium-only. */
 interface PickedFile {
@@ -35,6 +40,7 @@ export function useRunIngest() {
     }
     setBusy(true);
     try {
+      const devLensRunSchema = await loadSchema();
       const dir = await picker();
       const found: DevLensRun[] = [];
       let skipped = 0;
@@ -72,6 +78,7 @@ export function useRunIngest() {
     if (!files || files.length === 0) return;
     setBusy(true);
     setError(null);
+    const devLensRunSchema = await loadSchema();
     const found: DevLensRun[] = [];
     let skipped = 0;
     // Folder uploads (webkitdirectory) bring the whole tree — only touch run_*.json.

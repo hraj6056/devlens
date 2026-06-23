@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { analysisReportSchema, type AnalysisReport } from "@devlens/schema/analysis";
+import type { AnalysisReport } from "@devlens/schema/analysis";
+
+// Lazy zod: validator only loads when the user ingests, keeping zod out of the entry.
+const loadSchema = () => import("@devlens/schema/analysis").then((m) => m.analysisReportSchema);
 
 interface PickedFile {
   kind: string;
@@ -32,6 +35,7 @@ export function useAnalysisIngest() {
     }
     setBusy(true);
     try {
+      const analysisReportSchema = await loadSchema();
       const dir = await picker();
       let found: AnalysisReport | null = null;
       let invalid = false;
@@ -64,6 +68,7 @@ export function useAnalysisIngest() {
     if (!files || files.length === 0) return;
     setBusy(true);
     setError(null);
+    const analysisReportSchema = await loadSchema();
     // Folder uploads bring the whole tree — pick out analysis_latest.json.
     const file = Array.from(files).find((f) => f.name === "analysis_latest.json") ?? files[0];
     try {

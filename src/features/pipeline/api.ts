@@ -1,5 +1,5 @@
-import { analysisReportSchema, type AnalysisReport } from "@devlens/schema/analysis";
-import { devLensRunSchema, type DevLensRun } from "@devlens/schema/run";
+import type { AnalysisReport } from "@devlens/schema/analysis";
+import type { DevLensRun } from "@devlens/schema/run";
 import type { GitHubPR, GitHubRepo } from "./types";
 
 const BASE = "https://api.github.com";
@@ -108,6 +108,13 @@ export async function fetchRepoHistory(
     if (e instanceof Error && e.message.includes("(404)")) return { runs: [], analysis: null };
     throw e;
   }
+
+  // Lazy zod (heavy): only load the validators when a repo is actually fetched,
+  // keeping zod out of any route entry that merely imports this module's hooks.
+  const [{ analysisReportSchema }, { devLensRunSchema }] = await Promise.all([
+    import("@devlens/schema/analysis"),
+    import("@devlens/schema/run"),
+  ]);
 
   const files = entries.filter((e) => e.type === "file" && e.name.endsWith(".json"));
   const runs: DevLensRun[] = [];
