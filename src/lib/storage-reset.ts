@@ -36,6 +36,11 @@ function ownedKeys(): string[] {
 export async function purgeLocalData(): Promise<void> {
   if (typeof localStorage === "undefined") return;
   for (const key of ownedKeys()) localStorage.removeItem(key);
+  await purgeLargeStores();
+}
+
+/** Clear the OPFS / IndexedDB overflow caches (regenerable; safe to do async). */
+async function purgeLargeStores(): Promise<void> {
   if (opfsAvailable()) {
     for (const name of LARGE_STORE_NAMES) await opfs.del(name).catch(() => {});
   }
@@ -43,17 +48,21 @@ export async function purgeLocalData(): Promise<void> {
 }
 
 /**
- * One-time, version-gated purge. If the stored version is behind, purge (keeping
- * keys) and bump it. Returns true only if real data was cleared (so the caller
- * can reload to drop already-hydrated in-memory state). New users: no-op, no reload.
+ * One-time, version-gated purge. SYNCHRONOUS: the localStorage purge + version bump
+ * run immediately so the caller can reload right away (before the user interacts) —
+ * previously this awaited the slow OPFS/IndexedDB clears, so the reload fired several
+ * seconds in and tore down whatever dropdown was open ("all Selects close"). The
+ * large regenerable caches are cleared fire-and-forget; no reload depends on them.
+ * Returns true only if real data was cleared. New users: no-op, no reload.
  */
-export async function runStorageMigration(): Promise<boolean> {
+export function runStorageMigration(): boolean {
   if (typeof localStorage === "undefined") return false;
   const stored = Number(localStorage.getItem(VERSION_KEY) ?? "0");
   if (stored >= STORAGE_VERSION) return false;
 
   const hadData = ownedKeys().length > 0;
-  await purgeLocalData();
+  for (const key of ownedKeys()) localStorage.removeItem(key);
   localStorage.setItem(VERSION_KEY, String(STORAGE_VERSION));
+  void purgeLargeStores(); // async, no reload dependency
   return hadData;
 }

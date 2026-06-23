@@ -9,10 +9,9 @@ import { runStorageMigration } from "@/src/lib/storage-reset";
 /** One-time, version-gated purge of stale local data on a new release (keeps API keys). */
 function StorageMigration() {
   useEffect(() => {
-    runStorageMigration().then((purged) => {
-      // Drop already-hydrated in-memory store state by reloading after a real purge.
-      if (purged) window.location.reload();
-    });
+    // Synchronous purge + version bump → reload immediately on mount (before the user
+    // can interact), not several seconds later mid-interaction (that closed open Selects).
+    if (runStorageMigration()) window.location.reload();
   }, []);
   return null;
 }
