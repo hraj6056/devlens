@@ -28,6 +28,7 @@ function cleanVersion(range: string): string {
 }
 
 /** Map an OSV vuln record to our slim Vuln (severity from GHSA database_specific, else CVSS). */
+// devlens-disable thread-offload — bounded: OSV affected/ranges/events are ≤ a handful per advisory.
 function toVuln(raw: OsvVuln): Vuln {
   const ghsa = raw.database_specific?.severity?.toUpperCase();
   let severity: DepSeverity = "UNKNOWN";
@@ -70,6 +71,7 @@ type OsvVuln = {
   affected?: { ranges?: { events?: { fixed?: string }[] }[] }[];
 };
 
+// devlens-disable thread-offload — bounded: one pass over each finding's small vuln list.
 function worstOf(findings: DepFinding[]): DepSeverity {
   let worst: DepSeverity = "UNKNOWN";
   for (const f of findings)

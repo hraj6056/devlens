@@ -3,6 +3,7 @@ import { agentPreamble } from "@/src/lib/report-export";
 import type { AuditReport } from "./types";
 
 /** Serialize an audit report (+ optional CrUX field data) to agent-usable Markdown. */
+// devlens-disable thread-offload — bounded one-shot: serializes small report arrays on export.
 export function auditReportToMarkdown(report: AuditReport, crux?: CruxReport | null): string {
   const lines: string[] = [agentPreamble("Performance audit", report.url)];
 

@@ -16,6 +16,19 @@ const startLine = (source: string, node: unknown): number => {
   return line;
 };
 
+/**
+ * Suppression directive — `// devlens-disable <rule> — <reason>` (or `-next-line`) on the
+ * line at, or immediately above, an insight silences it. Standard lint-tool escape hatch:
+ * an intentional, *documented* exemption (e.g. a nested loop over provably-bounded data)
+ * shouldn't keep a `devlens check` gate red. The reason is required by convention, not parser.
+ */
+function isSuppressed(source: string, line: number, rule: string): boolean {
+  const lines = source.split("\n");
+  const re = new RegExp(`devlens-disable(?:-next-line)?\\s+${rule}\\b`);
+  // `line` is 1-indexed; check the function's own line and the one above it.
+  return [lines[line - 1], lines[line - 2]].some((l) => !!l && re.test(l));
+}
+
 /** Walk every node, invoking `fn`. */
 function walk(node: unknown, fn: (n: Obj) => void) {
   if (!isObj(node)) return;
@@ -127,7 +140,7 @@ function detectThreadOffload(
       if (t === "Identifier" && DOM_GLOBALS.has(String(get(n, "name")))) domOrJsx = true;
     });
     const nesting = maxLoopNesting(body, 0);
-    if (nesting >= 2 && !domOrJsx) {
+    if (nesting >= 2 && !domOrJsx && !isSuppressed(source, line, "thread-offload")) {
       const start = typeof get(node, "start") === "number" ? (get(node, "start") as number) : 0;
       const end = typeof get(node, "end") === "number" ? (get(node, "end") as number) : start;
       push({

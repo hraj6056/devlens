@@ -3,6 +3,7 @@ import { formatBytes } from "@devlens/bundle";
 import type { BundleReport } from "@devlens/bundle";
 
 /** Serialize a bundle report to agent-usable Markdown. */
+// devlens-disable thread-offload — bounded one-shot: serializes small report arrays on export.
 export function bundleReportToMarkdown(report: BundleReport, fileName?: string): string {
   const lines: string[] = [agentPreamble("Bundle analysis", fileName)];
 

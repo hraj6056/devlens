@@ -2,6 +2,7 @@ import { agentPreamble } from "@/src/lib/report-export";
 import type { DepScanReport } from "./types";
 
 /** Serialize a dependency vulnerability scan to agent-usable Markdown. */
+// devlens-disable thread-offload — bounded one-shot: serializes small report arrays on export.
 export function depScanToMarkdown(report: DepScanReport): string {
   const lines: string[] = [agentPreamble("Dependency vulnerability scan")];
 

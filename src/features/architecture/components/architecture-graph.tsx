@@ -58,6 +58,7 @@ const nodeTypes = { kind: KindNode };
  * thing it `dependsOn`. Depth = longest path from a root (a node with no
  * incoming edge), so children always sit below their parents. Rows are centered.
  */
+// devlens-disable thread-offload — bounded: runs once on graph mount over the component tree (dozens of nodes).
 function layout(tree: ComponentNode[]): { nodes: Node<FlowData>[]; edges: Edge[] } {
   const names = new Set(tree.map((n) => n.name));
   const byName = new Map(tree.map((n) => [n.name, n]));

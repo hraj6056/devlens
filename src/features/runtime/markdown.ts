@@ -4,6 +4,7 @@ import type { RuntimeAuditPayload } from "@devlens/schema/runtime";
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 
 /** Serialize a runtime audit (a11y + coverage) to agent-usable Markdown. */
+// devlens-disable thread-offload — bounded one-shot: serializes small report arrays on export.
 export function runtimeAuditToMarkdown(r: RuntimeAuditPayload): string {
   const lines: string[] = [agentPreamble("Runtime audit (a11y + coverage)", r.url)];
 

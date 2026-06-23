@@ -16,6 +16,7 @@ export type DiffRow = {
  * insertions on the right only, and a deletion immediately followed by an
  * insertion is merged into a single changed row.
  */
+// devlens-disable thread-offload — not on any render path: CodeMirror MergeView diffs in-editor; kept as a tested utility.
 export function diffLines(original: string, improved: string): DiffRow[] {
   const a = original.replace(/\r\n/g, "\n").split("\n");
   const b = improved.replace(/\r\n/g, "\n").split("\n");
