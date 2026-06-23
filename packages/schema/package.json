@@ -3,10 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./analysis": "./src/analysis.ts",
     "./lint": "./src/lint.ts",
+    "./lint-context": "./src/lint-context.ts",
     "./run": "./src/run.ts",
     "./runtime": "./src/runtime.ts"
   },

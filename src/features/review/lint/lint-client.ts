@@ -2,7 +2,8 @@
 
 import * as Comlink from "comlink";
 import type { LintApi } from "../worker/lint.worker";
-import { toGeminiContext, type LintResponse } from "@devlens/schema/lint";
+import { toGeminiContext } from "@devlens/schema/lint-context";
+import type { LintResponse } from "@devlens/schema/lint";
 import type { ReviewFile } from "../types";
 
 /**

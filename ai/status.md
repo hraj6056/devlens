@@ -8,7 +8,7 @@ _Last updated: 2026-06-19_
 
 All 12 original build steps **and** the 7-phase DevLens rebrand/build are shipped, plus added analyzers. Architecture: **static pages + BYOK client-direct** for almost everything (browser → Google/GitHub with keys in `localStorage`), with **one Node backend function** (`/api/heap-capture`) added for live heap-snapshot capture. Deployed on Vercel.
 
-## Architecture (current)
+## Architecture (current) 
 
 - **Mostly backend-free.** `src/lib/env.ts` and the original `app/api/*` audit/AI routes were removed; the only server code is `app/api/heap-capture` (Node, headless Chromium — see [`decisions.md`](./decisions.md)). Every other feature calls the provider directly from the client:
   - Audits → `https://www.googleapis.com/pagespeedonline/...` (user PageSpeed key).

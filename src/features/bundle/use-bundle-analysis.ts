@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { analyzeStats } from "@devlens/bundle";
-import { statsSchema } from "@devlens/bundle";
 import type { BundleReport, BundleWorkerResponse } from "@devlens/bundle";
 
 type State = {
@@ -25,8 +23,11 @@ export function useBundleAnalysis() {
     setState({ report: null, error: null, isAnalyzing: true, fileName: file.name });
     const text = await file.text();
 
-    const finishInline = () => {
+    const finishInline = async () => {
       try {
+        // Lazy zod: load the parser only on the inline fallback path → keeps zod
+        // (statsSchema) off the /bundle entry; the worker has its own copy.
+        const { statsSchema, analyzeStats } = await import("@devlens/bundle");
         const parsed = statsSchema.safeParse(JSON.parse(text));
         if (!parsed.success || (!parsed.data.assets && !parsed.data.modules && !parsed.data.chunks)) {
           setState((s) => ({
@@ -43,7 +44,7 @@ export function useBundleAnalysis() {
     };
 
     if (typeof Worker === "undefined") {
-      finishInline();
+      void finishInline();
       return;
     }
 
@@ -60,11 +61,11 @@ export function useBundleAnalysis() {
       };
       worker.onerror = () => {
         worker.terminate();
-        finishInline();
+        void finishInline();
       };
       worker.postMessage({ text });
     } catch {
-      finishInline();
+      void finishInline();
     }
   }, []);
 

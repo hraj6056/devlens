@@ -61,7 +61,5 @@ export type LintResponse = z.infer<typeof lintResponseSchema>;
 /** Hard cap so a pathological file can't flood the UI / Gemini context. */
 export const MAX_FINDINGS = 200;
 
-/** Compact findings into dense per-line context for the Gemini refactor prompt. */
-export function toGeminiContext(findings: LintFinding[]): string {
-  return findings.map((f) => `- [${f.ruleId} @ ${f.loc.line}:${f.loc.column}] ${f.message}`).join("\n");
-}
+// toGeminiContext moved to ./lint-context (zod-free) so the /review client doesn't
+// pull this module's zod schemas. Import it from "@devlens/schema/lint-context".
