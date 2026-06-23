@@ -3,6 +3,11 @@ name: Vulnerability scan
 on:
   workflow_dispatch:
   pull_request:
+  push:
+    branches: [main]
+    # Skip when only the bot's ledger snapshot changed — no deps touched.
+    paths-ignore:
+      - ".devlens/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
