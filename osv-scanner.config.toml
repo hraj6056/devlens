@@ -1,0 +1,12 @@
+# OSV-Scanner configuration — https://google.github.io/osv-scanner/configuration/
+#
+# The dependency tree is currently clean (postcss bumped to 8.5.15 via package.json
+# "overrides"). No active ignores.
+#
+# To intentionally accept a finding, add a block below WITH a justification and an
+# expiry so it gets re-reviewed — never ignore silently:
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# reason = "Not reachable in our usage because <…>; tracked in <issue/link>"
+# ignoreUntil = "2026-12-31T00:00:00Z"

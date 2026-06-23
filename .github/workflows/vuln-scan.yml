@@ -1,0 +1,45 @@
+name: Vulnerability scan
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Vulnerability scan
+    # was [self-hosted, nodejs24] — this repo has no self-hosted runner; use GitHub-hosted.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      # osv-scanner is a Go binary (not on npm) — install pinned to match local (1.9.1).
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Install OSV-Scanner
+        run: go install github.com/google/osv-scanner/cmd/osv-scanner@v1.9.1
+
+      # Repo uses npm (package-lock.json), not yarn.
+      - name: OSV Scanner
+        run: osv-scanner --lockfile=package-lock.json --config=osv-scanner.config.toml
+
+      - name: NPM audit (high + critical)
+        run: npm audit --audit-level=high

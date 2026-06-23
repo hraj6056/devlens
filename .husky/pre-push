@@ -1,1 +1,13 @@
 npx knip
+
+# Vulnerability scan (OSV). CI enforces this on every PR; locally we run it when the
+# binary is available so issues surface before a push. Install: brew install osv-scanner
+if command -v osv-scanner >/dev/null 2>&1; then
+  echo "🔒 osv-scanner: scanning package-lock.json…"
+  osv-scanner --lockfile=package-lock.json --config=osv-scanner.config.toml || {
+    echo "❌ OSV found vulnerable dependencies — fix or add an override before pushing."
+    exit 1
+  }
+else
+  echo "⚠️  osv-scanner not installed; skipping local scan (CI will enforce). brew install osv-scanner"
+fi
