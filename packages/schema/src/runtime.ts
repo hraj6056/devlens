@@ -39,6 +39,18 @@ export const coverageFileSchema = z.object({
 });
 export type CoverageFile = z.infer<typeof coverageFileSchema>;
 
+/** A heap allocation surviving GC, mapped back to the source line that allocated it
+ *  (from the CDP sampling heap profiler; only resolved when source maps are available). */
+export const memoryHotspotSchema = z.object({
+  file: z.string(),
+  line: z.number(),
+  column: z.number(),
+  functionName: z.string(),
+  /** Bytes retained at this frame after a forced GC during load. */
+  bytes: z.number(),
+});
+export type MemoryHotspot = z.infer<typeof memoryHotspotSchema>;
+
 /** Ground-truth runtime audit from headless Chrome — a11y + real coverage + heap. */
 export const runtimeAuditPayloadSchema = z.object({
   url: z.string(),
@@ -48,5 +60,7 @@ export const runtimeAuditPayloadSchema = z.object({
   totalUnusedBytes: z.number(),
   totalBytes: z.number(),
   heap: z.object({ jsHeapUsed: z.number(), jsHeapTotal: z.number() }),
+  /** Load-time allocation hotspots mapped to source (present when maps resolved). */
+  memoryHotspots: z.array(memoryHotspotSchema).optional(),
 });
 export type RuntimeAuditPayload = z.infer<typeof runtimeAuditPayloadSchema>;

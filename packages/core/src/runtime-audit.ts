@@ -7,6 +7,7 @@ import type {
 } from "@devlens/schema/runtime";
 import { SourceMapConsumer } from "source-map-js";
 import { launchBrowser } from "./browser";
+import { startHeapSampling, stopHeapSampling } from "./memory-profiler";
 
 type Range = { start: number; end: number };
 type CoverageEntry = { url: string; text: string; ranges: Range[] };
@@ -96,7 +97,9 @@ export async function runRuntimeAudit(url: string): Promise<RuntimeAuditPayload>
     browser = await launchBrowser();
     const page = await browser.newPage();
 
-    // Coverage trackers must start before navigation.
+    // Coverage + heap-allocation sampling must start before navigation, so they
+    // capture the load + hydration sequence.
+    const heapCdp = await startHeapSampling(page).catch(() => null);
     await Promise.all([
       page.coverage.startJSCoverage({ resetOnNavigation: false }),
       page.coverage.startCSSCoverage({ resetOnNavigation: false }),
@@ -112,6 +115,8 @@ export async function runRuntimeAudit(url: string): Promise<RuntimeAuditPayload>
       page.coverage.stopCSSCoverage(),
     ]);
     const metrics = await page.metrics();
+    // Forced GC + stop sampling → source-mapped load-time allocation hotspots.
+    const memoryHotspots = heapCdp ? await stopHeapSampling(heapCdp) : [];
 
     const entries = [...(jsCov as CoverageEntry[]), ...(cssCov as CoverageEntry[])];
     const coverage = profile(entries).slice(0, 20);
@@ -151,6 +156,7 @@ export async function runRuntimeAudit(url: string): Promise<RuntimeAuditPayload>
       totalUnusedBytes,
       totalBytes,
       heap: { jsHeapUsed: metrics.JSHeapUsedSize ?? 0, jsHeapTotal: metrics.JSHeapTotalSize ?? 0 },
+      memoryHotspots,
     };
   } finally {
     await browser?.close().catch(() => {});

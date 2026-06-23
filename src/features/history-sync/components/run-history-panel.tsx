@@ -146,6 +146,31 @@ export function RunHistoryPanel() {
               ) : null;
             })()}
 
+            {(() => {
+              const mem = latest.runtime.memoryHotspots ?? [];
+              return mem.length ? (
+                <div className="space-y-1">
+                  <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
+                    Memory allocation hotspots → source
+                  </p>
+                  <ul className="divide-line-soft divide-y">
+                    {mem.slice(0, 6).map((m) => (
+                      <li
+                        key={`${m.file}:${m.line}:${m.column}`}
+                        className="flex items-center justify-between gap-3 py-1.5 text-xs"
+                      >
+                        <span className="text-ink min-w-0 truncate font-mono">
+                          {prettySource(m.file)}:{m.line}
+                          <span className="text-faint"> · {m.functionName}</span>
+                        </span>
+                        <span className="text-warn shrink-0 font-mono tabular-nums">{kb(m.bytes)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null;
+            })()}
+
             {runs.length > 1 ? (
               <div className="space-y-1">
                 <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
