@@ -17,11 +17,24 @@ export const analysisInsightSchema = z.object({
 });
 export type AnalysisInsight = z.infer<typeof analysisInsightSchema>;
 
+/** A heavy dependency's import chain from a route to its first "use client" boundary
+ *  (devlens trace). lazy = reached only via dynamic import() (separate chunk). */
+export const clientBoundaryTraceSchema = z.object({
+  route: z.string(),
+  dep: z.string(),
+  chain: z.array(z.string()),
+  firstClientBoundary: z.string().nullable(),
+  lazy: z.boolean(),
+});
+export type ClientBoundaryTrace = z.infer<typeof clientBoundaryTraceSchema>;
+
 export const analysisReportSchema = z.object({
   schemaVersion: z.literal(ANALYSIS_SCHEMA_VERSION),
   ts: z.string(),
   root: z.string(),
   filesScanned: z.number(),
   insights: z.array(analysisInsightSchema),
+  /** Heavy-dep import-chain traces (devlens trace). Present when computed. */
+  clientBoundaries: z.array(clientBoundaryTraceSchema).optional(),
 });
 export type AnalysisReport = z.infer<typeof analysisReportSchema>;

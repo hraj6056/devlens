@@ -159,23 +159,53 @@ export function ArchitectureInsights() {
         {error ? <p className="text-faint text-xs">{error}</p> : null}
 
         {report ? (
-          report.insights.length === 0 ? (
-            <p className="text-muted text-sm">
-              No architectural insights — clean across {report.filesScanned} files.
-            </p>
-          ) : (
-            <>
-              <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
-                {report.insights.length} insight(s) · {report.filesScanned} files ·{" "}
-                {new Date(report.ts).toLocaleString()}
+          <>
+            {report.insights.length === 0 ? (
+              <p className="text-muted text-sm">
+                No architectural insights — clean across {report.filesScanned} files.
               </p>
-              <div className="space-y-3">
-                {report.insights.map((i) => (
-                  <InsightCard key={i.id} insight={i} />
-                ))}
+            ) : (
+              <>
+                <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
+                  {report.insights.length} insight(s) · {report.filesScanned} files ·{" "}
+                  {new Date(report.ts).toLocaleString()}
+                </p>
+                <div className="space-y-3">
+                  {report.insights.map((i) => (
+                    <InsightCard key={i.id} insight={i} />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {report.clientBoundaries?.length ? (
+              <div className="space-y-1.5">
+                <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
+                  Client boundary trace · why heavy deps ship
+                </p>
+                <ul className="divide-line-soft divide-y">
+                  {report.clientBoundaries.map((b) => (
+                    <li key={`${b.route}:${b.dep}`} className="space-y-0.5 py-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-ink font-mono text-xs">{b.dep}</span>
+                        <StatusPill tone={b.lazy ? "good" : "warn"}>
+                          {b.lazy ? "lazy chunk" : "entry bundle"}
+                        </StatusPill>
+                      </div>
+                      <p className="text-faint truncate font-mono text-[10px]">
+                        {b.route} → … → {b.dep}
+                      </p>
+                      {b.firstClientBoundary ? (
+                        <p className="text-muted font-mono text-[10px]">
+                          first &quot;use client&quot;: {b.firstClientBoundary}
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </>
-          )
+            ) : null}
+          </>
         ) : null}
       </div>
     </SectionPanel>

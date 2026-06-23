@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-23T15:33:37.569Z",
+  "ts": "2026-06-23T17:44:22.513Z",
   "root": "./src",
   "filesScanned": 139,
   "insights": [
@@ -91,6 +91,56 @@
       "action": "Move this pure function to a Web Worker (e.g. via Comlink) so it runs off the main thread.",
       "snippet": "function runtimeAuditToMarkdown(r: RuntimeAuditPayload): string {\n  const lines: string[] = [agentPreamble(\"Runtime audit (a11y + coverage)\", r.url)];\n\n  lines.push(\"## Summary\");\n  lines.push(\n    `- Accessibility violations: ${r.accessibi",
       "boilerplate": "// markdown.worker.ts — companion worker\nimport * as Comlink from \"comlink\";\nimport { runtimeAuditToMarkdown } from \"./markdown\";\nComlink.expose({ runtimeAuditToMarkdown });\n\n// in your component / hook:\nconst worker = new Worker(new URL(\"./markdown.worker.ts\", import.meta.url));\nconst api = Comlink.wrap<{ runtimeAuditToMarkdown: typeof runtimeAuditToMarkdown }>(worker);\nconst result = await api.runtimeAuditToMarkdown(input); // now off the main thread"
+    }
+  ],
+  "clientBoundaries": [
+    {
+      "route": "app/review/page.tsx",
+      "dep": "comlink",
+      "chain": [
+        "app/review/page.tsx",
+        "src/features/review/components/code-review.tsx",
+        "src/features/review/lint/lint-client.ts",
+        "comlink"
+      ],
+      "firstClientBoundary": "src/features/review/components/code-review.tsx",
+      "lazy": false
+    },
+    {
+      "route": "app/review/page.tsx",
+      "dep": "@codemirror/view",
+      "chain": [
+        "app/review/page.tsx",
+        "src/features/review/components/code-review.tsx",
+        "src/features/review/components/code-diff.tsx",
+        "@codemirror/view"
+      ],
+      "firstClientBoundary": "src/features/review/components/code-review.tsx",
+      "lazy": false
+    },
+    {
+      "route": "app/review/page.tsx",
+      "dep": "@codemirror/state",
+      "chain": [
+        "app/review/page.tsx",
+        "src/features/review/components/code-review.tsx",
+        "src/features/review/components/code-diff.tsx",
+        "@codemirror/state"
+      ],
+      "firstClientBoundary": "src/features/review/components/code-review.tsx",
+      "lazy": false
+    },
+    {
+      "route": "app/system-design/page.tsx",
+      "dep": "mermaid",
+      "chain": [
+        "app/system-design/page.tsx",
+        "src/features/system-design/components/system-design-generator.tsx",
+        "src/features/system-design/components/mermaid-diagram.tsx",
+        "import(mermaid)"
+      ],
+      "firstClientBoundary": "src/features/system-design/components/system-design-generator.tsx",
+      "lazy": true
     }
   ]
 }

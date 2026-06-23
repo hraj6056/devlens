@@ -107,12 +107,15 @@ const KIND_TAG: Record<string, string> = {
 async function analyzeCommand(dir: string): Promise<void> {
   process.stderr.write(`Analyzing ${dir}…\n`);
   const { filesScanned, insights } = await analyzeProject(dir);
+  // Import-chain traces for heavy deps (scans app/ routes from cwd).
+  const clientBoundaries = await traceClientBoundaries(process.cwd());
   const report = analysisReportSchema.parse({
     schemaVersion: ANALYSIS_SCHEMA_VERSION,
     ts: new Date().toISOString(),
     root: dir,
     filesScanned,
     insights,
+    clientBoundaries,
   });
 
   process.stdout.write(
