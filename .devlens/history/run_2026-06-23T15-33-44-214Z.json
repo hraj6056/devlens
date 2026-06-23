@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "ts": "2026-06-23T15:33:44.214Z",
+  "url": "http://localhost:3000",
+  "runtime": {
+    "url": "http://localhost:3000",
+    "accessibility": {
+      "violations": [],
+      "passes": 19
+    },
+    "coverage": [
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3794-a6b08b49a6403eb7.js",
+        "totalBytes": 222805,
+        "unusedBytes": 136221,
+        "unusedPct": 61.1,
+        "source": {
+          "file": "webpack://_N_E/src/client/components/segment-cache/cache.ts",
+          "line": 1554,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/4bd1b696-c20fe4d52b16ca5c.js",
+        "totalBytes": 199924,
+        "unusedBytes": 132416,
+        "unusedPct": 66.2,
+        "source": {
+          "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "line": 15389,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/page-6466ac3e7ebec2bd.js",
+        "totalBytes": 33096,
+        "unusedBytes": 21967,
+        "unusedPct": 66.4,
+        "source": {
+          "file": "webpack://_N_E/src/features/history-sync/components/run-history-panel.tsx",
+          "line": 25,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/layout-fd9f28f1a5a9b24c.js",
+        "totalBytes": 27137,
+        "unusedBytes": 19064,
+        "unusedPct": 70.3,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@tanstack/query-core/build/modern/query.js",
+          "line": 23,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/7303-4328d578299d2353.js",
+        "totalBytes": 16606,
+        "unusedBytes": 16080,
+        "unusedPct": 96.8,
+        "source": {
+          "file": "webpack://_N_E/src/icons/chevron-down.ts",
+          "line": 4,
+          "column": 83,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/css/0c3051d1765856ac.css",
+        "totalBytes": 54786,
+        "unusedBytes": 9660,
+        "unusedPct": 17.6
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/5547-542feffc143c3c50.js",
+        "totalBytes": 41542,
+        "unusedBytes": 7072,
+        "unusedPct": 17,
+        "source": {
+          "file": "webpack://_N_E/src/shared/lib/utils.ts",
+          "line": 326,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3747-665566114f62be30.js",
+        "totalBytes": 8332,
+        "unusedBytes": 5954,
+        "unusedPct": 71.5,
+        "source": {
+          "file": "webpack://_N_E/node_modules/@tanstack/query-core/build/modern/utils.js",
+          "line": 139,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/webpack-3594a37ebbe30937.js",
+        "totalBytes": 6646,
+        "unusedBytes": 4638,
+        "unusedPct": 69.8,
+        "source": {
+          "file": "webpack://_N_E/webpack/runtime/get javascript chunk filename",
+          "line": 2,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8822-03d94d0b39e3836c.js",
+        "totalBytes": 11253,
+        "unusedBytes": 2613,
+        "unusedPct": 23.2,
+        "source": {
+          "file": "webpack://_N_E/src/components/dashboard/mobile-nav.tsx",
+          "line": 34,
+          "column": 7,
+          "name": "open"
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1479-7d1b1ce609294f27.js",
+        "totalBytes": 8023,
+        "unusedBytes": 2197,
+        "unusedPct": 27.4,
+        "source": {
+          "file": "webpack://_N_E/node_modules/next-themes/dist/index.mjs",
+          "line": 1,
+          "column": 43,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 527,
+        "unusedBytes": 75,
+        "unusedPct": 14.2
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/main-app-47b163cb448bf88a.js",
+        "totalBytes": 583,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 43,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 3606,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 5529,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 398,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 178,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 519,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      }
+    ],
+    "totalUnusedBytes": 357957,
+    "totalBytes": 641533,
+    "heap": {
+      "jsHeapUsed": 12854916,
+      "jsHeapTotal": 19492864
+    },
+    "memoryHotspots": [
+      {
+        "file": "webpack://_N_E/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 147,
+        "column": 0,
+        "functionName": "d",
+        "bytes": 98360
+      },
+      {
+        "file": "webpack://_N_E/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 486,
+        "column": 0,
+        "functionName": "i",
+        "bytes": 98352
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 4557,
+        "column": 0,
+        "functionName": "aw",
+        "bytes": 66428
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-server-dom-webpack/cjs/react-server-dom-webpack-client.browser.production.js",
+        "line": 1863,
+        "column": 0,
+        "functionName": "t",
+        "bytes": 66376
+      },
+      {
+        "file": "webpack://_N_E/src/shared/lib/app-router-types.ts",
+        "line": 171,
+        "column": 18,
+        "functionName": "76849",
+        "bytes": 65600
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 7678,
+        "column": 0,
+        "functionName": "id",
+        "bytes": 65568
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/process/browser.js?931d",
+        "line": 1,
+        "column": 2104,
+        "functionName": "n",
+        "bytes": 33396
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 10372,
+        "column": 0,
+        "functionName": "uo",
+        "bytes": 33228
+      },
+      {
+        "file": "webpack://_N_E/src/client/components/segment-cache/optimistic-routes.ts",
+        "line": 171,
+        "column": 16,
+        "functionName": "c",
+        "bytes": 33152
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 2592,
+        "column": 0,
+        "functionName": "rw",
+        "bytes": 32864
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 13287,
+        "column": 0,
+        "functionName": "sQ",
+        "bytes": 32844
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 17336,
+        "column": 0,
+        "functionName": "fx",
+        "bytes": 32844
+      },
+      {
+        "file": "webpack://_N_E/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 132,
+        "column": 0,
+        "functionName": "i",
+        "bytes": 32832
+      },
+      {
+        "file": "webpack://_N_E/node_modules/@tanstack/query-core/build/modern/queryClient.js",
+        "line": 36,
+        "column": 41,
+        "functionName": "(anonymous)",
+        "bytes": 32812
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react/cjs/react.production.js",
+        "line": 453,
+        "column": 21,
+        "functionName": "t.createElement",
+        "bytes": 32800
+      },
+      {
+        "file": "webpack://_N_E/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 22,
+        "column": 0,
+        "functionName": "o",
+        "bytes": 32800
+      },
+      {
+        "file": "webpack://_N_E/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 16416,
+        "column": 0,
+        "functionName": "cX",
+        "bytes": 32800
+      }
+    ]
+  }
+}
