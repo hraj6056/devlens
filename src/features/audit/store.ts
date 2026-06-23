@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { HistoryEntry } from "@/src/features/history/types";
-import { auditUrlSchema } from "./schema";
 import type { AuditReport, AuditStrategy } from "./types";
+import { normalizeAuditUrl } from "./url";
 
 const DEFAULT_URL = "https://example.com";
 
@@ -35,7 +35,7 @@ export function findReport(
   url: string,
   strategy: AuditStrategy,
 ): AuditReport | null {
-  const parsed = auditUrlSchema.safeParse(url);
-  if (!parsed.success) return null;
-  return entries.find((entry) => entry.url === parsed.data && entry.strategy === strategy)?.report ?? null;
+  const parsed = normalizeAuditUrl(url);
+  if (!parsed.ok) return null;
+  return entries.find((entry) => entry.url === parsed.url && entry.strategy === strategy)?.report ?? null;
 }

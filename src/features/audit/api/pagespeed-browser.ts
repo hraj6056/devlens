@@ -1,5 +1,5 @@
 import { normalizePageSpeed } from "../adapter";
-import { pageSpeedResponseSchema, type AuditStrategy } from "../schema";
+import type { AuditStrategy } from "../schema";
 import type { AuditReport } from "../types";
 
 const PAGESPEED_ENDPOINT = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
@@ -44,6 +44,9 @@ export async function runPageSpeed(
       throw new AuditError(`PageSpeed request failed (${response.status})`);
     }
 
+    // Lazy zod: load the (large) response schema only when an audit actually runs,
+    // keeping zod out of the /audit route entry. This runs on user action, not render.
+    const { pageSpeedResponseSchema } = await import("../schema");
     const parsed = pageSpeedResponseSchema.safeParse(await response.json());
     if (!parsed.success) throw new AuditError("Could not parse the PageSpeed response.");
 

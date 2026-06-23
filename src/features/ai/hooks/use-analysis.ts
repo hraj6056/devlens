@@ -7,7 +7,6 @@ import { useKeysStore } from "@/src/features/settings/store";
 import type { AuditReport } from "@/src/features/audit/types";
 import { useAnalysisCache } from "../cache";
 import { buildAnalysisPrompt } from "../prompt";
-import { aiAnalysisModelSchema } from "../schema";
 import type { AiAnalysis } from "../types";
 
 /**
@@ -43,6 +42,9 @@ export function useAnalysis(report: AuditReport | null) {
       const target = report as AuditReport;
       const key = geminiKey.trim();
       if (!key) throw new Error("Add your Gemini key in Settings to generate analysis.");
+      // Lazy zod: load the model schema only when analysis actually runs, so zod
+      // stays out of the /audit route entry (this is a user-triggered query).
+      const { aiAnalysisModelSchema } = await import("../schema");
       const analysis: AiAnalysis = {
         source: "live",
         ...(await generateStructured(buildAnalysisPrompt(target), aiAnalysisModelSchema, key, (t) =>

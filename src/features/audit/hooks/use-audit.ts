@@ -3,8 +3,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useKeysStore } from "@/src/features/settings/store";
 import { runPageSpeed } from "../api/pagespeed-browser";
-import { auditUrlSchema } from "../schema";
 import type { AuditReport, AuditStrategy } from "../types";
+import { normalizeAuditUrl } from "../url";
 
 type RunAuditInput = {
   url: string;
@@ -20,15 +20,15 @@ export function useAudit() {
 
   return useMutation<AuditReport, Error, RunAuditInput>({
     mutationFn: async ({ url, strategy = "mobile" }) => {
-      const parsed = auditUrlSchema.safeParse(url);
-      if (!parsed.success) {
-        throw new Error(parsed.error.issues[0]?.message ?? "Enter a valid URL");
+      const parsed = normalizeAuditUrl(url);
+      if (!parsed.ok) {
+        throw new Error(parsed.error);
       }
       const key = pagespeedKey.trim();
       if (!key) {
         throw new Error("Add your Google PageSpeed key in Settings to run audits.");
       }
-      return runPageSpeed(parsed.data, strategy, key);
+      return runPageSpeed(parsed.url, strategy, key);
     },
   });
 }

@@ -14,7 +14,7 @@ import { useArchiveReport } from "@/src/features/history/archive";
 import { useMetricsLog } from "@/src/features/history/metrics-log";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useAudit } from "../hooks/use-audit";
-import { auditUrlSchema } from "../schema";
+import { isValidAuditUrl, normalizeAuditUrl } from "../url";
 import { ReportExport } from "@/src/lib/report-export";
 import { auditReportToMarkdown } from "../markdown";
 import { findReport, useAuditStore } from "../store";
@@ -80,17 +80,17 @@ export function AuditWorkspace() {
     if (runNonce === lastNonce.current) return;
     lastNonce.current = runNonce;
     const { url: u, strategy: s } = useAuditStore.getState();
-    const parsed = auditUrlSchema.safeParse(u);
-    if (parsed.success) mutate({ url: parsed.data, strategy: s });
+    const parsed = normalizeAuditUrl(u);
+    if (parsed.ok) mutate({ url: parsed.url, strategy: s });
   }, [runNonce, mutate]);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = auditUrlSchema.safeParse(url);
-    if (parsed.success) mutate({ url: parsed.data, strategy });
+    const parsed = normalizeAuditUrl(url);
+    if (parsed.ok) mutate({ url: parsed.url, strategy });
   }
 
-  const urlValid = auditUrlSchema.safeParse(url).success;
+  const urlValid = isValidAuditUrl(url);
   const showUrlError = url.trim().length > 0 && !urlValid;
 
   return (
