@@ -8,8 +8,7 @@ import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useAnalysisIngest } from "@/src/features/history-sync/use-analysis-ingest";
 import { useRepoHistory, useRepos } from "@/src/features/pipeline/hooks/use-github";
-import { useKeysStore } from "@/src/features/settings/store";
-import { useHydrated } from "@/src/lib/use-hydrated";
+import { useKeyFlag } from "@/src/features/settings/store";
 import type { AnalysisInsight } from "@devlens/schema/analysis";
 
 const KIND_LABEL: Record<AnalysisInsight["kind"], string> = {
@@ -81,11 +80,8 @@ function InsightCard({ insight }: { insight: AnalysisInsight }) {
 /** Studio /audit "Architecture" tab — hydrates devlens analyze output (.devlens/history). */
 export function ArchitectureInsights() {
   const { report: uploaded, error: uploadError, busy, ingestFiles } = useAnalysisIngest();
-  const hydrated = useHydrated();
-  // Gate on hydration: the persisted token is absent in server HTML, so reading it
-  // during the first client render would diverge and trip React #418.
-  const tokenPresent = useKeysStore((s) => s.githubToken.trim().length > 0);
-  const hasToken = hydrated && tokenPresent;
+  // Hydration-safe (see useKeyFlag) — avoids React #418 from the persisted token.
+  const hasToken = useKeyFlag((s) => s.githubToken.trim().length > 0);
   const repos = useRepos();
   const [repo, setRepo] = useState<string | null>(null);
   const history = useRepoHistory(repo);

@@ -7,7 +7,7 @@ import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useArchiveReport } from "@/src/features/history/archive";
-import { useKeysStore } from "@/src/features/settings/store";
+import { useKeyFlag } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { useSystemDesign } from "../hooks/use-system-design";
 import { systemDesignToMarkdown } from "../markdown";
@@ -30,7 +30,7 @@ function ListPanel({ title, items, eyebrow }: { title: string; items: string[]; 
 
 export function SystemDesignGenerator() {
   const [description, setDescription] = useState("");
-  const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
+  const hasGemini = useKeyFlag((state) => state.geminiKey.trim().length > 0);
   const design = useSystemDesign();
   const { mutate } = design;
   const result = design.data;

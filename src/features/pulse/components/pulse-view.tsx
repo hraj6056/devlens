@@ -14,7 +14,7 @@ import { useAuditStore } from "@/src/features/audit/store";
 import { useArchiveReport } from "@/src/features/history/archive";
 import { useHistoryStore } from "@/src/features/history/store";
 import { useMetricsLog } from "@/src/features/history/metrics-log";
-import { useKeysStore } from "@/src/features/settings/store";
+import { useKeyFlag } from "@/src/features/settings/store";
 import { usePersonaStore } from "@/src/features/settings/persona-store";
 import type { AuditReport, CoreVital } from "@/src/features/audit/types";
 
@@ -34,7 +34,7 @@ function plainSummary(report: AuditReport): string {
 
 /** Pulse surface for /audit: rings + vitals + a plain summary. No tables, AST, or heap. */
 export function PulseView() {
-  const hasKey = useKeysStore((s) => s.pagespeedKey.trim().length > 0);
+  const hasKey = useKeyFlag((s) => s.pagespeedKey.trim().length > 0);
   const audit = useAudit();
   const report = audit.data;
   const url = useAuditStore((s) => s.url);

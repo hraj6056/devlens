@@ -8,7 +8,7 @@ import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useArchiveReport } from "@/src/features/history/archive";
-import { useKeysStore } from "@/src/features/settings/store";
+import { useKeyFlag } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { useArchitecture } from "../hooks/use-architecture";
 import { architecturePlanToMarkdown } from "../markdown";
@@ -23,7 +23,7 @@ const EXAMPLES = ["Build a Kanban board", "Build a Netflix homepage", "Build a r
 
 export function ArchitectureGenerator() {
   const [description, setDescription] = useState("");
-  const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
+  const hasGemini = useKeyFlag((state) => state.geminiKey.trim().length > 0);
   const architecture = useArchitecture();
   const { mutate } = architecture;
   const plan = architecture.data;

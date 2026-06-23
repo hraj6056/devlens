@@ -7,7 +7,7 @@ import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { findReport, useAuditStore } from "@/src/features/audit/store";
 import { useHistoryStore } from "@/src/features/history/store";
-import { useKeysStore } from "@/src/features/settings/store";
+import { useKeyFlag } from "@/src/features/settings/store";
 import { useArchiveReport } from "@/src/features/history/archive";
 import { ReportExport } from "@/src/lib/report-export";
 import { useAnalysis } from "../hooks/use-analysis";
@@ -30,7 +30,7 @@ export function AiAnalysisPanel() {
   const url = useAuditStore((state) => state.url);
   const strategy = useAuditStore((state) => state.strategy);
   const entries = useHistoryStore((state) => state.entries);
-  const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
+  const hasGemini = useKeyFlag((state) => state.geminiKey.trim().length > 0);
 
   // Analysis follows the current target's report — not stale data.
   const report = useMemo(() => findReport(entries, url, strategy), [entries, url, strategy]);

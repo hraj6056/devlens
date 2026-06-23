@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useKeysStore } from "@/src/features/settings/store";
+import { useKeyFlag } from "@/src/features/settings/store";
 
 function Row({ label, ok }: { label: string; ok: boolean }) {
   return (
@@ -20,8 +20,8 @@ function Row({ label, ok }: { label: string; ok: boolean }) {
 }
 
 export function EngineStatus() {
-  const hasPageSpeed = useKeysStore((s) => s.pagespeedKey.trim().length > 0);
-  const hasGemini = useKeysStore((s) => s.geminiKey.trim().length > 0);
+  const hasPageSpeed = useKeyFlag((s) => s.pagespeedKey.trim().length > 0);
+  const hasGemini = useKeyFlag((s) => s.geminiKey.trim().length > 0);
 
   return (
     <Link

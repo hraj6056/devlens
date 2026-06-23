@@ -8,7 +8,7 @@ import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useArchiveReport } from "@/src/features/history/archive";
-import { useKeysStore } from "@/src/features/settings/store";
+import { useKeyFlag } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { formatBytes } from "../analyzer";
 import { buildCaptureScript } from "../capture-script";
@@ -25,7 +25,7 @@ function severityTone(s: "High" | "Medium" | "Low") {
 }
 
 function MemoryAiPanel({ report, ai }: { report: MemoryReport; ai: MemoryAi }) {
-  const hasGemini = useKeysStore((s) => s.geminiKey.trim().length > 0);
+  const hasGemini = useKeyFlag((s) => s.geminiKey.trim().length > 0);
   const result = ai.data;
 
   return (

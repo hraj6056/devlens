@@ -5,7 +5,7 @@ import { Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { useHistoryStore } from "@/src/features/history/store";
-import { useKeysStore } from "@/src/features/settings/store";
+import { useKeyFlag } from "@/src/features/settings/store";
 import { SAMPLE_REPORTS } from "../samples";
 import { useAuditStore } from "../store";
 import type { AuditReport } from "../types";
@@ -22,7 +22,7 @@ export function Onboarding() {
   const addToHistory = useHistoryStore((state) => state.add);
   const setUrl = useAuditStore((state) => state.setUrl);
   const setStrategy = useAuditStore((state) => state.setStrategy);
-  const hasKeys = useKeysStore((s) => s.pagespeedKey.trim().length > 0 && s.geminiKey.trim().length > 0);
+  const hasKeys = useKeyFlag((s) => s.pagespeedKey.trim().length > 0 && s.geminiKey.trim().length > 0);
 
   function pick(report: AuditReport) {
     addToHistory(report); // surfaces via the derived report (url + strategy match)

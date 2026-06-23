@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useArchiveReport } from "@/src/features/history/archive";
-import { useKeysStore } from "@/src/features/settings/store";
+import { useKeyFlag } from "@/src/features/settings/store";
 import { ReportExport } from "@/src/lib/report-export";
 import { useReview } from "../hooks/use-review";
 import { buildLintContext } from "../lint/lint-client";
@@ -59,7 +59,7 @@ function blankFile(n: number): ReviewFile {
 }
 
 export function CodeReview() {
-  const hasGemini = useKeysStore((state) => state.geminiKey.trim().length > 0);
+  const hasGemini = useKeyFlag((state) => state.geminiKey.trim().length > 0);
   const review = useReview();
   const { mutate } = review;
   const result = review.data;

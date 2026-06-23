@@ -7,8 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useRepoHistory, useRepos } from "@/src/features/pipeline/hooks/use-github";
-import { useKeysStore } from "@/src/features/settings/store";
-import { useHydrated } from "@/src/lib/use-hydrated";
+import { useKeyFlag } from "@/src/features/settings/store";
 import { useRunIngest } from "../use-run-ingest";
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
@@ -25,10 +24,8 @@ const prettySource = (file: string) =>
  *  output) via the contents API, or upload locally. Runtime data (coverage/a11y/heap). */
 export function RunHistoryPanel() {
   const { runs: uploaded, error: uploadError, busy, ingestFiles } = useRunIngest();
-  const hydrated = useHydrated();
-  // Persisted token isn't in server HTML — gate on hydration to avoid React #418.
-  const tokenPresent = useKeysStore((s) => s.githubToken.trim().length > 0);
-  const hasToken = hydrated && tokenPresent;
+  // Hydration-safe (see useKeyFlag) — avoids React #418 from the persisted token.
+  const hasToken = useKeyFlag((s) => s.githubToken.trim().length > 0);
   const repos = useRepos();
   const [repo, setRepo] = useState<string | null>(null);
   const history = useRepoHistory(repo);
