@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "ts": "2026-06-23T00:55:15.600Z",
+  "url": "https://devlens-gamma.vercel.app",
+  "runtime": {
+    "url": "https://devlens-gamma.vercel.app",
+    "accessibility": {
+      "violations": [],
+      "passes": 19
+    },
+    "coverage": [
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/1i2w47zijbiiz.js",
+        "totalBytes": 265511,
+        "unusedBytes": 223714,
+        "unusedPct": 84.3
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/02z3qbeavuhii.js",
+        "totalBytes": 227537,
+        "unusedBytes": 145712,
+        "unusedPct": 64
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/0z_z5n9fo550x.js",
+        "totalBytes": 122583,
+        "unusedBytes": 115300,
+        "unusedPct": 94.1
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/3364qrenn7vr2.js",
+        "totalBytes": 138003,
+        "unusedBytes": 95502,
+        "unusedPct": 69.2
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/1-8s9_t85wwr4.js",
+        "totalBytes": 54644,
+        "unusedBytes": 49000,
+        "unusedPct": 89.7
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/07-hzktxqjvzd.js",
+        "totalBytes": 53149,
+        "unusedBytes": 42861,
+        "unusedPct": 80.6
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/3aas3qau2bd5i.js",
+        "totalBytes": 53713,
+        "unusedBytes": 34532,
+        "unusedPct": 64.3
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/0yl9zp_5o22dw.js",
+        "totalBytes": 22145,
+        "unusedBytes": 15031,
+        "unusedPct": 67.9
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/03g0zuy_x0sw-.js",
+        "totalBytes": 25081,
+        "unusedBytes": 14026,
+        "unusedPct": 55.9
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/0_8y92xg60ach.js",
+        "totalBytes": 27349,
+        "unusedBytes": 13859,
+        "unusedPct": 50.7
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/2g2j_ooh9ntvm.js",
+        "totalBytes": 59876,
+        "unusedBytes": 12344,
+        "unusedPct": 20.6
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/252kotiu2dv1l.css",
+        "totalBytes": 60799,
+        "unusedBytes": 10081,
+        "unusedPct": 16.6
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/_next/static/chunks/turbopack-1iiq-fsg78ik7.js",
+        "totalBytes": 11019,
+        "unusedBytes": 6171,
+        "unusedPct": 56
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/08b7789d7a16c504/script.js",
+        "totalBytes": 2495,
+        "unusedBytes": 2162,
+        "unusedPct": 86.7
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/",
+        "totalBytes": 527,
+        "unusedBytes": 75,
+        "unusedPct": 14.2
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/",
+        "totalBytes": 43,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/",
+        "totalBytes": 2410,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/",
+        "totalBytes": 5541,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/",
+        "totalBytes": 3313,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "https://devlens-gamma.vercel.app/",
+        "totalBytes": 178,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      }
+    ],
+    "totalUnusedBytes": 780370,
+    "totalBytes": 1136571,
+    "heap": {
+      "jsHeapUsed": 14381696,
+      "jsHeapTotal": 21327872
+    }
+  }
+}
