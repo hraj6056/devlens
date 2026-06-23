@@ -171,6 +171,41 @@ export function RunHistoryPanel() {
               ) : null;
             })()}
 
+            {(() => {
+              const s = latest.runtime.sessionLeaks;
+              if (!s) return null;
+              const retained = s.hotspots.reduce((n, h) => n + h.bytes, 0);
+              return (
+                <div className="space-y-1">
+                  <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
+                    Interactive session leaks → source · {s.iterations}× loop · {kb(retained)} retained
+                    post-GC
+                  </p>
+                  {s.hotspots.length === 0 ? (
+                    <p className="text-muted text-xs">
+                      No allocations survived the {s.iterations}-iteration loop — no compounding leak
+                      detected.
+                    </p>
+                  ) : (
+                    <ul className="divide-line-soft divide-y">
+                      {s.hotspots.slice(0, 6).map((h) => (
+                        <li
+                          key={`${h.file}:${h.line}:${h.column}`}
+                          className="flex items-center justify-between gap-3 py-1.5 text-xs"
+                        >
+                          <span className="text-ink min-w-0 truncate font-mono">
+                            {prettySource(h.file)}:{h.line}
+                            <span className="text-faint"> · {h.functionName}</span>
+                          </span>
+                          <span className="text-bad shrink-0 font-mono tabular-nums">{kb(h.bytes)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })()}
+
             {runs.length > 1 ? (
               <div className="space-y-1">
                 <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
