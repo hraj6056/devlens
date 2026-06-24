@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write # push the analysis JSON back to main
+  pull-requests: write # open an AI-remediation PR when the gate fails
 
 jobs:
   telemetry:
@@ -36,8 +37,12 @@ jobs:
         run: npx next build --webpack
 
       # Static AST crawl → analysis_latest.json (Architecture insights). No browser.
+      # --explain grounds each insight in real source + a paste-able Gemini fix when the
+      # GEMINI_API_KEY secret is set; degrades silently to the plain report when it isn't.
       - name: Run architectural analysis
-        run: npm run cli:analyze
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run cli:analyze -- --explain
 
       # Serve the local build and audit localhost → run_*.json (a11y / unused JS / heap,
       # now with source-mapped hotspots). Server + audit share one step so the background
@@ -73,6 +78,46 @@ jobs:
           else
             git commit -m "chore: nightly DevLens snapshot [skip ci]"
             git push origin HEAD:main
+          fi
+
+      # Gate failed? If --explain produced grounded fixes, surface them on a remediation PR
+      # (the engineer reviews + applies — we never auto-merge unvetted AI code). Uses one
+      # stable branch: if a PR is already open, just push another commit to it instead of
+      # opening a new one. Skips cleanly when there are no suggestions (e.g. no GEMINI_API_KEY).
+      - name: AI remediation PR (on gate failure)
+        if: steps.devlens_check.outputs.failed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! npx tsx packages/cli/src/cli.ts remediation > REMEDIATION.md 2>/dev/null; then
+            echo "Gate failed but no AI suggestions (set GEMINI_API_KEY secret to enable). Skipping PR."
+            exit 0
+          fi
+          BRANCH="devlens/autofix"
+          git config user.name "devlens-bot"
+          git config user.email "bot@devlens.app"
+          # Reuse the branch if it exists upstream, else fork it from the current commit.
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$BRANCH"
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+          else
+            git checkout -b "$BRANCH"
+          fi
+          git add .devlens/history/analysis_latest.json REMEDIATION.md
+          if git diff --cached --quiet; then
+            echo "No remediation changes to add."
+            exit 0
+          fi
+          git commit -m "chore(devlens): AI remediation update [skip ci]"
+          git push origin "$BRANCH"
+          # Open a PR only when one isn't already open for the branch; otherwise the push above
+          # is the "just add a commit" path.
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "DevLens: AI remediation for failed architecture gate" \
+              --body-file REMEDIATION.md
+          else
+            echo "PR already open for $BRANCH — pushed an additional commit."
           fi
 
       - name: Enforce invariant gate

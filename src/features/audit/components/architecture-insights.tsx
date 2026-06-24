@@ -66,7 +66,15 @@ function InsightCard({ insight }: { insight: AnalysisInsight }) {
           </pre>
         </div>
       ) : null}
-      {insight.boilerplate ? (
+      {insight.ai ? (
+        <div className="border-accent/30 bg-accent/5 space-y-2 rounded-md border p-3">
+          <p className="text-accent text-[10px] font-semibold tracking-wider uppercase">
+            ✦ AI explanation &amp; fix · {insight.ai.path}
+          </p>
+          <p className="text-ink text-sm leading-6">{insight.ai.explanation}</p>
+          <CodeBlock code={insight.ai.fix} />
+        </div>
+      ) : insight.boilerplate ? (
         <div>
           <p className="text-faint mb-1 text-[10px] font-semibold tracking-wider uppercase">Actionable fix</p>
           <CodeBlock code={insight.boilerplate} />

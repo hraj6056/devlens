@@ -29,6 +29,7 @@ import {
 } from "@devlens/schema/run";
 import type { LintFinding } from "@devlens/schema/lint";
 import { analyzeProject } from "./analyze";
+import { explainInsights } from "./explain";
 import { traceClientBoundaries } from "./trace";
 
 async function traceCommand(deps: string[]): Promise<void> {
@@ -148,9 +149,23 @@ const KIND_TAG: Record<string, string> = {
   "dynamic-import": "📦 CODE-SPLITTING",
 };
 
-async function analyzeCommand(dir: string): Promise<void> {
+async function analyzeCommand(dir: string, explain: boolean): Promise<void> {
   process.stderr.write(`Analyzing ${dir}…\n`);
-  const { filesScanned, insights } = await analyzeProject(dir);
+  const { filesScanned, insights: rawInsights } = await analyzeProject(dir);
+
+  // --explain: ground each insight in the real source and ask Gemini for a paste-able fix.
+  // No key → degrade gracefully to the standard (non-AI) report; never error out.
+  let insights = rawInsights;
+  if (explain && insights.length > 0) {
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (apiKey) {
+      process.stderr.write(`Explaining ${insights.length} insight(s) via Gemini…\n`);
+      insights = await explainInsights(insights, dir, apiKey, (m) => process.stderr.write(`${m}\n`));
+    } else {
+      process.stderr.write("note: --explain given but no GEMINI_API_KEY — emitting the standard report.\n");
+    }
+  }
+
   // Import-chain traces for heavy deps (scans app/ routes from cwd).
   const clientBoundaries = await traceClientBoundaries(process.cwd());
   const report = analysisReportSchema.parse({
@@ -172,6 +187,11 @@ async function analyzeCommand(dir: string): Promise<void> {
     process.stdout.write(
       `\n[${i.id}] ${KIND_TAG[i.kind] ?? i.kind}\nFile:   ${i.file}:${i.line}${i.symbol ? `\nSymbol: ${i.symbol}` : ""}\nWhy:    ${i.message}\nAction: ${i.action}\n`,
     );
+    if (i.ai) {
+      process.stdout.write(
+        `\nAI explanation:\n  ${i.ai.explanation}\n\nAI fix (${i.ai.path}) — drop-in replacement:\n${i.ai.fix}\n`,
+      );
+    }
   }
 
   const dest = join(process.cwd(), ".devlens", "history");
@@ -298,6 +318,54 @@ async function checkCommand(): Promise<void> {
   process.stdout.write("✅ DevLens architectural invariants passed — clear to merge.\n");
 }
 
+/**
+ * Render the latest analysis's Gemini fixes as a Markdown remediation report (stdout) —
+ * the body for an auto-remediation PR. Each entry: where, why, and a paste-able drop-in fix.
+ * Exits 1 with no output when there are no AI suggestions, so a CI step can branch on it.
+ */
+async function remediationCommand(): Promise<void> {
+  const histDir = join(process.cwd(), ".devlens", "history");
+  let report;
+  try {
+    report = analysisReportSchema.parse(
+      JSON.parse(await readFile(join(histDir, "analysis_latest.json"), "utf8")),
+    );
+  } catch {
+    process.stderr.write("error: no analysis ledger. Run `devlens analyze --explain` first.\n");
+    process.exitCode = 1;
+    return;
+  }
+  const withAi = report.insights.filter((i) => i.ai);
+  if (withAi.length === 0) {
+    process.stderr.write(
+      "note: no AI suggestions in the latest analysis (run analyze --explain with GEMINI_API_KEY).\n",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const out: string[] = [
+    "## 🤖 DevLens AI remediation",
+    "",
+    `${withAi.length} insight(s) with grounded, paste-able fixes from \`devlens analyze --explain\`.`,
+    "",
+  ];
+  for (const i of withAi) {
+    out.push(
+      `### \`${i.id}\` ${KIND_TAG[i.kind] ?? i.kind} — \`${i.ai!.path}:${i.line}\``,
+      "",
+      `**Why:** ${i.ai!.explanation}`,
+      "",
+      "**Fix — drop-in replacement:**",
+      "",
+      "```tsx",
+      i.ai!.fix,
+      "```",
+      "",
+    );
+  }
+  process.stdout.write(`${out.join("\n")}\n`);
+}
+
 async function main(argv: string[]): Promise<void> {
   const [cmd, ...rest] = argv;
   if (cmd === "run") {
@@ -314,8 +382,8 @@ async function main(argv: string[]): Promise<void> {
   }
   if (cmd === "analyze") {
     const di = rest.indexOf("--dir");
-    const dir = di >= 0 ? rest[di + 1] : rest[0];
-    await analyzeCommand(dir ?? "./src");
+    const dir = di >= 0 ? rest[di + 1] : rest.find((a) => !a.startsWith("--"));
+    await analyzeCommand(dir ?? "./src", rest.includes("--explain"));
     return;
   }
   if (cmd === "gate" && rest.length > 0) {
@@ -328,6 +396,10 @@ async function main(argv: string[]): Promise<void> {
   }
   if (cmd === "check") {
     await checkCommand();
+    return;
+  }
+  if (cmd === "remediation") {
+    await remediationCommand();
     return;
   }
   if (cmd === "assert" && rest[0]) {
@@ -346,9 +418,10 @@ async function main(argv: string[]): Promise<void> {
       "  devlens run <url> [--session <path>]        headless audit (+ interactive leak profile) → .devlens/history/\n" +
       "  devlens gate <file...>                      oxc perf lints; exits 1 on errors\n" +
       "  devlens assert <stats.json> --budget <KB>   initial-JS budget gate; exits 1 if over\n" +
-      "  devlens analyze --dir <dir>                 project AST analysis → .devlens/history/analysis_latest.json\n" +
+      "  devlens analyze --dir <dir> [--explain]     project AST analysis (--explain: Gemini fixes, needs GEMINI_API_KEY)\n" +
       '  devlens trace [dep...]                      trace heavy deps from routes to their first "use client" boundary\n' +
-      "  devlens check                               gate the latest ledgers against .devlensrc.json; exits 1 on breach\n",
+      "  devlens check                               gate the latest ledgers against .devlensrc.json; exits 1 on breach\n" +
+      "  devlens remediation                         render the latest --explain AI fixes as Markdown (PR body); exits 1 if none\n",
   );
 }
 

@@ -4,6 +4,18 @@ import { z } from "zod";
  *  .devlens/history/analysis_latest.json; Studio UI hydrates it. Versioned. */
 export const ANALYSIS_SCHEMA_VERSION = 1;
 
+/** Gemini-authored explanation + drop-in fix for one insight, grounded in the real
+ *  source at file:line (devlens analyze --explain). Optional — only present when the AI
+ *  pass ran. `fix` is a full replacement for `targetRegion`, ready to paste over it. */
+export const insightAiSchema = z.object({
+  explanation: z.string(),
+  /** Replacement code block for the flagged region — directly paste-able. */
+  fix: z.string(),
+  /** Repo-relative path the fix applies to (echoed from the insight, AI-confirmed). */
+  path: z.string(),
+});
+export type InsightAi = z.infer<typeof insightAiSchema>;
+
 export const analysisInsightSchema = z.object({
   id: z.string(), // e.g. "XR-01"
   kind: z.enum(["dynamic-import", "thread-offload"]),
@@ -14,6 +26,7 @@ export const analysisInsightSchema = z.object({
   action: z.string(),
   snippet: z.string().optional(), // offending source slice (UI context)
   boilerplate: z.string().optional(), // copy-paste fix (e.g. Comlink worker)
+  ai: insightAiSchema.optional(), // Gemini explanation + real-code fix (--explain)
 });
 export type AnalysisInsight = z.infer<typeof analysisInsightSchema>;
 
