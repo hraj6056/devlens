@@ -1,8 +1,14 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-26T11:53:14.273Z",
-  "passed": true,
-  "violations": [],
+  "ts": "2026-06-26T12:54:23.139Z",
+  "passed": false,
+  "violations": [
+    {
+      "rule": "thread-blocking-compute",
+      "message": "badMatrixMultiply at features/leak-demo/garbage.ts:32",
+      "detail": "\"badMatrixMultiply\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
+    }
+  ],
   "config": {
     "maxEntryBundleLeaks": 0,
     "allowThreadBlockingCompute": false,

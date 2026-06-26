@@ -1,0 +1,6 @@
+{
+  "targetUrl": "http://localhost:3000/leak-demo",
+  "iterations": 8,
+  "settleMs": 300,
+  "steps": [{ "action": "wait", "ms": 300 }]
+}
