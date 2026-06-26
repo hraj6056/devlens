@@ -9,6 +9,7 @@ import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useRepoHistory, useRepos } from "@/src/features/pipeline/hooks/use-github";
 import { useKeyFlag } from "@/src/features/settings/store";
 import { useRunIngest } from "../use-run-ingest";
+import { SessionLeakCard } from "./session-leak-card";
 
 const kb = (b: number) => `${Math.round(b / 1024)} KB`;
 const mb = (b: number) => `${Math.round(b / 1024 / 1024)} MB`;
@@ -171,79 +172,7 @@ export function RunHistoryPanel() {
               ) : null;
             })()}
 
-            {(() => {
-              const s = latest.runtime.sessionLeaks;
-              if (!s) return null;
-              const retained = s.hotspots.reduce((n, h) => n + h.bytes, 0);
-              return (
-                <div className="space-y-1">
-                  <p className="text-faint font-mono text-[10px] tracking-wider uppercase">
-                    Interactive session leaks → source · {s.iterations}× loop · {kb(retained)} retained
-                    post-GC
-                  </p>
-                  {s.hotspots.length === 0 ? (
-                    <p className="text-muted text-xs">
-                      No allocations survived the {s.iterations}-iteration loop — no compounding leak
-                      detected.
-                    </p>
-                  ) : (
-                    <ul className="divide-line-soft divide-y">
-                      {s.hotspots.slice(0, 6).map((h) => (
-                        <li
-                          key={`${h.file}:${h.line}:${h.column}`}
-                          className="flex items-center justify-between gap-3 py-1.5 text-xs"
-                        >
-                          <span className="text-ink min-w-0 truncate font-mono">
-                            {prettySource(h.file)}:{h.line}
-                            <span className="text-faint"> · {h.functionName}</span>
-                          </span>
-                          <span className="text-bad shrink-0 font-mono tabular-nums">{kb(h.bytes)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  {s.memoryTimeline && s.memoryTimeline.length >= 2
-                    ? (() => {
-                        const tl = s.memoryTimeline;
-                        const slope = tl[tl.length - 1] - tl[0];
-                        const climbing = slope > 256 * 1024; // >256KB across the loop
-                        return (
-                          <p
-                            className={`font-mono text-[11px] ${climbing ? "text-bad" : "text-muted"}`}
-                            title={tl.map((b) => kb(b)).join(" → ")}
-                          >
-                            Heap curve: {kb(tl[0])} → {kb(tl[tl.length - 1])} ({slope >= 0 ? "+" : ""}
-                            {kb(slope)} over {tl.length} iters) ·{" "}
-                            {climbing ? "climbing — likely leak" : "flat — stable"}
-                          </p>
-                        );
-                      })()
-                    : null}
-
-                  {s.blockingCalls && s.blockingCalls.length > 0 ? (
-                    <ul className="divide-line-soft divide-y">
-                      {s.blockingCalls.slice(0, 6).map((b, i) => (
-                        <li key={i} className="flex items-center justify-between gap-3 py-1.5 text-xs">
-                          <span className="min-w-0 truncate font-mono">
-                            <span className={b.kind === "slow-request" ? "text-warn" : "text-bad"}>
-                              [{b.kind}]
-                            </span>{" "}
-                            <span className="text-muted">
-                              {b.method ? `${b.method} ` : ""}
-                              {b.url ? prettySource(b.url) : "main-thread task"}
-                            </span>
-                          </span>
-                          <span className="text-faint shrink-0 font-mono tabular-nums">
-                            {Math.round(b.durationMs)}ms
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              );
-            })()}
+            {latest.runtime.sessionLeaks ? <SessionLeakCard session={latest.runtime.sessionLeaks} /> : null}
 
             {runs.length > 1 ? (
               <div className="space-y-1">
