@@ -202,6 +202,45 @@ export function RunHistoryPanel() {
                       ))}
                     </ul>
                   )}
+
+                  {s.memoryTimeline && s.memoryTimeline.length >= 2
+                    ? (() => {
+                        const tl = s.memoryTimeline;
+                        const slope = tl[tl.length - 1] - tl[0];
+                        const climbing = slope > 256 * 1024; // >256KB across the loop
+                        return (
+                          <p
+                            className={`font-mono text-[11px] ${climbing ? "text-bad" : "text-muted"}`}
+                            title={tl.map((b) => kb(b)).join(" → ")}
+                          >
+                            Heap curve: {kb(tl[0])} → {kb(tl[tl.length - 1])} ({slope >= 0 ? "+" : ""}
+                            {kb(slope)} over {tl.length} iters) ·{" "}
+                            {climbing ? "climbing — likely leak" : "flat — stable"}
+                          </p>
+                        );
+                      })()
+                    : null}
+
+                  {s.blockingCalls && s.blockingCalls.length > 0 ? (
+                    <ul className="divide-line-soft divide-y">
+                      {s.blockingCalls.slice(0, 6).map((b, i) => (
+                        <li key={i} className="flex items-center justify-between gap-3 py-1.5 text-xs">
+                          <span className="min-w-0 truncate font-mono">
+                            <span className={b.kind === "slow-request" ? "text-warn" : "text-bad"}>
+                              [{b.kind}]
+                            </span>{" "}
+                            <span className="text-muted">
+                              {b.method ? `${b.method} ` : ""}
+                              {b.url ? prettySource(b.url) : "main-thread task"}
+                            </span>
+                          </span>
+                          <span className="text-faint shrink-0 font-mono tabular-nums">
+                            {Math.round(b.durationMs)}ms
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
               );
             })()}

@@ -51,6 +51,16 @@ export const memoryHotspotSchema = z.object({
 });
 export type MemoryHotspot = z.infer<typeof memoryHotspotSchema>;
 
+/** A main-thread-blocking event observed live during the interaction loop. `sync-xhr` and
+ *  `long-task` genuinely block paint (confirmed); `slow-request` is wall-clock-slow (suspect). */
+export const blockingCallSchema = z.object({
+  kind: z.enum(["sync-xhr", "long-task", "slow-request"]),
+  url: z.string().optional(), // absent for long-task
+  method: z.string().optional(),
+  durationMs: z.number(),
+});
+export type BlockingCall = z.infer<typeof blockingCallSchema>;
+
 /** Post-GC survivors after an interactive-session loop, source-mapped — the leak report.
  *  The `sessionConfig` *input* (the click matrix) lives in ./session; this is its output. */
 export const sessionLeakReportSchema = z.object({
@@ -59,6 +69,10 @@ export const sessionLeakReportSchema = z.object({
   steps: z.number(),
   /** Allocations still retained after the final forced GC, mapped to source. */
   hotspots: z.array(memoryHotspotSchema),
+  /** Retained JS heap (bytes) after a GC at the end of each iteration — the leak curve. */
+  memoryTimeline: z.array(z.number()).optional(),
+  /** Main-thread-blocking events seen during the loop (sync XHR, long tasks, slow requests). */
+  blockingCalls: z.array(blockingCallSchema).optional(),
 });
 export type SessionLeakReport = z.infer<typeof sessionLeakReportSchema>;
 

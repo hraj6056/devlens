@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "ts": "2026-06-26T07:11:28.980Z",
+  "url": "http://localhost:3000/review",
+  "runtime": {
+    "url": "http://localhost:3000/review",
+    "accessibility": {
+      "violations": [
+        {
+          "id": "aria-input-field-name",
+          "impact": "serious",
+          "help": "ARIA input fields must have an accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/aria-input-field-name?application=axe-puppeteer",
+          "count": 1,
+          "selectors": [".cm-content"]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axe-puppeteer",
+          "count": 1,
+          "selectors": [".cm-placeholder"]
+        }
+      ],
+      "passes": 20
+    },
+    "coverage": [
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1-cwjdqyj5mcn.js",
+        "totalBytes": 409098,
+        "unusedBytes": 230062,
+        "unusedPct": 56.2,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/02z3qbeavuhii.js",
+        "totalBytes": 227537,
+        "unusedBytes": 132226,
+        "unusedPct": 58.1,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3364qrenn7vr2.js",
+        "totalBytes": 138003,
+        "unusedBytes": 94295,
+        "unusedPct": 68.3,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1-8s9_t85wwr4.js",
+        "totalBytes": 54644,
+        "unusedBytes": 48943,
+        "unusedPct": 89.6,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/07-hzktxqjvzd.js",
+        "totalBytes": 53149,
+        "unusedBytes": 42810,
+        "unusedPct": 80.5,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/2pdc-8knk0wpm.js",
+        "totalBytes": 24929,
+        "unusedBytes": 20236,
+        "unusedPct": 81.2,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3a_t1c6ia7ol_.js",
+        "totalBytes": 32260,
+        "unusedBytes": 18075,
+        "unusedPct": 56,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1aj523_lk-vcu.js",
+        "totalBytes": 21972,
+        "unusedBytes": 14833,
+        "unusedPct": 67.5,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1kwrc3ubomec8.js",
+        "totalBytes": 25328,
+        "unusedBytes": 13694,
+        "unusedPct": 54.1,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/0_8y92xg60ach.js",
+        "totalBytes": 27349,
+        "unusedBytes": 13645,
+        "unusedPct": 49.9,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/162aulrn229aw.css",
+        "totalBytes": 58774,
+        "unusedBytes": 9274,
+        "unusedPct": 15.8
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/028375jihwgu2.js",
+        "totalBytes": 48717,
+        "unusedBytes": 6803,
+        "unusedPct": 14,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/turbopack-1iiq-fsg78ik7.js",
+        "totalBytes": 10580,
+        "unusedBytes": 5342,
+        "unusedPct": 50.5,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/0u4l19rigi153.js",
+        "totalBytes": 4310,
+        "unusedBytes": 3498,
+        "unusedPct": 81.2,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 527,
+        "unusedBytes": 75,
+        "unusedPct": 14.2
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 43,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 2074,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 5747,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 3260,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/review",
+        "totalBytes": 178,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      }
+    ],
+    "totalUnusedBytes": 653811,
+    "totalBytes": 1148479,
+    "heap": {
+      "jsHeapUsed": 13180664,
+      "jsHeapTotal": 22396928
+    },
+    "memoryHotspots": [],
+    "sessionLeaks": {
+      "targetUrl": "http://localhost:3000/review",
+      "iterations": 8,
+      "steps": 4,
+      "hotspots": [],
+      "memoryTimeline": [5091728, 5110068, 5112824, 5112852, 5129800, 5129796, 5129796, 5129796],
+      "blockingCalls": []
+    }
+  }
+}

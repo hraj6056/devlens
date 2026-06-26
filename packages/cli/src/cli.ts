@@ -92,8 +92,17 @@ async function runCommand(url: string | undefined, sessionPath?: string): Promis
   if (runtime.sessionLeaks) {
     const s = runtime.sessionLeaks;
     const leaked = s.hotspots.reduce((n, h) => n + h.bytes, 0);
+    const tl = s.memoryTimeline ?? [];
+    const slope = tl.length >= 2 ? tl[tl.length - 1] - tl[0] : 0;
     process.stderr.write(
-      `session leaks: ${s.hotspots.length} hotspot(s), ${kb(leaked)} retained post-GC over ${s.iterations} iteration(s)\n`,
+      `session leaks: ${s.hotspots.length} hotspot(s), ${kb(leaked)} retained post-GC over ${s.iterations} iteration(s)` +
+        (tl.length >= 2 ? ` · heap ${slope >= 0 ? "+" : ""}${kb(slope)} across the loop` : "") +
+        `\nblocking calls: ${(s.blockingCalls ?? []).length} (${
+          (s.blockingCalls ?? [])
+            .map((b) => b.kind)
+            .filter((k, i, a) => a.indexOf(k) === i)
+            .join(", ") || "none"
+        })\n`,
     );
   }
 }
