@@ -1,17 +1,12 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-27T00:56:52.542Z",
+  "ts": "2026-06-28T01:00:25.656Z",
   "passed": false,
   "violations": [
     {
       "rule": "thread-blocking-compute",
       "message": "badMatrixMultiply at features/leak-demo/garbage.ts:32",
       "detail": "\"badMatrixMultiply\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
-    },
-    {
-      "rule": "bundle-regression",
-      "message": "total JS grew 110 KB vs the previous run (525 KB → 635 KB)",
-      "detail": "tolerance 10 KB · baseline 2026-06-26T12:54:21.798Z"
     }
   ],
   "config": {
