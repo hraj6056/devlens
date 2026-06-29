@@ -106,12 +106,16 @@ jobs:
           # Force-push so the bot branch always tracks latest main + remediation (keeps the PR
           # current/mergeable). If a PR is already open, this updates it; we never open a second.
           git push -f origin "$BRANCH"
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+          PR="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          if [ -z "$PR" ]; then
             gh pr create --base main --head "$BRANCH" \
               --title "DevLens: AI remediation for failed architecture gate" \
               --body-file REMEDIATION.md
           else
-            echo "PR already open for $BRANCH — pushed an update."
+            # PR already open: the force-push updated its commits; also refresh the description
+            # so it reflects the current set of fixes. (gh api avoids `gh pr edit`'s project scope.)
+            gh api "repos/${{ github.repository }}/pulls/$PR" -X PATCH -F body=@REMEDIATION.md >/dev/null
+            echo "PR #$PR already open — pushed update + refreshed body."
           fi
 
       - name: Enforce invariant gate
