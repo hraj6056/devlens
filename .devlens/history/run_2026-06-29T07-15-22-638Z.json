@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "ts": "2026-06-29T07:15:22.638Z",
+  "url": "http://localhost:3000",
+  "runtime": {
+    "url": "http://localhost:3000",
+    "accessibility": {
+      "violations": [],
+      "passes": 19
+    },
+    "coverage": [
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3794-a6b08b49a6403eb7.js",
+        "totalBytes": 222805,
+        "unusedBytes": 136174,
+        "unusedPct": 61.1,
+        "source": {
+          "file": "src/client/components/segment-cache/cache.ts",
+          "line": 1554,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/4bd1b696-c20fe4d52b16ca5c.js",
+        "totalBytes": 199924,
+        "unusedBytes": 132416,
+        "unusedPct": 66.2,
+        "source": {
+          "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "line": 15389,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/layout-fd9f28f1a5a9b24c.js",
+        "totalBytes": 27137,
+        "unusedBytes": 18647,
+        "unusedPct": 68.7,
+        "source": {
+          "file": "node_modules/@tanstack/query-core/build/modern/query.js",
+          "line": 23,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/7303-4328d578299d2353.js",
+        "totalBytes": 16606,
+        "unusedBytes": 16080,
+        "unusedPct": 96.8,
+        "source": {
+          "file": "src/icons/chevron-down.ts",
+          "line": 4,
+          "column": 83,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/2800-2458ea0893e003dc.js",
+        "totalBytes": 16679,
+        "unusedBytes": 15912,
+        "unusedPct": 95.4,
+        "source": {
+          "file": "src/features/history-sync/components/run-history-panel.tsx",
+          "line": 26,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/page-adad3c3bff67b10b.js",
+        "totalBytes": 21755,
+        "unusedBytes": 11861,
+        "unusedPct": 54.5,
+        "source": {
+          "file": "src/features/dashboard/components/pulse-dashboard.tsx",
+          "line": 43,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/css/784719b8a3739358.css",
+        "totalBytes": 57461,
+        "unusedBytes": 9660,
+        "unusedPct": 16.8
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/5547-542feffc143c3c50.js",
+        "totalBytes": 41542,
+        "unusedBytes": 7072,
+        "unusedPct": 17,
+        "source": {
+          "file": "src/shared/lib/utils.ts",
+          "line": 326,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3747-665566114f62be30.js",
+        "totalBytes": 8332,
+        "unusedBytes": 5954,
+        "unusedPct": 71.5,
+        "source": {
+          "file": "node_modules/@tanstack/query-core/build/modern/utils.js",
+          "line": 139,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/webpack-58de159c4e1bd0d5.js",
+        "totalBytes": 6920,
+        "unusedBytes": 4212,
+        "unusedPct": 60.9,
+        "source": {
+          "file": "webpack/runtime/get javascript chunk filename",
+          "line": 2,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8822-03d94d0b39e3836c.js",
+        "totalBytes": 11253,
+        "unusedBytes": 2259,
+        "unusedPct": 20.1,
+        "source": {
+          "file": "src/components/dashboard/mobile-nav.tsx",
+          "line": 34,
+          "column": 7,
+          "name": "open"
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1479-7d1b1ce609294f27.js",
+        "totalBytes": 8023,
+        "unusedBytes": 2197,
+        "unusedPct": 27.4,
+        "source": {
+          "file": "node_modules/next-themes/dist/index.mjs",
+          "line": 1,
+          "column": 43,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 527,
+        "unusedBytes": 75,
+        "unusedPct": 14.2
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 43,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 4022,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 5529,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 398,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 178,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 519,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/main-app-47b163cb448bf88a.js",
+        "totalBytes": 583,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      }
+    ],
+    "totalUnusedBytes": 362519,
+    "totalBytes": 650236,
+    "heap": {
+      "jsHeapUsed": 12941572,
+      "jsHeapTotal": 20279296
+    },
+    "memoryHotspots": [
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 4557,
+        "column": 0,
+        "functionName": "aw",
+        "bytes": 199316
+      },
+      {
+        "file": "node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 614,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 131148
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 7678,
+        "column": 0,
+        "functionName": "id",
+        "bytes": 99744
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 2592,
+        "column": 0,
+        "functionName": "rw",
+        "bytes": 98504
+      },
+      {
+        "file": "node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 486,
+        "column": 0,
+        "functionName": "i",
+        "bytes": 44064
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 12943,
+        "column": 0,
+        "functionName": "sx",
+        "bytes": 33040
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 12648,
+        "column": 0,
+        "functionName": "sy",
+        "bytes": 32960
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 5743,
+        "column": 0,
+        "functionName": "useMemo",
+        "bytes": 32864
+      },
+      {
+        "file": "src/client/components/router-reducer/ppr-navigations.ts",
+        "line": 2046,
+        "column": 0,
+        "functionName": "22213",
+        "bytes": 32832
+      },
+      {
+        "file": "src/lib/storage-reset.ts",
+        "line": 58,
+        "column": 16,
+        "functionName": "d",
+        "bytes": 32832
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 14867,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 32832
+      },
+      {
+        "file": "src/client/components/app-router.tsx",
+        "line": 130,
+        "column": 9,
+        "functionName": "D",
+        "bytes": 32832
+      },
+      {
+        "file": "node_modules/zustand/esm/middleware.mjs",
+        "line": 330,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 32800
+      },
+      {
+        "file": "src/client/components/client-page.tsx",
+        "line": 72,
+        "column": 0,
+        "functionName": "61426",
+        "bytes": 32800
+      },
+      {
+        "file": "src/shared/lib/router/utils/disable-smooth-scroll.ts",
+        "line": 1,
+        "column": 25,
+        "functionName": "58730",
+        "bytes": 32800
+      },
+      {
+        "file": "src/client/request/params.browser.prod.ts",
+        "line": 22,
+        "column": 0,
+        "functionName": "99062",
+        "bytes": 32800
+      },
+      {
+        "file": "src/Icon.ts",
+        "line": 28,
+        "column": 13,
+        "functionName": "(anonymous)",
+        "bytes": 32800
+      },
+      {
+        "file": "node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 22,
+        "column": 0,
+        "functionName": "o",
+        "bytes": 32800
+      }
+    ],
+    "sessionLeaks": {
+      "targetUrl": "http://localhost:3000/review",
+      "iterations": 8,
+      "steps": 4,
+      "hotspots": [],
+      "memoryTimeline": [5114024, 5133004, 5135652, 5135680, 5151996, 5151992, 5151992, 5151992],
+      "blockingCalls": []
+    }
+  }
+}

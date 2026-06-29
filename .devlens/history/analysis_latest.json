@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-29T07:09:40.412Z",
+  "ts": "2026-06-29T07:15:05.607Z",
   "root": "./src",
   "filesScanned": 142,
   "insights": [
@@ -13,7 +13,12 @@
       "message": "\"badMatrixMultiply\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread.",
       "action": "Move this pure function to a Web Worker (e.g. via Comlink) so it runs off the main thread.",
       "snippet": "function badMatrixMultiply(a: number[], b: number[]): number[] {\n  const out: number[] = [];\n  for (const x of a) {\n    for (const y of b) {\n      out.push(x * y);\n    }\n  }\n  return out;\n}",
-      "boilerplate": "// garbage.worker.ts — companion worker\nimport * as Comlink from \"comlink\";\nimport { badMatrixMultiply } from \"./garbage\";\nComlink.expose({ badMatrixMultiply });\n\n// in your component / hook:\nconst worker = new Worker(new URL(\"./garbage.worker.ts\", import.meta.url));\nconst api = Comlink.wrap<{ badMatrixMultiply: typeof badMatrixMultiply }>(worker);\nconst result = await api.badMatrixMultiply(input); // now off the main thread"
+      "boilerplate": "// garbage.worker.ts — companion worker\nimport * as Comlink from \"comlink\";\nimport { badMatrixMultiply } from \"./garbage\";\nComlink.expose({ badMatrixMultiply });\n\n// in your component / hook:\nconst worker = new Worker(new URL(\"./garbage.worker.ts\", import.meta.url));\nconst api = Comlink.wrap<{ badMatrixMultiply: typeof badMatrixMultiply }>(worker);\nconst result = await api.badMatrixMultiply(input); // now off the main thread",
+      "ai": {
+        "explanation": "The `badMatrixMultiply` function performs a CPU-intensive O(n^2) calculation using nested loops. Since it doesn't interact with the DOM, executing it on the main thread will block rendering and user interaction, leading to a janky user experience. Moving this function to a Web Worker offloads the computation to a separate thread, keeping the main thread free and responsive.",
+        "fix": "/** O(n²) nested loops, no DOM/JSX → DevLens `analyze` flags this as a thread-offload candidate. */\nexport function badMatrixMultiply(a: number[], b: number[]): number[] {\n  const out: number[] = [];\n  for (const x of a) {\n    for (const y of b) {\n      out.push(x * y);\n    }\n  }\n  return out;\n}\n\n// To fix this, you would typically move the badMatrixMultiply function\n// into a separate worker file and use a library like Comlink to expose it.\n// Below is an example of how the worker file might look (e.g., worker.ts):\n\n/*\n// features/leak-demo/worker.ts\nimport * as Comlink from 'comlink';\n\nfunction badMatrixMultiply(a: number[], b: number[]): number[] {\n  const out: number[] = [];\n  for (const x of a) {\n    for (const y of b) {\n      out.push(x * y);\n    }\n  }\n  return out;\n}\n\nComlink.expose({ badMatrixMultiply });\n*/\n\n// And then in features/leak-demo/garbage.ts, you would import and use the worker:\n/*\nimport * as Comlink from 'comlink';\n\n// ... inside your component or function where badMatrixMultiply is called\n\nasync function calculateMatrixProduct() {\n  const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });\n  const workerApi = Comlink.wrap<{ badMatrixMultiply: typeof badMatrixMultiply }>(worker);\n  const result = await workerApi.badMatrixMultiply([1, 2, 3], [4, 5, 6]);\n  console.log(result);\n  worker.terminate(); // Don't forget to terminate the worker when done\n}\n\n// Call calculateMatrixProduct() instead of badMatrixMultiply() directly\n// calculateMatrixProduct();\n*/",
+        "path": "features/leak-demo/garbage.ts"
+      }
     }
   ],
   "clientBoundaries": [
