@@ -9,6 +9,9 @@ import { KeysRequired } from "@/src/components/dashboard/keys-required";
 import { SectionPanel } from "@/src/components/dashboard/section-panel";
 import { StatusPill } from "@/src/components/dashboard/status-pill";
 import { useKeyFlag } from "@/src/features/settings/store";
+import { ArchitectureInsights } from "@/src/features/audit/components/architecture-insights";
+import { HeatMap } from "@/src/features/audit/components/heat-map";
+import { RunHistoryPanel } from "@/src/features/history-sync/components/run-history-panel";
 import { useRepos, usePullRequests } from "../hooks/use-github";
 import { buildDevLensWorkflow } from "../workflow";
 
@@ -134,6 +137,11 @@ function Connected() {
       ) : null}
 
       <WorkflowGenerator baseBranch={selectedRepo?.defaultBranch ?? "main"} />
+
+      {/* CI telemetry read back from .devlens/history — the output side of the loop above. */}
+      <RunHistoryPanel />
+      <ArchitectureInsights />
+      <HeatMap />
     </div>
   );
 }

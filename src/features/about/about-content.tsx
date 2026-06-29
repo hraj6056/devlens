@@ -57,19 +57,19 @@ const PAGES: Page[] = [
     ],
   },
   {
-    name: "Dependency Graph",
+    name: "Architecture",
     href: "/architecture",
     what: "Map a feature's module dependencies to surface bundle weight and lazy-loading gaps (Studio).",
     how: "Describe the feature and Generate. Interactive React Flow graph plus requirements, state, API layer, hooks, types, testing, and performance notes — framed around dependency weight and code-splitting.",
   },
   {
-    name: "Latency Blueprint",
+    name: "System Design",
     href: "/system-design",
     what: "Map data-fetching boundaries and caching to cut network latency off the main thread (Studio).",
     how: "Describe the system and Generate. Mermaid diagram, then architecture + data flow and strategy areas (routing, caching/SWR, prefetching, pagination, error boundaries, lazy loading) + tradeoffs.",
   },
   {
-    name: "Execution Pre-flight",
+    name: "Code Review",
     href: "/review",
     what: "Catch render-loop and reconciliation issues before they ship — offline first, AI second (Studio).",
     how: "Paste files. Instant offline oxc-Wasm lints (index-as-key, missing keys, inline prop refs, hook deps) run in a worker before any AI call. Then optionally Review with Gemini for a scored rewrite + inline/side-by-side diff.",
@@ -128,8 +128,8 @@ export function AboutContent() {
           </p>
           <p>
             <strong className="text-ink">Studio</strong> — for engineers: the full cockpit. Lighthouse + AI +
-            Runtime + Security + CSS + Architecture insights, Dependency Graph, Latency Blueprint, Execution
-            Pre-flight, Memory, and the GitHub Pipeline.
+            Runtime + Security + CSS + Architecture insights, Architecture, System Design, Code Review,
+            Memory, and the GitHub Pipeline.
           </p>
         </div>
       </SectionPanel>
@@ -146,8 +146,8 @@ export function AboutContent() {
           <p className="flex items-start gap-2">
             <KeyRound className="text-primary mt-0.5 size-4 shrink-0" />
             <span>
-              <strong className="text-ink">Gemini</strong> — AI analysis, Dependency Graph, Latency Blueprint,
-              Execution Pre-flight, and the memory explanation.
+              <strong className="text-ink">Gemini</strong> — AI analysis, Architecture, System Design, Code
+              Review, and the memory explanation.
             </span>
           </p>
           <p className="flex items-start gap-2">
@@ -208,7 +208,7 @@ export function AboutContent() {
           </p>
           <p>
             <code className="text-ink font-mono text-xs">devlens gate &lt;file…&gt;</code> — the same oxc perf
-            rules as Execution Pre-flight; non-zero exit on errors.
+            rules as Code Review; non-zero exit on errors.
           </p>
           <p>
             <code className="text-ink font-mono text-xs">

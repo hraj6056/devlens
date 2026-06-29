@@ -5,14 +5,14 @@ import { PageContainer } from "@/src/components/dashboard/page-container";
 import { SystemDesignGenerator } from "@/src/features/system-design/components/system-design-generator";
 
 export const metadata: Metadata = {
-  title: "Latency Blueprint · DevLens",
+  title: "System Design · DevLens",
   description:
     "Map data-fetching boundaries and caching (edge, SWR, batching) to cut network latency off the main thread.",
 };
 
 export default function SystemDesignPage() {
   return (
-    <AppShell title="Latency Blueprint" eyebrow="Edge, caching & data-fetching">
+    <AppShell title="System Design" eyebrow="Edge, caching & data-fetching">
       <PageContainer>
         <EngineerOnly>
           <SystemDesignGenerator />

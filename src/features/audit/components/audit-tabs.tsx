@@ -6,21 +6,16 @@ import { AiAnalysisPanel } from "@/src/features/ai/components/ai-analysis-panel"
 import { CssAnalysis } from "@/src/features/preflight/components/css-analysis";
 import { SecurityScan } from "@/src/features/preflight/components/security-scan";
 import { RuntimeScan } from "@/src/features/runtime/components/runtime-scan";
-import { RunHistoryPanel } from "@/src/features/history-sync/components/run-history-panel";
-import { ArchitectureInsights } from "./architecture-insights";
-import { AuditTrigger } from "./audit-trigger";
 import { AuditWorkspace } from "./audit-workspace";
-import { HeatMap } from "./heat-map";
 
+// /audit = audit a live URL. CI-ledger views (Architecture insights, Heat map, run history)
+// live on /pipeline instead — they read .devlens/history, not a URL.
 const TABS = [
   { value: "lighthouse", label: "Lighthouse" },
   { value: "ai", label: "AI Analysis" },
   { value: "runtime", label: "Runtime" },
   { value: "security", label: "Security" },
   { value: "css", label: "CSS" },
-  { value: "architecture", label: "Architecture" },
-  { value: "heatmap", label: "Heat map" },
-  { value: "pipeline", label: "Pipeline" },
 ] as const;
 
 type TabValue = (typeof TABS)[number]["value"];
@@ -32,9 +27,8 @@ function initialTab(): TabValue {
 }
 
 /**
- * Audit workspace as three equal, full-width tabs (Lighthouse / AI / Runtime)
- * so no capability is cramped. Active tab persists in `?tab=` (refresh/share-safe)
- * via history.replaceState — no Suspense boundary needed.
+ * Audit workspace — facets of auditing one live URL (Lighthouse / AI / runtime / security /
+ * CSS). Active tab persists in `?tab=` (refresh/share-safe) via history.replaceState.
  */
 export function AuditTabs() {
   const [tab, setTab] = useState<TabValue>(initialTab);
@@ -70,18 +64,6 @@ export function AuditTabs() {
       </TabsPanel>
       <TabsPanel value="css">
         <CssAnalysis />
-      </TabsPanel>
-      <TabsPanel value="architecture">
-        <ArchitectureInsights />
-      </TabsPanel>
-      <TabsPanel value="heatmap">
-        <HeatMap />
-      </TabsPanel>
-      <TabsPanel value="pipeline">
-        <div className="space-y-4 sm:space-y-6">
-          <AuditTrigger />
-          <RunHistoryPanel />
-        </div>
       </TabsPanel>
     </Tabs>
   );

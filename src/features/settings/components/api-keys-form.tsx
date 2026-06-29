@@ -25,7 +25,7 @@ const FIELDS: Field[] = [
   {
     id: "geminiKey",
     label: "Gemini API key",
-    hint: "Used for AI analysis, Dependency Graph, Latency Blueprint, and Execution Pre-flight.",
+    hint: "Used for AI analysis, Architecture, System Design, and Code Review.",
     link: "https://aistudio.google.com/apikey",
   },
   {
