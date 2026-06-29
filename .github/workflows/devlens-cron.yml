@@ -89,35 +89,29 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          BRANCH="devlens/autofix"
+          git config user.name "devlens-bot"
+          git config user.email "bot@devlens.app"
+          # Branch from the CURRENT commit (main, with the fresh AI'd ledger from the steps
+          # above) — not the stale remote branch, whose committed REMEDIATION.md would clash
+          # with the file we write next. HEAD has no REMEDIATION.md, so this is conflict-free.
+          git checkout -B "$BRANCH"
+          # Render the remediation AFTER checkout (needs the just-committed analysis_latest).
           if ! npx tsx packages/cli/src/cli.ts remediation > REMEDIATION.md 2>/dev/null; then
             echo "Gate failed but no AI suggestions (set GEMINI_API_KEY secret to enable). Skipping PR."
             exit 0
           fi
-          BRANCH="devlens/autofix"
-          git config user.name "devlens-bot"
-          git config user.email "bot@devlens.app"
-          # Reuse the branch if it exists upstream, else fork it from the current commit.
-          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-            git fetch origin "$BRANCH"
-            git checkout -B "$BRANCH" "origin/$BRANCH"
-          else
-            git checkout -b "$BRANCH"
-          fi
           git add .devlens/history/analysis_latest.json REMEDIATION.md
-          if git diff --cached --quiet; then
-            echo "No remediation changes to add."
-            exit 0
-          fi
-          git commit -m "chore(devlens): AI remediation update [skip ci]"
-          git push origin "$BRANCH"
-          # Open a PR only when one isn't already open for the branch; otherwise the push above
-          # is the "just add a commit" path.
+          git commit -m "chore(devlens): AI remediation update [skip ci]" || { echo "nothing to commit"; exit 0; }
+          # Force-push so the bot branch always tracks latest main + remediation (keeps the PR
+          # current/mergeable). If a PR is already open, this updates it; we never open a second.
+          git push -f origin "$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
             gh pr create --base main --head "$BRANCH" \
               --title "DevLens: AI remediation for failed architecture gate" \
               --body-file REMEDIATION.md
           else
-            echo "PR already open for $BRANCH — pushed an additional commit."
+            echo "PR already open for $BRANCH — pushed an update."
           fi
 
       - name: Enforce invariant gate
