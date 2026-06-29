@@ -38,6 +38,18 @@ The rebrand spec (zinc+blue theme, Geist, Vercel/Linear aesthetic, BYOK client-d
 - **Backend removed.** Early steps used `app/api/*` route handlers + `src/lib/env.ts`. The app is now **fully static / BYOK client-direct** — browser → Google/GitHub with keys in `localStorage`. No server, no secrets in env.
 - **Rebrand** PerfLens AI → **DevLens**; repo `github.com/hraj6056/devlens`.
 
+## Track 3 — exploration (in progress)
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Interactive audit — Vercel Workflow SDK (`workflow`) | 🟡 | Prototype. `src/features/audit/workflow/audit-workflow.ts` (`"use workflow"` + `"use step"`) orchestrates the real headless audit as durable/retryable/observable steps; trigger at `POST /api/audit/workflow`. `withWorkflow` wired in `next.config.ts`; build emits the manifest + `/.well-known/workflow/v1/*` routes. **Not wired into the UI yet.** |
+
+**Why this exists.** Studio is read-only — it renders committed `.devlens/history` ledgers but can't *trigger* a run. The Workflow SDK is the missing durable backend: a "Run audit" button → workflow → streamed step status → results, with retries/resume for the 30 s–min headless job. Browser work runs on the existing `@sparticuz/chromium` runtime (same as `/api/audit-runner`), so it's real, not stubbed.
+
+**Next to productionize.** (1) Validate `url` through `auditUrlSchema` (SSRF) in the trigger route — prototype only does a coarse https check. (2) Persist the result to the ledger + a status store. (3) Studio UI: trigger button + live step/observability panel. (4) Extend the workflow with analyze + Gemini-explain steps (currently CLI-only) for a full on-demand report. (5) Consider a remediation *agent* workflow (explain → fix → `sleep` poll CI → refine) — the SDK's headline durable-agent use case.
+
+> Note: the "Backend removed / fully static" line above predates the CDP audit work — `/api/audit-runner`, `/api/heap-capture`, and now the workflow routes are server-side (browser-bound; can't run client-direct). BYOK stays client-direct for the Google/GitHub/Gemini calls.
+
 ## Standing rules
 
 - Feature branches (no direct push to `main`); merge per phase.
