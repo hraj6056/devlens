@@ -1,12 +1,22 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-29T07:28:18.750Z",
+  "ts": "2026-06-29T07:50:11.247Z",
   "passed": false,
   "violations": [
     {
       "rule": "thread-blocking-compute",
-      "message": "badMatrixMultiply at features/leak-demo/garbage.ts:32",
-      "detail": "\"badMatrixMultiply\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
+      "message": "bubbleSortInPlace at features/leak-demo/garbage.ts:46",
+      "detail": "\"bubbleSortInPlace\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
+    },
+    {
+      "rule": "thread-blocking-compute",
+      "message": "cartesianProduct at features/leak-demo/garbage.ts:60",
+      "detail": "\"cartesianProduct\" has nested loops (depth 3, ~O(n^3)) with no DOM/JSX access — heavy compute that blocks the main thread."
+    },
+    {
+      "rule": "thread-blocking-compute",
+      "message": "findDuplicatesNaive at features/leak-demo/garbage.ts:73",
+      "detail": "\"findDuplicatesNaive\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
     }
   ],
   "config": {

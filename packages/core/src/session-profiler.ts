@@ -8,8 +8,8 @@ import { mapProfileToHotspots, type SampleNode } from "./memory-profiler";
 const SAMPLING_INTERVAL = 32768;
 /** A request slower than this (wall-clock) is flagged as a suspect blocking call. */
 const SLOW_REQUEST_MS = 1000;
-/** Caps so a chatty page can't bloat the ledger. */
-const MAX_BLOCKING = 40;
+/** Per-kind cap so one chatty kind (e.g. cache-busted sync XHRs) can't bury the others. */
+const MAX_PER_KIND = 15;
 
 /** Promise-based delay (puppeteer dropped page.waitForTimeout). */
 const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -85,7 +85,12 @@ function summarizeBlocking(raw: BlockingCall[]): BlockingCall[] {
     }
   }
   longTasks.sort((a, b) => b.durationMs - a.durationMs);
-  return [...syncByUrl.values(), ...slowByUrl.values(), ...longTasks].slice(0, MAX_BLOCKING);
+  // Cap each kind independently so every detected kind surfaces (worst long tasks kept).
+  return [
+    ...[...syncByUrl.values()].slice(0, MAX_PER_KIND),
+    ...[...slowByUrl.values()].slice(0, MAX_PER_KIND),
+    ...longTasks.slice(0, MAX_PER_KIND),
+  ];
 }
 
 /**
