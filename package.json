@@ -27,7 +27,8 @@
     "cli:check": "tsx packages/cli/src/cli.ts check"
   },
   "overrides": {
-    "postcss": "8.5.15"
+    "postcss": "8.5.15",
+    "undici": "8.5.0"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs}": [
