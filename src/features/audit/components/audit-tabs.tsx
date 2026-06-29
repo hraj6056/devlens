@@ -10,6 +10,7 @@ import { RunHistoryPanel } from "@/src/features/history-sync/components/run-hist
 import { ArchitectureInsights } from "./architecture-insights";
 import { AuditTrigger } from "./audit-trigger";
 import { AuditWorkspace } from "./audit-workspace";
+import { HeatMap } from "./heat-map";
 
 const TABS = [
   { value: "lighthouse", label: "Lighthouse" },
@@ -18,6 +19,7 @@ const TABS = [
   { value: "security", label: "Security" },
   { value: "css", label: "CSS" },
   { value: "architecture", label: "Architecture" },
+  { value: "heatmap", label: "Heat map" },
   { value: "pipeline", label: "Pipeline" },
 ] as const;
 
@@ -71,6 +73,9 @@ export function AuditTabs() {
       </TabsPanel>
       <TabsPanel value="architecture">
         <ArchitectureInsights />
+      </TabsPanel>
+      <TabsPanel value="heatmap">
+        <HeatMap />
       </TabsPanel>
       <TabsPanel value="pipeline">
         <div className="space-y-4 sm:space-y-6">
