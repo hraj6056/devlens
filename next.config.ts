@@ -73,6 +73,13 @@ const nextConfig: NextConfig = {
       "./node_modules/axe-core/**/*",
       "./node_modules/@axe-core/**/*",
     ],
+    // The durable audit workflow runs runRuntimeAudit inside its step route — trace the
+    // chromium + axe binaries into it too, else the headless browser is missing on Vercel.
+    "/.well-known/workflow/v1/step": [
+      "./node_modules/@sparticuz/chromium/**/*",
+      "./node_modules/axe-core/**/*",
+      "./node_modules/@axe-core/**/*",
+    ],
   },
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version,

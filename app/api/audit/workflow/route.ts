@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { start } from "workflow/api";
+import { getRun, start } from "workflow/api";
 import { runAuditWorkflow } from "@/src/features/audit/workflow/audit-workflow";
 
 /**
- * PROTOTYPE trigger for the durable audit workflow. POST { url } → starts the workflow and
- * returns its handle; the SDK runs the steps durably (retry/observe/resume). SSRF note: a
- * real endpoint must validate `url` through the existing auditUrlSchema before auditing —
- * this prototype only does a coarse https check.
+ * PROTOTYPE durable-audit trigger + status.
+ *   POST { url }      → starts the workflow, returns { runId }
+ *   GET  ?runId=...   → { status, result? } for UI polling
+ * SSRF note: a real endpoint must validate `url` via auditUrlSchema; this does a coarse
+ * https check only.
  */
 export async function POST(request: Request) {
   let url: unknown;
@@ -19,5 +20,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "https url required" }, { status: 400 });
   }
   const run = await start(runAuditWorkflow, [url]);
-  return NextResponse.json({ message: "audit workflow started", run });
+  return NextResponse.json({ runId: run.runId });
+}
+
+export async function GET(request: Request) {
+  const runId = new URL(request.url).searchParams.get("runId");
+  if (!runId) return NextResponse.json({ error: "runId required" }, { status: 400 });
+  try {
+    const run = getRun(runId);
+    const status = await run.status;
+    const result = status === "completed" ? await run.returnValue : undefined;
+    return NextResponse.json({ status, result });
+  } catch {
+    return NextResponse.json({ error: "run not found" }, { status: 404 });
+  }
 }

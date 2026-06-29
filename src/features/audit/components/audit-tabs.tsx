@@ -8,6 +8,7 @@ import { SecurityScan } from "@/src/features/preflight/components/security-scan"
 import { RuntimeScan } from "@/src/features/runtime/components/runtime-scan";
 import { RunHistoryPanel } from "@/src/features/history-sync/components/run-history-panel";
 import { ArchitectureInsights } from "./architecture-insights";
+import { AuditTrigger } from "./audit-trigger";
 import { AuditWorkspace } from "./audit-workspace";
 
 const TABS = [
@@ -72,7 +73,10 @@ export function AuditTabs() {
         <ArchitectureInsights />
       </TabsPanel>
       <TabsPanel value="pipeline">
-        <RunHistoryPanel />
+        <div className="space-y-4 sm:space-y-6">
+          <AuditTrigger />
+          <RunHistoryPanel />
+        </div>
       </TabsPanel>
     </Tabs>
   );
