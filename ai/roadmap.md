@@ -46,7 +46,11 @@ The rebrand spec (zinc+blue theme, Geist, Vercel/Linear aesthetic, BYOK client-d
 
 **Why this exists.** Studio is read-only — it renders committed `.devlens/history` ledgers but can't *trigger* a run. The Workflow SDK is the missing durable backend: a "Run audit" button → workflow → streamed step status → results, with retries/resume for the 30 s–min headless job. Browser work runs on the existing `@sparticuz/chromium` runtime (same as `/api/audit-runner`), so it's real, not stubbed.
 
-**Next to productionize.** (1) Validate `url` through `auditUrlSchema` (SSRF) in the trigger route — prototype only does a coarse https check. (2) Persist the result to the ledger + a status store. (3) Studio UI: trigger button + live step/observability panel. (4) Extend the workflow with analyze + Gemini-explain steps (currently CLI-only) for a full on-demand report. (5) Consider a remediation *agent* workflow (explain → fix → `sleep` poll CI → refine) — the SDK's headline durable-agent use case.
+**Now wired into the UI** — Audit → Pipeline tab → "Run audit" (`AuditTrigger`): POST starts, GET polls, result tiles render.
+
+**Timeout constraint (learned in prod).** The audit step runs inside the SDK's generated `app/.well-known/workflow/v1/step/route.js`, which uses Vercel's default function duration — a full headless audit (chromium cold start + coverage/a11y/heap, 20–40s) hit `FUNCTION_INVOCATION_TIMEOUT`. Fixed by pinning that route to `maxDuration: 60` in `vercel.json` (same budget as `/api/audit-runner`). Heavy sites may still need Vercel Pro (300s) or an off-Vercel browser (Browserless/dedicated) — the headline caveat in practice.
+
+**Next to productionize.** (1) Validate `url` through `auditUrlSchema` (SSRF) — prototype does a coarse https check. (2) Persist the result to the ledger + a status store. (3) Live per-step observability panel (the SDK exposes it). (4) Extend the workflow with analyze + Gemini-explain steps (currently CLI-only) for a full on-demand report. (5) Remediation *agent* workflow (explain → fix → `sleep` poll CI → refine) — the SDK's headline durable-agent use case.
 
 > Note: the "Backend removed / fully static" line above predates the CDP audit work — `/api/audit-runner`, `/api/heap-capture`, and now the workflow routes are server-side (browser-bound; can't run client-direct). BYOK stays client-direct for the Google/GitHub/Gemini calls.
 
