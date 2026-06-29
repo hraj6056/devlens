@@ -76,6 +76,17 @@ export const sessionLeakReportSchema = z.object({
 });
 export type SessionLeakReport = z.infer<typeof sessionLeakReportSchema>;
 
+/** DevTools-style line-level coverage for one source file: the original source + which 1-indexed
+ *  lines executed (`usedLines`) vs are dead (`unusedLines`). Lines in neither are unmapped (neutral).
+ *  Resolved via the chunk's source map (sourcesContent); present only on the source-maps CI build. */
+export const coverageHeatmapFileSchema = z.object({
+  file: z.string(),
+  source: z.string(),
+  usedLines: z.array(z.number()),
+  unusedLines: z.array(z.number()),
+});
+export type CoverageHeatmapFile = z.infer<typeof coverageHeatmapFileSchema>;
+
 /** Ground-truth runtime audit from headless Chrome — a11y + real coverage + heap. */
 export const runtimeAuditPayloadSchema = z.object({
   url: z.string(),
@@ -89,5 +100,7 @@ export const runtimeAuditPayloadSchema = z.object({
   memoryHotspots: z.array(memoryHotspotSchema).optional(),
   /** Interactive-session leak report (present only on `devlens run --session`). */
   sessionLeaks: sessionLeakReportSchema.optional(),
+  /** DevTools-style line-level coverage per source file (source-maps build only). */
+  coverageHeatmap: z.array(coverageHeatmapFileSchema).optional(),
 });
 export type RuntimeAuditPayload = z.infer<typeof runtimeAuditPayloadSchema>;

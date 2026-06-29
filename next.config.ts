@@ -1,7 +1,6 @@
 import { execSync } from "node:child_process";
 import path from "node:path";
 import type { NextConfig } from "next";
-import { withWorkflow } from "workflow/next";
 import pkg from "./package.json" with { type: "json" };
 
 /** Short commit SHA at build time: Vercel's env on deploy, local git otherwise. */
@@ -87,6 +86,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-// withWorkflow enables the Workflow SDK's "use workflow"/"use step" durability transform
-// (prototype: src/features/audit/workflow). Inert for every other route.
-export default withWorkflow(nextConfig);
+export default nextConfig;

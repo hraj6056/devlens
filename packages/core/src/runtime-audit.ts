@@ -8,6 +8,7 @@ import type {
 import { SourceMapConsumer } from "source-map-js";
 import { launchBrowser } from "./browser";
 import { startHeapSampling, stopHeapSampling } from "./memory-profiler";
+import { buildCoverageHeatmap } from "./coverage-heatmap";
 import { loadSourceMap, sanitizeSourcePath } from "./source-map";
 
 type Range = { start: number; end: number };
@@ -136,6 +137,10 @@ export async function runRuntimeAudit(url: string): Promise<RuntimeAuditPayload>
         }),
     );
 
+    // DevTools-style line-level coverage (red/green over original source) — best-effort,
+    // only resolves on the source-maps build. Uses the raw JS coverage entries (text+ranges).
+    const coverageHeatmap = await buildCoverageHeatmap(jsCov as CoverageEntry[]).catch(() => []);
+
     const violations: AxeViolation[] = axe.violations.map((v) => ({
       id: v.id,
       impact: (v.impact ?? null) as AxeViolation["impact"],
@@ -155,6 +160,7 @@ export async function runRuntimeAudit(url: string): Promise<RuntimeAuditPayload>
       totalBytes,
       heap: { jsHeapUsed: metrics.JSHeapUsedSize ?? 0, jsHeapTotal: metrics.JSHeapTotalSize ?? 0 },
       memoryHotspots,
+      coverageHeatmap,
     };
   } finally {
     await browser?.close().catch(() => {});

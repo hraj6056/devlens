@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "ts": "2026-06-29T11:15:06.024Z",
+  "url": "http://127.0.0.1:3000/leak-demo",
+  "runtime": {
+    "url": "http://127.0.0.1:3000/leak-demo",
+    "accessibility": {
+      "violations": [],
+      "passes": 17
+    },
+    "coverage": [
+      {
+        "url": "http://127.0.0.1:3000/_next/static/chunks/3794-d6600fe0afb7a3a8.js",
+        "totalBytes": 222434,
+        "unusedBytes": 134856,
+        "unusedPct": 60.6,
+        "source": {
+          "file": "src/client/components/segment-cache/cache.ts",
+          "line": 1554,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/_next/static/chunks/4bd1b696-add281566063bc91.js",
+        "totalBytes": 199924,
+        "unusedBytes": 133144,
+        "unusedPct": 66.6,
+        "source": {
+          "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "line": 15389,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/_next/static/chunks/app/layout-ce06536021604b37.js",
+        "totalBytes": 27137,
+        "unusedBytes": 18411,
+        "unusedPct": 67.8,
+        "source": {
+          "file": "node_modules/@tanstack/query-core/build/modern/query.js",
+          "line": 23,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/_next/static/css/a15a9898e9bc1312.css",
+        "totalBytes": 58327,
+        "unusedBytes": 9641,
+        "unusedPct": 16.5
+      },
+      {
+        "url": "http://127.0.0.1:3000/_next/static/chunks/3747-665566114f62be30.js",
+        "totalBytes": 8332,
+        "unusedBytes": 5954,
+        "unusedPct": 71.5,
+        "source": {
+          "file": "node_modules/@tanstack/query-core/build/modern/utils.js",
+          "line": 139,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/_next/static/chunks/webpack-39b78a597a3934f3.js",
+        "totalBytes": 6835,
+        "unusedBytes": 4954,
+        "unusedPct": 72.5,
+        "source": {
+          "file": "webpack/runtime/get javascript chunk filename",
+          "line": 2,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/_next/static/chunks/1479-7d1b1ce609294f27.js",
+        "totalBytes": 8023,
+        "unusedBytes": 2335,
+        "unusedPct": 29.1,
+        "source": {
+          "file": "node_modules/next-themes/dist/index.mjs",
+          "line": 1,
+          "column": 43,
+          "name": null
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/leak-demo",
+        "totalBytes": 527,
+        "unusedBytes": 75,
+        "unusedPct": 14.2
+      },
+      {
+        "url": "http://127.0.0.1:3000/_next/static/chunks/app/leak-demo/page-4179188d5ddb38cd.js",
+        "totalBytes": 1334,
+        "unusedBytes": 43,
+        "unusedPct": 3.2,
+        "source": {
+          "file": "app/leak-demo/page.tsx",
+          "line": 12,
+          "column": 11,
+          "name": null
+        }
+      },
+      {
+        "url": "http://127.0.0.1:3000/_next/static/chunks/main-app-d200ee3e05493230.js",
+        "totalBytes": 583,
+        "unusedBytes": 4,
+        "unusedPct": 0.7,
+        "source": null
+      },
+      {
+        "url": "http://127.0.0.1:3000/leak-demo",
+        "totalBytes": 43,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://127.0.0.1:3000/leak-demo",
+        "totalBytes": 1040,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://127.0.0.1:3000/leak-demo",
+        "totalBytes": 3545,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://127.0.0.1:3000/leak-demo",
+        "totalBytes": 142,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://127.0.0.1:3000/leak-demo",
+        "totalBytes": 177,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://127.0.0.1:3000/leak-demo",
+        "totalBytes": 518,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      }
+    ],
+    "totalUnusedBytes": 309417,
+    "totalBytes": 538921,
+    "heap": {
+      "jsHeapUsed": 10841156,
+      "jsHeapTotal": 18432000
+    },
+    "memoryHotspots": [
+      {
+        "file": "app/leak-demo/page.tsx",
+        "line": 11,
+        "column": 51,
+        "functionName": "leakStep",
+        "bytes": 2192968
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 7678,
+        "column": 0,
+        "functionName": "id",
+        "bytes": 98432
+      },
+      {
+        "file": "src/shared/lib/utils/warn-once.ts",
+        "line": 1,
+        "column": 31,
+        "functionName": "47600",
+        "bytes": 65620
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 12648,
+        "column": 0,
+        "functionName": "sy",
+        "bytes": 35644
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 10415,
+        "column": 0,
+        "functionName": "uu",
+        "bytes": 34272
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 13386,
+        "column": 0,
+        "functionName": "sq",
+        "bytes": 33756
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 5934,
+        "column": 0,
+        "functionName": "useDeferredValue",
+        "bytes": 32880
+      },
+      {
+        "file": "src/client/components/router-reducer/ppr-navigations.ts",
+        "line": 2046,
+        "column": 0,
+        "functionName": "22213",
+        "bytes": 32832
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 8273,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 32832
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-server-dom-webpack/cjs/react-server-dom-webpack-client.browser.production.js",
+        "line": 1784,
+        "column": 0,
+        "functionName": "ei",
+        "bytes": 32800
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react/cjs/react-jsx-runtime.production.js",
+        "line": 14,
+        "column": 0,
+        "functionName": "n",
+        "bytes": 32800
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-server-dom-webpack/cjs/react-server-dom-webpack-client.browser.production.js",
+        "line": 1634,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 32800
+      },
+      {
+        "file": "src/client/components/app-router.tsx",
+        "line": 621,
+        "column": 9,
+        "functionName": "L",
+        "bytes": 32784
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 2997,
+        "column": 0,
+        "functionName": "r1",
+        "bytes": 32780
+      },
+      {
+        "file": "src/client/components/router-reducer/create-initial-router-state.ts",
+        "line": 32,
+        "column": 16,
+        "functionName": "d",
+        "bytes": 32780
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 18215,
+        "column": 19,
+        "functionName": "n.hydrateRoot",
+        "bytes": 32780
+      },
+      {
+        "file": "node_modules/@tanstack/query-core/build/modern/mutation.js",
+        "line": 276,
+        "column": 0,
+        "functionName": "54956",
+        "bytes": 32776
+      }
+    ],
+    "coverageHeatmap": []
+  }
+}
