@@ -10,23 +10,44 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-/** Extract `{ pkg, location }` from a webpack module name, or null if not a node_modules module. */
+/**
+ * Resolve a webpack *synthetic* module name to the real resource path. Webpack/Next wrap the
+ * actual file in loader chains and virtual modules that all still contain `node_modules/`, which
+ * otherwise inflate duplicate-copy counts (e.g. one lucide-react shows as 27 `__barrel_optimize__`
+ * slices). Unwrap them:
+ *   - loader chains `prefix!=!resource` / `a!b!resource` → take the segment after the last `!`
+ *   - leading `css ` prefix on CSS modules
+ *   - query strings (`?names=…`, `?{"path":…}`) and `.webpack[…]` suffixes
+ * Genuine nested copies (`./node_modules/dep/node_modules/x`) have no loader chain → unchanged.
+ */
+function realResource(name: string): string {
+  let r = name.includes("!") ? name.slice(name.lastIndexOf("!") + 1) : name;
+  r = r.replace(/^css\s+/, "");
+  r = r.replace(/\?.*$/, "");
+  r = r.replace(/\.webpack\[.*$/, "");
+  return r;
+}
+
+/** Extract `{ pkg, location }` from a webpack module name, or null if not a (real) node_modules module. */
 function parsePackage(name: string): { pkg: string; location: string } | null {
+  const resource = realResource(name);
   const marker = "node_modules/";
-  const last = name.lastIndexOf(marker);
+  const last = resource.lastIndexOf(marker);
   if (last === -1) return null;
-  const after = name.slice(last + marker.length);
+  const after = resource.slice(last + marker.length);
   const segments = after.split("/");
   const pkg = segments[0]?.startsWith("@") ? `${segments[0]}/${segments[1] ?? ""}` : segments[0];
   if (!pkg) return null;
-  // Everything up to (and including) this node_modules marks which copy it is.
-  const location = name.slice(0, last + marker.length);
+  // Everything up to (and including) this node_modules marks which copy it is. Using the
+  // unwrapped resource means barrel/CSS synthetics collapse to the one real install path.
+  const location = resource.slice(0, last + marker.length);
   return { pkg, location };
 }
 
 function cleanModuleName(name: string): string {
-  const idx = name.lastIndexOf("node_modules/");
-  return idx === -1 ? name.replace(/^\.\//, "") : name.slice(idx);
+  const resource = realResource(name);
+  const idx = resource.lastIndexOf("node_modules/");
+  return idx === -1 ? resource.replace(/^\.\//, "") : resource.slice(idx);
 }
 
 /**
