@@ -155,12 +155,14 @@ export function MemoryAnalyzer() {
   function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (file) {
+      ai.reset(); // drop the previous snapshot's AI explanation
       setActive("upload");
       upload.analyze(file);
     }
   }
   function handleCapture() {
     if (url.trim().length < 3) return;
+    ai.reset(); // drop the previous snapshot's AI explanation
     setActive("live");
     live.capture(url);
   }
