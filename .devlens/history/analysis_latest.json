@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-29T07:58:27.913Z",
+  "ts": "2026-06-30T00:57:40.323Z",
   "root": "./src",
-  "filesScanned": 142,
+  "filesScanned": 146,
   "insights": [
     {
       "id": "XR-01",
@@ -15,8 +15,8 @@
       "snippet": "function bubbleSortInPlace(arr: number[]): number[] {\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = 0; j < arr.length - i - 1; j++) {\n      if (arr[j] > arr[j + 1]) {\n        const tmp = arr[j];\n        arr[j] = arr[j + 1];\n    ",
       "boilerplate": "// garbage.worker.ts — companion worker\nimport * as Comlink from \"comlink\";\nimport { bubbleSortInPlace } from \"./garbage\";\nComlink.expose({ bubbleSortInPlace });\n\n// in your component / hook:\nconst worker = new Worker(new URL(\"./garbage.worker.ts\", import.meta.url));\nconst api = Comlink.wrap<{ bubbleSortInPlace: typeof bubbleSortInPlace }>(worker);\nconst result = await api.bubbleSortInPlace(input); // now off the main thread",
       "ai": {
-        "explanation": "The `bubbleSortInPlace` function performs a computationally intensive O(n^2) operation with nested loops and no DOM interaction. Running this directly on the main thread will block UI updates, leading to a frozen or unresponsive user experience. Moving this pure function to a Web Worker offloads the heavy computation to a separate thread, ensuring the main thread remains free to handle user interactions and render updates.",
-        "fix": "import { wrap } from 'comlink';\n\n/** O(n²) in-place bubble sort, nested loops, no DOM → thread-offload candidate. */\nexport function bubbleSortInPlace(arr: number[]): number[] {\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = 0; j < arr.length - i - 1; j++) {\n      if (arr[j] > arr[j + 1]) {\n        const tmp = arr[j];\n        arr[j] = arr[j + 1];\n        arr[j + 1] = tmp;\n      }\n    }\n  }\n  return arr;\n}\n\n// worker-related code\n// In a new file: features/leak-demo/garbage.worker.ts\n/*\nimport { expose } from 'comlink';\nimport { bubbleSortInPlace } from './garbage'; // Import the function to expose\n\nconst workerFunctions = {\n  bubbleSortInPlace,\n};\n\nexpose(workerFunctions);\n*/",
+        "explanation": "The `bubbleSortInPlace` function performs a CPU-intensive O(n^2) operation with nested loops and no DOM interaction. Running this directly on the main thread will block UI updates, leading to a frozen or unresponsive user experience. Moving this pure computation to a Web Worker offloads the work to a separate thread, keeping the main thread free for rendering and user interactions.",
+        "fix": "import { wrap } from 'comlink';\n\n/** O(n²) in-place bubble sort, nested loops, no DOM → thread-offload candidate. */\nexport function bubbleSortInPlace(arr: number[]): number[] {\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = 0; j < arr.length - i - 1; j++) {\n      if (arr[j] > arr[j + 1]) {\n        const tmp = arr[j];\n        arr[j] = arr[j + 1];\n        arr[j + 1] = tmp;\n      }\n    }\n  }\n  return arr;\n}\n\n// worker.ts (new sibling file)\n/*\nimport { expose } from 'comlink';\nimport { bubbleSortInPlace } from './garbage'; // Assuming garbage.ts is in the same directory\n\nconst workerFunctions = {\n  bubbleSortInPlace,\n};\n\nexpose(workerFunctions);\n*/",
         "path": "features/leak-demo/garbage.ts"
       }
     },
@@ -31,8 +31,8 @@
       "snippet": "function cartesianProduct(a: number[], b: number[], c: number[]): number[][] {\n  const out: number[][] = [];\n  for (const x of a) {\n    for (const y of b) {\n      for (const z of c) {\n        out.push([x, y, z]);\n      }\n    }\n  }\n  return ",
       "boilerplate": "// garbage.worker.ts — companion worker\nimport * as Comlink from \"comlink\";\nimport { cartesianProduct } from \"./garbage\";\nComlink.expose({ cartesianProduct });\n\n// in your component / hook:\nconst worker = new Worker(new URL(\"./garbage.worker.ts\", import.meta.url));\nconst api = Comlink.wrap<{ cartesianProduct: typeof cartesianProduct }>(worker);\nconst result = await api.cartesianProduct(input); // now off the main thread",
       "ai": {
-        "explanation": "The `cartesianProduct` function has a triple-nested loop, resulting in O(n³) time complexity. When executed on the main thread, this computationally intensive operation can block the UI, leading to a frozen or unresponsive user experience. Moving this pure function to a Web Worker offloads the heavy computation to a separate thread, ensuring the main thread remains free to handle UI updates and user interactions.",
-        "fix": "/** O(n³) triple-nested Cartesian product → thread-offload candidate. */\nexport function cartesianProduct(a: number[], b: number[], c: number[]): number[][] {\n  const out: number[][] = [];\n  for (const x of a) {\n    for (const y of b) {\n      for (const z of c) {\n        out.push([x, y, z]);\n      }\n    }\n  }\n  return out;\n}\n\n// To offload this function, you would typically create a Web Worker file (e.g., 'worker.ts')\n// and use a library like Comlink to expose this function to the main thread.\n//\n// Example worker.ts (sibling file):\n// import * as Comlink from 'comlink';\n//\n// export function cartesianProductWorker(a: number[], b: number[], c: number[]): number[][] {\n//   const out: number[][] = [];\n//   for (const x of a) {\n//     for (const y of b) {\n//       for (const z of c) {\n//         out.push([x, y, z]);\n//       }\n//     }\n//   }\n//   return out;\n// }\n//\n// Comlink.expose({ cartesianProductWorker });\n//\n// Example usage in garbage.ts (or a component):\n// import * as Comlink from 'comlink';\n// type WorkerType = typeof import('./worker');\n// const worker = new Worker(new URL('./worker', import.meta.url), { type: 'module' });\n// const api = Comlink.wrap<WorkerType>(worker);\n//\n// async function calculateProduct() {\n//   const result = await api.cartesianProductWorker([1, 2], [3, 4], [5, 6]);\n//   console.log(result);\n// }\n// calculateProduct();\n",
+        "explanation": "The `cartesianProduct` function performs a computationally intensive O(n³) operation with triple-nested loops. When executed on the main thread, such a long-running synchronous task can block the UI, leading to a frozen or unresponsive user experience. Moving this pure function to a Web Worker offloads the computation to a background thread, allowing the main thread to remain responsive and ensuring a smooth user interface.",
+        "fix": "import { wrap } from 'comlink';\n\n/** O(n³) triple-nested Cartesian product → thread-offload candidate. */\nexport function cartesianProduct(a: number[], b: number[], c: number[]): number[][] {\n  const out: number[][] = [];\n  for (const x of a) {\n    for (const y of b) {\n      for (const z of c) {\n        out.push([x, y, z]);\n      }|\n    }\n  }\n  return out;\n}\n\n// New sibling file: features/leak-demo/garbage.worker.ts\n// import { expose } from 'comlink';\n// \n// export function cartesianProductWorker(a: number[], b: number[], c: number[]): number[][] {\n//   const out: number[][] = [];\n//   for (const x of a) {\n//     for (const y of b) {\n//       for (const z of c) {\n//         out.push([x, y, z]);\n//       }\n//     }\n//   }\n//   return out;\n// }\n// \n// expose(cartesianProductWorker);\n\n// Example usage in your component:\n// import { cartesianProduct } from './garbage'; // This is the main thread function\n// import { wrap } from 'comlink';\n// \n// async function calculateProduct() {\n//   const worker = new Worker(new URL('./garbage.worker.ts', import.meta.url), {\n//     type: 'module'\n//   });\n//   const remoteCartesianProduct = wrap<typeof import('./garbage.worker').cartesianProductWorker>(worker);\n//   const result = await remoteCartesianProduct([1, 2], [3, 4], [5, 6]);\n//   console.log(result);\n//   worker.terminate();\n// }",
         "path": "features/leak-demo/garbage.ts"
       }
     },
@@ -47,13 +47,27 @@
       "snippet": "function findDuplicatesNaive(arr: number[]): number[] {\n  const dups: number[] = [];\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = i + 1; j < arr.length; j++) {\n      if (arr[i] === arr[j]) dups.push(arr[i]);\n    }\n  }\n  return ",
       "boilerplate": "// garbage.worker.ts — companion worker\nimport * as Comlink from \"comlink\";\nimport { findDuplicatesNaive } from \"./garbage\";\nComlink.expose({ findDuplicatesNaive });\n\n// in your component / hook:\nconst worker = new Worker(new URL(\"./garbage.worker.ts\", import.meta.url));\nconst api = Comlink.wrap<{ findDuplicatesNaive: typeof findDuplicatesNaive }>(worker);\nconst result = await api.findDuplicatesNaive(input); // now off the main thread",
       "ai": {
-        "explanation": "The `findDuplicatesNaive` function uses nested loops, resulting in O(n^2) time complexity. When executed on the main thread, this can cause significant performance bottlenecks and block UI rendering, leading to a frozen user interface, especially with large input arrays. Moving this computationally intensive, pure function to a Web Worker offloads the work from the main thread, ensuring the UI remains responsive.",
-        "fix": "/** O(n²) naive duplicate finder, nested loops → thread-offload candidate. */\nexport function findDuplicatesNaive(arr: number[]): Promise<number[]> {\n  // In a real app, this would use a Web Worker via Comlink or similar.\n  // For this demo, we'll simulate the offload with a Promise.\n  return new Promise((resolve) => {\n    setTimeout(() => {\n      const dups: number[] = [];\n      for (let i = 0; i < arr.length; i++) {\n        for (let j = i + 1; j < arr.length; j++) {\n          if (arr[i] === arr[j]) dups.push(arr[i]);\n        }\n      }\n      resolve(dups);\n    }, 0);\n  });\n}",
+        "explanation": "The `findDuplicatesNaive` function uses nested loops, resulting in O(n^2) time complexity. When executed on the main thread, this can block rendering and user interaction, leading to a janky user experience, especially with large input arrays. Moving this computationally intensive, pure function to a Web Worker offloads the work from the main thread, ensuring the UI remains responsive.",
+        "fix": "/** O(n²) naive duplicate finder, nested loops → thread-offload candidate. */\nexport function findDuplicatesNaive(arr: number[]): number[] {\n  const dups: number[] = [];\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = i + 1; j < arr.length; j++) {\n      if (arr[i] === arr[j]) dups.push(arr[i]);\n    }\n  }\n  return dups;\n}\n\n// To offload this function, you would typically create a worker file and use a library like Comlink.\n// For example, in a new file named 'features/leak-demo/garbage.worker.ts':\n/*\nimport { expose } from 'comlink';\n\nfunction findDuplicatesNaiveWorker(arr: number[]): number[] {\n  const dups: number[] = [];\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = i + 1; j < arr.length; j++) {\n      if (arr[i] === arr[j]) dups.push(arr[i]);\n    }\n  }\n  return dups;\n}\n\nconst workerFunctions = {\n  findDuplicatesNaiveWorker,\n};\n\nexpose(workerFunctions);\n*/\n\n// And then in 'features/leak-demo/garbage.ts' (or a consuming component):\n/*\nimport { wrap } from 'comlink';\n\n// ... other code ...\n\nasync function getDuplicatesOffThread(arr: number[]) {\n  const worker = new Worker(new URL('./garbage.worker.ts', import.meta.url), {\n    type: 'module',\n  });\n  const api = wrap<typeof import('./garbage.worker')>(worker);\n  const duplicates = await api.findDuplicatesNaiveWorker(arr);\n  worker.terminate(); // Clean up the worker after use\n  return duplicates;\n}\n\n// Usage example:\n// const myArr = [1, 2, 2, 3, 4, 4, 5];\n// getDuplicatesOffThread(myArr).then(dups => console.log(dups));\n*/",
         "path": "features/leak-demo/garbage.ts"
       }
     }
   ],
   "clientBoundaries": [
+    {
+      "route": "app/pipeline/page.tsx",
+      "dep": "zod",
+      "chain": [
+        "app/pipeline/page.tsx",
+        "src/features/pipeline/components/pipeline-dashboard.tsx",
+        "src/features/audit/components/heat-map.tsx",
+        "src/features/audit/heatmap/use-heat-explain.ts",
+        "src/features/audit/heatmap/ai-schema.ts",
+        "zod"
+      ],
+      "firstClientBoundary": "src/features/pipeline/components/pipeline-dashboard.tsx",
+      "lazy": false
+    },
     {
       "route": "app/review/page.tsx",
       "dep": "comlink",

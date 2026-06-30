@@ -1,8 +1,13 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-06-29T07:58:59.255Z",
+  "ts": "2026-06-30T00:58:04.310Z",
   "passed": false,
   "violations": [
+    {
+      "rule": "entry-bundle-leak",
+      "message": "heavy dep \"zod\" is in the static entry graph for app/pipeline/page.tsx",
+      "detail": "app/pipeline/page.tsx → src/features/pipeline/components/pipeline-dashboard.tsx → src/features/audit/components/heat-map.tsx → src/features/audit/heatmap/use-heat-explain.ts → src/features/audit/heatmap/ai-schema.ts → zod"
+    },
     {
       "rule": "thread-blocking-compute",
       "message": "bubbleSortInPlace at features/leak-demo/garbage.ts:46",
@@ -17,11 +22,6 @@
       "rule": "thread-blocking-compute",
       "message": "findDuplicatesNaive at features/leak-demo/garbage.ts:73",
       "detail": "\"findDuplicatesNaive\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
-    },
-    {
-      "rule": "bundle-regression",
-      "message": "total JS grew 110 KB vs the previous run (525 KB → 635 KB)",
-      "detail": "tolerance 10 KB · baseline 2026-06-29T07:51:19.669Z"
     }
   ],
   "config": {
