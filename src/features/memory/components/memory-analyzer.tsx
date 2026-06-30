@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Copy, Zap } from "lucide-react";
+import { Check, ChevronDown, Copy, Upload, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { KeysRequired } from "@/src/components/dashboard/keys-required";
@@ -220,22 +220,29 @@ export function MemoryAnalyzer() {
             </Button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="border-line text-muted hover:text-ink inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border px-4 text-sm font-medium transition-colors">
-              <input
-                type="file"
-                accept=".heapsnapshot,application/json"
-                onChange={handleFile}
-                className="sr-only"
-              />
-              Upload .heapsnapshot
-            </label>
-            {upload.isAnalyzing ? (
-              <span className="text-faint text-xs">Analyzing in a background worker…</span>
-            ) : upload.fileName && active === "upload" ? (
-              <span className="text-faint text-xs">Loaded: {upload.fileName}</span>
-            ) : null}
+          <div className="flex items-center gap-3">
+            <div className="border-line-soft h-px flex-1" />
+            <span className="text-faint text-xs font-medium">or upload a file</span>
+            <div className="border-line-soft h-px flex-1" />
           </div>
+
+          <label className="border-line hover:border-accent/60 hover:bg-fill/50 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition-colors">
+            <input
+              type="file"
+              accept=".heapsnapshot,application/json"
+              onChange={handleFile}
+              className="sr-only"
+            />
+            <Upload className="text-muted size-5" />
+            <span className="text-ink text-sm font-medium">Upload a .heapsnapshot</span>
+            <span className="text-faint text-xs">
+              {upload.isAnalyzing
+                ? "Analyzing in a background worker…"
+                : upload.fileName && active === "upload"
+                  ? `Loaded: ${upload.fileName}`
+                  : "Exported from Chrome DevTools → Memory → Take heap snapshot → Save"}
+            </span>
+          </label>
 
           <div>
             <button
