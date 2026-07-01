@@ -1,7 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { Gauge, Wrench } from "lucide-react";
+import { useEffect, useSyncExternalStore } from "react";
+import { Gauge, Wrench, X } from "lucide-react";
 import { usePersonaStore, type DevLensPersona } from "@/src/features/settings/persona-store";
 
 /** True only after client hydration — no setState/effect, so no hydration flash or lint nag. */
@@ -37,17 +37,49 @@ const CHOICES: { value: DevLensPersona; icon: typeof Gauge; title: string; blurb
 /**
  * First-run gateway. Shown only after mount (avoids a hydration flash for returning
  * users) when no persona has been chosen. Picking one sets persona + chosen=true.
+ * Dismissible — Escape, the ✕, the Skip link, or clicking the backdrop all default to
+ * Pulse and mark chosen (so it never re-traps a visitor, e.g. one landing on a 404).
  */
 export function PersonaPicker() {
   const chosen = usePersonaStore((s) => s.chosen);
   const setPersona = usePersonaStore((s) => s.setPersona);
   const hydrated = useHydrated();
+  const open = hydrated && !chosen;
 
-  if (!hydrated || chosen) return null;
+  // Escape → dismiss (default Pulse). Listener only while open.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPersona("pulse");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, setPersona]);
+
+  if (!open) return null;
+
+  const dismiss = () => setPersona("pulse");
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-4 backdrop-blur-md">
-      <div className="border-line bg-surface w-full max-w-2xl rounded-2xl border p-6 shadow-2xl sm:p-8">
+    <div
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Choose your workspace"
+      onClick={dismiss}
+    >
+      <div
+        className="border-line bg-surface relative w-full max-w-2xl rounded-2xl border p-6 shadow-2xl sm:p-8"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Dismiss (continue in Pulse)"
+          className="text-faint hover:text-ink absolute top-4 right-4 transition-colors"
+        >
+          <X className="size-4" />
+        </button>
         <span className="text-accent font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
           DevLens
         </span>
@@ -76,6 +108,13 @@ export function PersonaPicker() {
             );
           })}
         </div>
+        <button
+          type="button"
+          onClick={dismiss}
+          className="text-faint hover:text-ink mt-5 text-xs font-medium transition-colors"
+        >
+          Skip — continue in Pulse
+        </button>
       </div>
     </div>
   );
