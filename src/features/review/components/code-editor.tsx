@@ -14,6 +14,8 @@ const baseTheme = EditorView.theme({
   ".cm-content": { padding: "12px 0" },
   "&.cm-focused": { outline: "none" },
   ".cm-gutters": { backgroundColor: "transparent", border: "none" },
+  // Theme-adaptive placeholder that meets contrast (default CM gray fails a11y).
+  ".cm-placeholder": { color: "var(--color-muted)" },
 });
 
 /** A small, editable CodeMirror 6 editor (TS/JSX) — VS-Code-like input surface. */
@@ -47,6 +49,8 @@ export function CodeEditor({
       baseTheme,
       ...(dark ? [oneDark] : []),
       placeholderExt(placeholder ?? ""),
+      // The editable .cm-content is a role=textbox — give it an accessible name.
+      EditorView.contentAttributes.of({ "aria-label": "Code editor" }),
       EditorView.updateListener.of((u) => {
         if (u.docChanged) onChangeRef.current(u.state.doc.toString());
       }),

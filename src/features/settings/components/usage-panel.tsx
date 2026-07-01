@@ -25,11 +25,11 @@ export function UsagePanel() {
       <div className="space-y-4 text-sm" suppressHydrationWarning>
         <div className="grid grid-cols-2 gap-3">
           <div className="tile p-3">
-            <p className="text-faint font-mono text-[10px] tracking-wider uppercase">Tokens used</p>
+            <p className="text-muted font-mono text-[10px] tracking-wider uppercase">Tokens used</p>
             <p className="text-ink mt-1 font-mono text-xl font-semibold tabular-nums">{fmt(tokens)}</p>
           </div>
           <div className="tile p-3">
-            <p className="text-faint font-mono text-[10px] tracking-wider uppercase">AI calls</p>
+            <p className="text-muted font-mono text-[10px] tracking-wider uppercase">AI calls</p>
             <p className="text-ink mt-1 font-mono text-xl font-semibold tabular-nums">{fmt(calls)}</p>
           </div>
         </div>

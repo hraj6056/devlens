@@ -88,7 +88,12 @@ export function ApiKeysForm() {
             </div>
             <p className="text-faint text-xs">
               {field.hint}{" "}
-              <a href={field.link} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+              <a
+                href={field.link}
+                target="_blank"
+                rel="noreferrer"
+                className="text-accent underline underline-offset-2"
+              >
                 Get a key →
               </a>
             </p>
