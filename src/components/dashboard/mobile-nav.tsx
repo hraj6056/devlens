@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { DevLensLogo } from "./devlens-logo";
+import { PersonaToggle } from "./persona-toggle";
 import { SidebarNav } from "./sidebar-nav";
 
 export function MobileNav() {
@@ -57,6 +58,10 @@ export function MobileNav() {
                   </button>
                 </div>
                 <SidebarNav onNavigate={() => setOpen(false)} />
+                <div className="border-line-soft mt-auto border-t px-2 pt-4">
+                  <p className="text-faint mb-2 font-mono text-[10px] tracking-wider uppercase">Workspace</p>
+                  <PersonaToggle />
+                </div>
               </div>
             </div>,
             document.body,

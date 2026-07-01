@@ -56,7 +56,11 @@ export function AppShell({
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <PersonaToggle />
+              {/* Persona toggle needs ~110px — hide on phones so the header doesn't overflow
+                  (still switchable in the mobile nav + persona picker). */}
+              <div className="hidden sm:flex">
+                <PersonaToggle />
+              </div>
               <ThemeToggle />
               <NewAuditButton />
             </div>
