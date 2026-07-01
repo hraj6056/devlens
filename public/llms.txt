@@ -1,0 +1,26 @@
+# DevLens — Frontend Engineering Observatory
+
+> DevLens is an AI-powered frontend engineering platform: performance audits, AI analysis, architecture insights, bundle analysis, and code review for frontend engineers. Built on the Chrome DevTools Protocol, Lighthouse, and AI-assisted insights, with bring-your-own-key AI (keys stay browser-only).
+
+## What it does
+
+- Website Audit: Lighthouse + Chrome DevTools Protocol coverage, accessibility, and heap analysis for any URL.
+- AI Analysis: AI-assisted remediation and review of performance and architecture findings (BYOK — browser-only keys).
+- Architecture & System Design: visualize and reason about application architecture.
+- Bundle Analyzer: source-map based bundle composition analysis.
+- React Review: code review focused on frontend/React quality.
+
+## Pages
+
+- [Overview](/)
+- [About](/about)
+- [Architecture](/architecture)
+- [System Design](/system-design)
+- [React Review](/review)
+- [Website Audit](/audit)
+- [Bundle Analyzer](/bundle)
+
+## Notes
+
+- BYOK: AI API keys are used browser-only and never persisted server-side.
+- Created by Harsh Raj (https://harsh-portfolio-ten.vercel.app).
