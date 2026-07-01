@@ -14,7 +14,7 @@ export function PersonaToggle() {
 
   return (
     <div
-      className="border-line flex overflow-hidden rounded-lg border"
+      className="border-line inline-flex w-fit overflow-hidden rounded-lg border"
       role="group"
       aria-label="Workspace persona"
     >
