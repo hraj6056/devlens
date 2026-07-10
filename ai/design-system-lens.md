@@ -78,6 +78,28 @@ external reference skill rather than rebuild.
 4. **Iterate** — run → flag → (AI/human) fix → re-run → loop until clean.
 5. **Gate + AI-fix** — reuse the existing source-mapped gate + AI remediation PR flow.
 
+## Accessibility dimension
+
+a11y is a dimension of this lens, not a separate pipeline. Two layers:
+
+- **Runtime (exists in DevLens today)** — axe-core over CDP: per-element WCAG 2.1/2.2 A+AA
+  (contrast, names/labels, ARIA, structure, keyboard, media). Reactive; only sees crawled states.
+- **Systemic (added by this lens)** — shift-left, source-level:
+  1. **Token-pair contrast matrix** — WCAG ratio for every meaningful fg×bg pair
+     (`ink/muted/faint/accent` × `bg/surface/surface-2`) per theme. Thresholds: AA normal ≥4.5,
+     large ≥3.0, non-text/UI ≥3.0 (1.4.11), AAA ≥7. Catches unsafe palettes before any element uses
+     them. (P0.)
+  2. **Static in-context contrast** — hardcoded color vs nearest resolvable bg (AST).
+  3. **Runtime computed-contrast (CDP)** — composites alpha overlays / gradients / images that the
+     token matrix can't see (e.g. text on a semi-transparent tint). (P1.)
+  4. **Interaction/motion tokens** — focus-visible ring ≥3:1 + offset; target size ≥24px (2.5.8);
+     `prefers-reduced-motion` handling. (P1–P2.)
+  5. **Color-alone signals** (1.4.1) — status conveyed only by color. (P2.)
+
+Split: **axe = per-element, reactive** · **this lens = per-token, systemic**. Every a11y fix in this
+project's history (`--faint` 3.9:1, button 3.67:1, callout-on-tint 4.43:1) was a systemic miss the
+token matrix / runtime-composite would have caught pre-commit.
+
 ## Iteration loop
 
 ```
@@ -87,7 +109,7 @@ audit → violations? → suggest/autofix → re-audit → converge (0 actionabl
 ## Phasing
 
 - **P0** — shared token extractor + config schema + Mode-B static pass with AST context
-  classification + iteration report. (Prototype already proves the ΔE matching.)
+  classification + **token-pair contrast matrix** + iteration report. (Prototype proves ΔE matching.)
 - **P1** — Mode-B runtime pass (CDP computed styles) + autofix codemod for exact DOM matches.
 - **P2** — Mode-A scaffold (adapt reference skill) + router.
 - **P3** — beyond color: spacing / typography / radius scales; component-usage checks.
