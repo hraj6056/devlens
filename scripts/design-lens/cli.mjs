@@ -16,11 +16,14 @@ import { contrastMatrix } from "./contrast.mjs";
 import { scanRepo } from "./scan.mjs";
 import { render } from "./report.mjs";
 
-const repoDir = process.argv[2] || ".";
+const argv = process.argv.slice(2);
+const asJson = argv.includes("--json");
+const positional = argv.filter((a) => !a.startsWith("--"));
+const repoDir = positional[0] || ".";
 const { config } = loadConfig(repoDir);
 
 // Resolve token source (config, else discover a globals.css).
-let tokenSource = process.argv[3] || path.join(repoDir, config.tokens.source);
+let tokenSource = positional[1] || path.join(repoDir, config.tokens.source);
 if (!fs.existsSync(tokenSource)) {
   const hit = ["app/globals.css", "src/app/globals.css", "styles/globals.css"]
     .map((p) => path.join(repoDir, p))
@@ -52,6 +55,28 @@ for (const f of findings) {
   else buckets.orphan.push(f);
 }
 
+// Severity-aware gate: only "error" rules fail the build.
+const sev = config.severities;
+const contrastErrors = sev.contrast === "error" ? contrast.failures.length : 0;
+const colorErrors = sev.color === "error" ? buckets.replace.length : 0;
+const gateFails = contrastErrors + colorErrors;
+
+if (asJson) {
+  console.log(
+    JSON.stringify(
+      {
+        tokens: names,
+        contrast: { failures: contrast.failures, modes: contrast.modes },
+        drift: buckets,
+        gate: { pass: gateFails === 0, contrastErrors, colorErrors, severities: sev },
+      },
+      null,
+      2,
+    ),
+  );
+  process.exit(gateFails === 0 ? 0 : 1);
+}
+
 console.log(
   render({
     tokenCount: names.length,
@@ -63,10 +88,9 @@ console.log(
   }),
 );
 
-const gateFails = contrast.failures.length + buckets.replace.length;
 const verdict =
   gateFails === 0
-    ? "\n\x1b[32m✓ gate: pass\x1b[0m — no contrast failures, no actionable token drift\n"
-    : `\n\x1b[31m✗ gate: fail\x1b[0m — ${contrast.failures.length} contrast, ${buckets.replace.length} replace · ${buckets.near.length} near · ${buckets.orphan.length} orphan · ${buckets.info.length} info\n`;
+    ? "\n\x1b[32m✓ gate: pass\x1b[0m — no error-severity violations\n"
+    : `\n\x1b[31m✗ gate: fail\x1b[0m — ${contrastErrors} contrast, ${colorErrors} color (error) · ${buckets.near.length} near · ${buckets.orphan.length} orphan · ${buckets.info.length} info (warn/off)\n`;
 console.log(verdict);
 process.exit(gateFails === 0 ? 0 : 1);

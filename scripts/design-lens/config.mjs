@@ -15,6 +15,8 @@ export const DEFAULTS = {
   },
   // ΔE buckets for color-drift.
   thresholds: { exact: 2.3, near: 12 },
+  // Per-rule enforcement: error (fails gate) · warn · info · off. (spacing/raw/style land in P2.)
+  severities: { color: "error", contrast: "error", spacing: "warn", raw: "warn", style: "off" },
 };
 
 function deepMerge(base, over) {

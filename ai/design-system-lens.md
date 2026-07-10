@@ -26,6 +26,14 @@ Both are the *same* problem — "does this code speak the design system?" — at
 **Takeaways adopted:** (1) config-driven multi-source token/component extraction; (2) the
 runtime-contract principle — verify tokens *resolve*, not just name-match; (3) scope beyond color.
 
+**A third open-source scanner** (scanner + Claude skill for React/antd/Tailwind) is closest to our
+Mode B. It's **heuristic (non-AST)** — our TS-AST classification is strictly better — and has **no
+accessibility/contrast** dimension, our biggest differentiator. Patterns worth adopting, folded into
+P0: per-rule **severities** (`error`/`warn`/`info`/`off`, gate on errors only), **`--json`** output
+(feeds AI-fix), **SVG `fill`/`stroke` exemption**, and a **`ds-lint-disable-next-line`** escape hatch.
+Deferred (validates our roadmap): raw-element-vs-component + spacing rules (P2/P3), fix conventions
+(quoted `var()` in JSX vs bare in CSS) for the P1 codemod, and skill packaging.
+
 **DevLens's unique edge (neither prior art has):** it drives a real browser (CDP). A **runtime
 pass** reads *computed* styles off the rendered DOM and flags any color/spacing not traceable to a
 token — catching inline styles, dynamic values, and third-party leakage no static scan sees.

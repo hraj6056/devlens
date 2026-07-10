@@ -29,22 +29,36 @@ function isSatoriFile(file, src) {
 
 function classify(attr, satori) {
   if (satori) return { ctx: "satori", actionable: false };
+  // Icon colors on SVG attributes are legitimate — never token-replace them.
+  if (attr === "fill" || attr === "stroke") return { ctx: "svg", actionable: false };
   if (attr === "style") return { ctx: "inline-style", actionable: true };
   if (attr === "className") return { ctx: "tw-arbitrary", actionable: true };
   if (attr) return { ctx: `jsx:${attr}`, actionable: true };
   return { ctx: "config", actionable: false };
 }
 
+// Lines suppressed by a `ds-lint-disable-next-line` comment on the preceding line.
+function disabledLines(src) {
+  const set = new Set();
+  const lines = src.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    if (/ds-lint-disable-next-line/.test(lines[i])) set.add(i + 2); // 1-based next line
+  }
+  return set;
+}
+
 function scanScript(file, src) {
   const kind = SCRIPT_KIND[path.extname(file)] ?? ts.ScriptKind.TSX;
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, kind);
   const satori = isSatoriFile(file, src);
+  const disabled = disabledLines(src);
   const out = [];
 
   const emit = (text, startPos, attr) => {
     for (const m of text.matchAll(COLOR_RE)) {
       if (!parseColor(m[0])) continue;
       const { line } = sf.getLineAndCharacterOfPosition(startPos);
+      if (disabled.has(line + 1)) continue;
       out.push({ file, line: line + 1, color: m[0], ...classify(attr, satori) });
     }
   };
@@ -65,8 +79,10 @@ function scanScript(file, src) {
 
 function scanCss(file, src) {
   const out = [];
+  const disabled = disabledLines(src);
   src.split("\n").forEach((line, i) => {
     if (/^\s*--[\w-]+:/.test(line)) return; // token definition, not usage
+    if (disabled.has(i + 1)) return;
     for (const m of line.matchAll(COLOR_RE)) {
       if (parseColor(m[0])) out.push({ file, line: i + 1, color: m[0], ctx: "css", actionable: true });
     }
