@@ -1,5 +1,6 @@
 import { AlertTriangle, Check, CircleDashed, Droplet, Info, X } from "lucide-react";
 import type { DesignSystemReport, DriftFinding } from "../types";
+import { ApplyFixesButton } from "./apply-fixes-button";
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -109,6 +110,7 @@ export function DesignSystemReportView({ report }: { report: DesignSystemReport 
             ))}
             {drift.replace.length === 0 && <li className="text-faint py-2 text-xs">None.</li>}
           </ul>
+          <ApplyFixesButton count={drift.replace.length} />
         </div>
 
         {drift.translucent.length > 0 && (
