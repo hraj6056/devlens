@@ -28,6 +28,17 @@ function hslToRgb(h: number, s: number, l: number): Rgb {
   return [255 * f(0), 255 * f(8), 255 * f(4)].map(Math.round) as Rgb;
 }
 
+/** True if the color carries partial alpha (translucent) — not safely token-replaceable. */
+export function hasAlpha(str: string): boolean {
+  str = str.trim().toLowerCase();
+  if (/^#([0-9a-f]{4}|[0-9a-f]{8})$/.test(str)) {
+    const a = str.length === 5 ? str.slice(4) + str.slice(4) : str.slice(7);
+    return parseInt(a, 16) < 255;
+  }
+  const m = /(?:rgba|hsla)\([^)]*[,/]\s*([\d.]+)\s*\)/.exec(str);
+  return m ? Number(m[1]) < 1 : false;
+}
+
 export function parseColor(str: string): Rgb | null {
   str = String(str).trim().toLowerCase();
   if (str.startsWith("#")) return hexToRgb(str);

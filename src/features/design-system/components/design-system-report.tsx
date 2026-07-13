@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, CircleDashed, Info, X } from "lucide-react";
+import { AlertTriangle, Check, CircleDashed, Droplet, Info, X } from "lucide-react";
 import type { DesignSystemReport, DriftFinding } from "../types";
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -101,11 +101,32 @@ export function DesignSystemReportView({ report }: { report: DesignSystemReport 
           </p>
           <ul className="border-line mt-2 divide-y divide-[var(--color-line-soft)] border-t">
             {drift.replace.slice(0, 30).map((f, i) => (
-              <FindingRow key={i} f={f} tag={<span className="text-good">→ {f.near?.name}</span>} />
+              <FindingRow
+                key={i}
+                f={f}
+                tag={<span className="text-good">{f.fix ? f.fix.display : `→ ${f.near?.name}`}</span>}
+              />
             ))}
             {drift.replace.length === 0 && <li className="text-faint py-2 text-xs">None.</li>}
           </ul>
         </div>
+
+        {drift.translucent.length > 0 && (
+          <div>
+            <p className="text-warn flex items-center gap-2 text-xs font-medium tracking-wide uppercase">
+              <Droplet className="size-3.5" /> Translucent · manual review ({drift.translucent.length})
+            </p>
+            <p className="text-faint mt-1 text-xs">
+              Alpha dropped for matching — replace by hand or add an alpha token; auto-fix would change the
+              blend.
+            </p>
+            <ul className="mt-2">
+              {drift.translucent.slice(0, 10).map((f, i) => (
+                <FindingRow key={i} f={f} tag={<span className="text-faint">near {f.near?.name}</span>} />
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div>
           <p className="text-warn flex items-center gap-2 text-xs font-medium tracking-wide uppercase">

@@ -1,10 +1,11 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { parseColor } from "./lib/color";
+import { parseColor, hasAlpha } from "./lib/color";
 import { extractTokens, derivePairs, nearestToken } from "./lib/tokens";
 import { contrastMatrix } from "./lib/contrast";
 import { scanRepo } from "./lib/scan";
+import { computeFix } from "./lib/fix";
 import type { DesignSystemReport, DriftFinding } from "./types";
 
 const IGNORE = ["node_modules", ".next", ".git", "dist", "build", "coverage"];
@@ -30,7 +31,7 @@ const EMPTY: DesignSystemReport = {
   tokens: [],
   roles: { foregrounds: [], backgrounds: [] },
   contrast: { failures: [], modes: { light: [], dark: [] } },
-  drift: { replace: [], near: [], orphan: [], info: [] },
+  drift: { replace: [], near: [], orphan: [], info: [], translucent: [] },
   gate: { pass: false, contrastErrors: 0, colorErrors: 0 },
   scannedFiles: 0,
 };
@@ -65,15 +66,33 @@ export function analyzeDesignSystem(repoDir: string, tokenSourceOverride?: strin
     const tokenSourceAbs = path.resolve(tokenSource);
     const findings = scanRepo(repoDir, SCAN_ROOTS, IGNORE, tokenSourceAbs);
 
-    const drift = { replace: [], near: [], orphan: [], info: [] } as DesignSystemReport["drift"];
+    const drift = {
+      replace: [],
+      near: [],
+      orphan: [],
+      info: [],
+      translucent: [],
+    } as DesignSystemReport["drift"];
     for (const f of findings) {
       const rgb = parseColor(f.color);
       const near = rgb ? nearestToken(list, rgb) : null;
       const df: DriftFinding = { ...f, near: near ? { name: near.name, mode: near.mode, d: near.d } : null };
-      if (!df.actionable) drift.info.push(df);
-      else if (df.near && df.near.d <= THRESHOLDS.exact) drift.replace.push(df);
-      else if (df.near && df.near.d <= THRESHOLDS.near) drift.near.push(df);
-      else drift.orphan.push(df);
+      if (!df.actionable) {
+        drift.info.push(df);
+      } else if (df.near && df.near.d <= THRESHOLDS.exact) {
+        // Alpha match is unreliable (alpha is dropped) — flag translucent for manual review.
+        if (hasAlpha(df.color)) {
+          df.translucent = true;
+          drift.translucent.push(df);
+        } else {
+          df.fix = computeFix(df);
+          drift.replace.push(df);
+        }
+      } else if (df.near && df.near.d <= THRESHOLDS.near) {
+        drift.near.push(df);
+      } else {
+        drift.orphan.push(df);
+      }
     }
 
     const contrastErrors = contrast.failures.length;

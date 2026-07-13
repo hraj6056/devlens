@@ -1,8 +1,13 @@
 import type { Finding } from "./lib/scan";
 import type { ContrastPair } from "./lib/contrast";
 
+export type Fix = { oldText: string; newText: string; display: string };
+export type AppliedFix = { file: string; line: number; before: string; after: string };
+
 export type DriftFinding = Finding & {
   near: { name: string; mode: "light" | "dark"; d: number } | null;
+  translucent?: boolean;
+  fix?: Fix | null;
 };
 
 export type Buckets = {
@@ -10,6 +15,7 @@ export type Buckets = {
   near: DriftFinding[];
   orphan: DriftFinding[];
   info: DriftFinding[];
+  translucent: DriftFinding[];
 };
 
 export type DesignSystemReport = {
