@@ -1,0 +1,14 @@
+{
+  "tokens": { "source": "app/globals.css", "format": "tailwind-css" },
+  "scan": { "dir": ".", "ignore": ["node_modules", ".next", ".git", "dist", "build", "coverage"] },
+  "contrast": {
+    "foregrounds": ["ink", "muted", "faint", "accent"],
+    "backgrounds": ["bg", "surface", "surface-2"],
+    "aa": 4.5,
+    "aaLarge": 3.0,
+    "aaa": 7.0,
+    "nonText": 3.0
+  },
+  "thresholds": { "exact": 2.3, "near": 12 },
+  "severities": { "color": "error", "contrast": "error", "spacing": "warn", "raw": "warn", "style": "off" }
+}

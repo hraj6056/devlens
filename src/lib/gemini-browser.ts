@@ -52,14 +52,42 @@ function retryDelayMs(response: Response, attempt: number): number {
   return Math.min(1500 * 2 ** (attempt - 1), 8000);
 }
 
+type GeminiPart = { text: string } | { inline_data: { mime_type: string; data: string } };
+
+/** Text-only structured generation (BYOK). */
 export async function generateStructured<T>(
   prompt: string,
   schema: z.ZodType<T>,
   apiKey: string,
   onUsage?: (tokens: number) => void,
 ): Promise<T> {
+  return generateFromParts([{ text: prompt }], schema, apiKey, onUsage);
+}
+
+/** Multimodal structured generation — prompt + an inline image (base64), BYOK. */
+export async function generateStructuredFromImage<T>(
+  prompt: string,
+  image: { data: string; mimeType: string },
+  schema: z.ZodType<T>,
+  apiKey: string,
+  onUsage?: (tokens: number) => void,
+): Promise<T> {
+  return generateFromParts(
+    [{ text: prompt }, { inline_data: { mime_type: image.mimeType, data: image.data } }],
+    schema,
+    apiKey,
+    onUsage,
+  );
+}
+
+async function generateFromParts<T>(
+  parts: GeminiPart[],
+  schema: z.ZodType<T>,
+  apiKey: string,
+  onUsage?: (tokens: number) => void,
+): Promise<T> {
   const body = JSON.stringify({
-    contents: [{ parts: [{ text: prompt }] }],
+    contents: [{ parts }],
     generationConfig: {
       responseMimeType: "application/json",
       temperature: 0.4,

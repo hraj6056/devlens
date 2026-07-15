@@ -1,10 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignore": ["components/ui/**"],
+  "ignore": ["components/ui/**", "scripts/**"],
   "ignoreBinaries": ["osv-scanner"],
   "ignoreExportsUsedInFile": true,
   "workspaces": {
-    ".": {},
+    ".": {
+      "ignoreDependencies": ["server-only"]
+    },
     "packages/core": {
       "ignoreDependencies": ["axe-core"]
     }

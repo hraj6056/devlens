@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   type LucideIcon,
   Package,
+  Palette,
   Settings,
   Workflow,
 } from "lucide-react";
@@ -38,6 +39,7 @@ const NAV: NavItem[] = [
   { label: "Architecture", href: "/architecture", group: "Diagnose", icon: Boxes },
   { label: "System Design", href: "/system-design", group: "Diagnose", icon: Workflow },
   { label: "Code Review", href: "/review", group: "Diagnose", icon: Code2 },
+  { label: "Design System", href: "/design-system", group: "Diagnose", icon: Palette },
   { label: "History", href: "/reports", group: "Workspace", icon: History, operator: true },
   { label: "GitHub Pipeline", href: "/pipeline", group: "Workspace", icon: GitPullRequest },
   { label: "Settings", href: "/settings", group: "Workspace", icon: Settings, operator: true },
