@@ -38,6 +38,9 @@ const EMPTY: DesignSystemReport = {
 
 /** Run the Design System lens (Mode B, audit) against a repo. Server-only. */
 export function analyzeDesignSystem(repoDir: string, tokenSourceOverride?: string): DesignSystemReport {
+  // On a hosted serverless deploy there's no source tree at process.cwd() — a static scan
+  // would read traced/bundled files and report noise. Surface a clear note instead.
+  if (process.env.VERCEL) return { ...EMPTY, hosted: true };
   try {
     const tokenSource = findTokenSource(repoDir, tokenSourceOverride);
     if (!tokenSource) {

@@ -25,6 +25,21 @@ function FindingRow({ f, tag }: { f: DriftFinding; tag: React.ReactNode }) {
 }
 
 export function DesignSystemReportView({ report }: { report: DesignSystemReport }) {
+  if (report.hosted) {
+    return (
+      <div className="border-line bg-fill flex items-start gap-3 rounded-lg border p-5">
+        <Info className="text-primary mt-0.5 size-5 shrink-0" />
+        <div>
+          <p className="text-ink font-medium">Static audit runs locally</p>
+          <p className="text-muted mt-1 text-sm">
+            The repo scan reads your source tree, so it runs in local / self-hosted DevLens (`npm run dev`).
+            There&apos;s no repo to scan on the hosted demo — use the runtime contrast panel below with any
+            URL.
+          </p>
+        </div>
+      </div>
+    );
+  }
   if (report.error) {
     return (
       <div className="border-line bg-fill flex items-start gap-3 rounded-lg border p-5">

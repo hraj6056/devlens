@@ -14,10 +14,10 @@ export async function POST(request: Request) {
   }
   const write = body.write === true;
 
-  // Writing source is only safe locally / self-hosted — never on the hosted demo.
-  if (write && process.env.VERCEL) {
+  // No source tree on the hosted deploy — the whole audit/apply path runs local/self-host only.
+  if (process.env.VERCEL) {
     return Response.json(
-      { error: "Applying fixes (write) is disabled on the hosted demo. Run DevLens locally to apply." },
+      { error: "Design System apply runs in local / self-hosted DevLens only (it edits your source)." },
       { status: 403 },
     );
   }

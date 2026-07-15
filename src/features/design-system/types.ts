@@ -21,6 +21,8 @@ export type Buckets = {
 export type DesignSystemReport = {
   ok: boolean;
   error?: string;
+  /** Running on a hosted serverless deploy — no repo to statically scan; use the runtime panel. */
+  hosted?: boolean;
   tokenSourceRel: string;
   tokenCount: number;
   tokens: string[];
