@@ -5,6 +5,7 @@ import { PageContainer } from "@/src/components/dashboard/page-container";
 import { analyzeDesignSystem } from "@/src/features/design-system/analyze";
 import { DesignSystemReportView } from "@/src/features/design-system/components/design-system-report";
 import { RuntimeContrastPanel } from "@/src/features/design-system/components/runtime-contrast-panel";
+import { CssDriftPanel } from "@/src/features/design-system/components/css-drift-panel";
 
 export const metadata: Metadata = {
   title: "Design System · DevLens",
@@ -25,6 +26,7 @@ export default function DesignSystemPage() {
         <EngineerOnly>
           <DesignSystemReportView report={report} />
           <RuntimeContrastPanel />
+          <CssDriftPanel />
         </EngineerOnly>
       </PageContainer>
     </AppShell>
