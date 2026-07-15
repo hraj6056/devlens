@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import { AppShell } from "@/src/components/dashboard/app-shell";
 import { EngineerOnly } from "@/src/components/dashboard/engineer-only";
 import { PageContainer } from "@/src/components/dashboard/page-container";
-import { SystemDesignGenerator } from "@/src/features/system-design/components/system-design-generator";
+import { SystemDesignModes } from "@/src/features/system-design/components/system-design-modes";
 
 export const metadata: Metadata = {
   title: "System Design · DevLens",
   description:
-    "Map data-fetching boundaries and caching (edge, SWR, batching) to cut network latency off the main thread.",
+    "Generate a frontend system design, or turn an existing architecture diagram into an explorable, annotated graph with AI.",
 };
 
 export default function SystemDesignPage() {
   return (
-    <AppShell title="System Design" eyebrow="Edge, caching & data-fetching">
-      <PageContainer>
+    <AppShell title="System Design" eyebrow="Generate & visualize architecture">
+      <PageContainer size="wide">
         <EngineerOnly>
-          <SystemDesignGenerator />
+          <SystemDesignModes />
         </EngineerOnly>
       </PageContainer>
     </AppShell>
