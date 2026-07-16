@@ -1,12 +1,47 @@
 {
   "schemaVersion": 1,
-  "ts": "2026-07-15T02:33:32.545Z",
+  "ts": "2026-07-16T02:42:33.390Z",
   "passed": false,
   "violations": [
     {
       "rule": "entry-bundle-leak",
       "message": "heavy dep \"zod\" is in the static entry graph for app/pipeline/page.tsx",
       "detail": "app/pipeline/page.tsx → src/features/pipeline/components/pipeline-dashboard.tsx → src/features/audit/components/heat-map.tsx → src/features/audit/heatmap/use-heat-explain.ts → src/features/audit/heatmap/ai-schema.ts → zod"
+    },
+    {
+      "rule": "entry-bundle-leak",
+      "message": "heavy dep \"@xyflow/react\" is in the static entry graph for app/system-design/page.tsx",
+      "detail": "app/system-design/page.tsx → src/features/system-design/components/system-design-modes.tsx → src/features/diagram-visualizer/components/diagram-visualizer.tsx → src/features/diagram-visualizer/components/diagram-graph.tsx → @xyflow/react"
+    },
+    {
+      "rule": "thread-blocking-compute",
+      "message": "contrastMatrix at features/design-system/lib/contrast.ts:16",
+      "detail": "\"contrastMatrix\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
+    },
+    {
+      "rule": "thread-blocking-compute",
+      "message": "applyFixes at features/design-system/lib/fix.ts:27",
+      "detail": "\"applyFixes\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
+    },
+    {
+      "rule": "thread-blocking-compute",
+      "message": "scanRepo at features/design-system/lib/scan.ts:103",
+      "detail": "\"scanRepo\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
+    },
+    {
+      "rule": "thread-blocking-compute",
+      "message": "extractTokens at features/design-system/lib/tokens.ts:12",
+      "detail": "\"extractTokens\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
+    },
+    {
+      "rule": "thread-blocking-compute",
+      "message": "derivePairs at features/design-system/lib/tokens.ts:60",
+      "detail": "\"derivePairs\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
+    },
+    {
+      "rule": "thread-blocking-compute",
+      "message": "layout at features/diagram-visualizer/components/diagram-graph.tsx:59",
+      "detail": "\"layout\" has nested loops (depth 2, ~O(n^2)) with no DOM/JSX access — heavy compute that blocks the main thread."
     },
     {
       "rule": "thread-blocking-compute",
