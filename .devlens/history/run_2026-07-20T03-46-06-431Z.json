@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "ts": "2026-07-20T03:46:06.431Z",
+  "url": "http://localhost:3000",
+  "runtime": {
+    "url": "http://localhost:3000",
+    "accessibility": {
+      "violations": [],
+      "passes": 19
+    },
+    "coverage": [
+      {
+        "url": "http://localhost:3000/_next/static/chunks/3794-a6b08b49a6403eb7.js",
+        "totalBytes": 222805,
+        "unusedBytes": 136221,
+        "unusedPct": 61.1,
+        "source": {
+          "file": "src/client/components/segment-cache/cache.ts",
+          "line": 1554,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/4bd1b696-c20fe4d52b16ca5c.js",
+        "totalBytes": 199924,
+        "unusedBytes": 132343,
+        "unusedPct": 66.2,
+        "source": {
+          "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "line": 15389,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/layout-3c7c41c285f0cb47.js",
+        "totalBytes": 24155,
+        "unusedBytes": 16268,
+        "unusedPct": 67.3,
+        "source": {
+          "file": "node_modules/@tanstack/query-core/build/modern/query.js",
+          "line": 23,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/page-9d3be80003548697.js",
+        "totalBytes": 21762,
+        "unusedBytes": 11662,
+        "unusedPct": 53.6,
+        "source": {
+          "file": "src/features/dashboard/components/pulse-dashboard.tsx",
+          "line": 43,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/css/34b70552d404043f.css",
+        "totalBytes": 60431,
+        "unusedBytes": 9560,
+        "unusedPct": 15.8
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8583-f4dd5cb9c9b85e9f.js",
+        "totalBytes": 12001,
+        "unusedBytes": 9242,
+        "unusedPct": 77,
+        "source": {
+          "file": "node_modules/@tanstack/query-core/build/modern/mutation.js",
+          "line": 9,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8712-1c8caa3cbea22517.js",
+        "totalBytes": 41899,
+        "unusedBytes": 7067,
+        "unusedPct": 16.9,
+        "source": {
+          "file": "src/shared/lib/utils.ts",
+          "line": 326,
+          "column": 7,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/webpack-877cfd30e11ebd39.js",
+        "totalBytes": 7070,
+        "unusedBytes": 5061,
+        "unusedPct": 71.6,
+        "source": {
+          "file": "webpack/runtime/get javascript chunk filename",
+          "line": 2,
+          "column": 0,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/1869-12be6193619ad424.js",
+        "totalBytes": 11573,
+        "unusedBytes": 2489,
+        "unusedPct": 21.5,
+        "source": {
+          "file": "src/components/dashboard/mobile-nav.tsx",
+          "line": 35,
+          "column": 7,
+          "name": "open"
+        }
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/8469-dbfc30c379e24fcc.js",
+        "totalBytes": 8162,
+        "unusedBytes": 2197,
+        "unusedPct": 26.9,
+        "source": {
+          "file": "node_modules/next-themes/dist/index.mjs",
+          "line": 1,
+          "column": 43,
+          "name": null
+        }
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 527,
+        "unusedBytes": 75,
+        "unusedPct": 14.2
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/app/not-found-3997b516ba7104bf.js",
+        "totalBytes": 541,
+        "unusedBytes": 4,
+        "unusedPct": 0.7,
+        "source": null
+      },
+      {
+        "url": "http://localhost:3000/_next/static/chunks/main-app-47b163cb448bf88a.js",
+        "totalBytes": 583,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 43,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 2522,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 5521,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 1122,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 3081,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 351,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      },
+      {
+        "url": "http://localhost:3000/",
+        "totalBytes": 178,
+        "unusedBytes": 0,
+        "unusedPct": 0
+      }
+    ],
+    "totalUnusedBytes": 332189,
+    "totalBytes": 624251,
+    "heap": {
+      "jsHeapUsed": 10680096,
+      "jsHeapTotal": 19755008
+    },
+    "memoryHotspots": [
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 2592,
+        "column": 0,
+        "functionName": "rw",
+        "bytes": 65728
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 7678,
+        "column": 0,
+        "functionName": "id",
+        "bytes": 65620
+      },
+      {
+        "file": "node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 147,
+        "column": 0,
+        "functionName": "d",
+        "bytes": 65572
+      },
+      {
+        "file": "node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "line": 614,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 65572
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 1028,
+        "column": 0,
+        "functionName": "nt",
+        "bytes": 37056
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 10415,
+        "column": 0,
+        "functionName": "uu",
+        "bytes": 34272
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 8925,
+        "column": 0,
+        "functionName": "ik",
+        "bytes": 33264
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 12648,
+        "column": 0,
+        "functionName": "sy",
+        "bytes": 32960
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 13054,
+        "column": 0,
+        "functionName": "sz",
+        "bytes": 32960
+      },
+      {
+        "file": "node_modules/zustand/esm/middleware.mjs",
+        "line": 380,
+        "column": 0,
+        "functionName": "p",
+        "bytes": 32832
+      },
+      {
+        "file": "node_modules/zustand/esm/middleware.mjs",
+        "line": 330,
+        "column": 0,
+        "functionName": "(anonymous)",
+        "bytes": 32832
+      },
+      {
+        "file": "src/features/settings/persona-store.ts",
+        "line": 23,
+        "column": 4,
+        "functionName": "i.name",
+        "bytes": 32800
+      },
+      {
+        "file": "node_modules/next-themes/dist/index.mjs",
+        "line": 1,
+        "column": 2842,
+        "functionName": "g",
+        "bytes": 32800
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react/cjs/react.production.js",
+        "line": 80,
+        "column": 0,
+        "functionName": "A",
+        "bytes": 32800
+      },
+      {
+        "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        "line": 13386,
+        "column": 0,
+        "functionName": "sq",
+        "bytes": 32800
+      },
+      {
+        "file": "src/Icon.ts",
+        "line": 28,
+        "column": 13,
+        "functionName": "(anonymous)",
+        "bytes": 32800
+      }
+    ],
+    "sessionLeaks": {
+      "targetUrl": "http://localhost:3000/review",
+      "iterations": 8,
+      "steps": 4,
+      "hotspots": [
+        {
+          "file": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "line": 14155,
+          "column": 0,
+          "functionName": "s9",
+          "bytes": 32800
+        }
+      ],
+      "memoryTimeline": [5158716, 5183676, 5188884, 5196208, 5213320, 5213428, 5214960, 5214960],
+      "blockingCalls": []
+    },
+    "coverageHeatmap": []
+  }
+}
