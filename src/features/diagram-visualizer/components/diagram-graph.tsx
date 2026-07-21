@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTheme } from "next-themes";
 import {
   Background,
   BackgroundVariant,
@@ -105,17 +106,23 @@ function layout(graph: DiagramGraph): { nodes: Node<FlowData>[]; edges: Edge[] }
 }
 
 export function DiagramGraph({ graph }: { graph: DiagramGraph }) {
+  const { resolvedTheme } = useTheme();
   const { nodes, edges } = useMemo(() => layout(graph), [graph]);
   const [selected, setSelected] = useState<DiagramNode | null>(null);
 
   return (
     <div className="border-line mt-4 grid gap-4 rounded-lg border lg:grid-cols-[1fr_260px]">
-      <div className="h-[520px] w-full">
+      <div className="h-[520px] w-full overflow-hidden">
         <ReactFlow
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
+          colorMode={resolvedTheme === "light" ? "light" : "dark"}
           fitView
+          fitViewOptions={{ padding: 0.2 }}
+          minZoom={0.1}
+          nodesConnectable={false}
+          edgesFocusable={false}
           proOptions={{ hideAttribution: true }}
           onNodeClick={(_, n) => setSelected((n.data as FlowData).node)}
         >
