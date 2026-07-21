@@ -60,17 +60,29 @@ const nodeTypes = { kind: KindNode };
 function layout(graph: DiagramGraph): { nodes: Node<FlowData>[]; edges: Edge[] } {
   const ids = new Set(graph.nodes.map((n) => n.id));
 
-  // Depth = longest path from a root. Relax over all edges |V| times (handles any DAG;
-  // cycles converge without infinite loop since we cap at node count).
-  const depth = new Map<string, number>();
-  graph.nodes.forEach((n) => depth.set(n.id, 0));
-  for (let i = 0; i < graph.nodes.length; i++) {
-    for (const e of graph.edges) {
-      if (!ids.has(e.source) || !ids.has(e.target)) continue;
-      const nd = (depth.get(e.source) ?? 0) + 1;
-      if (nd > (depth.get(e.target) ?? 0)) depth.set(e.target, nd);
-    }
+  // Predecessor map (valid edges only).
+  const preds = new Map<string, string[]>();
+  graph.nodes.forEach((n) => preds.set(n.id, []));
+  for (const e of graph.edges) {
+    if (ids.has(e.source) && ids.has(e.target)) preds.get(e.target)!.push(e.source);
   }
+
+  // Depth = longest path from a root, computed cycle-safe: memoized DFS over predecessors
+  // with a recursion-stack guard so back-edges (cycles) contribute 0 instead of inflating depth.
+  const depth = new Map<string, number>();
+  const stack = new Set<string>();
+  const depthOf = (id: string): number => {
+    const cached = depth.get(id);
+    if (cached !== undefined) return cached;
+    if (stack.has(id)) return 0; // back-edge — break the cycle
+    stack.add(id);
+    let d = 0;
+    for (const p of preds.get(id) ?? []) d = Math.max(d, depthOf(p) + 1);
+    stack.delete(id);
+    depth.set(id, d);
+    return d;
+  };
+  graph.nodes.forEach((n) => depthOf(n.id));
 
   const rows = new Map<number, string[]>();
   graph.nodes.forEach((n) => {
