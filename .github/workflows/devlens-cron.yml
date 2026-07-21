@@ -1,9 +1,10 @@
 name: DevLens Automated Telemetry Cron
 
 on:
-  schedule:
-    - cron: "0 0 * * *" # nightly, midnight UTC
-  workflow_dispatch: {} # allow manual runs
+  # Nightly schedule paused — re-enable by uncommenting when the architecture gate is green.
+  # schedule:
+  #   - cron: "0 0 * * *" # nightly, midnight UTC
+  workflow_dispatch: {} # manual runs only for now
 
 permissions:
   contents: write # push the analysis JSON back to main

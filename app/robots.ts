@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Session-scoped, private, or demo routes — not for indexing.
-      disallow: ["/settings", "/memory", "/reports", "/leak-demo", "/pipeline"],
+      disallow: ["/settings", "/memory", "/reports", "/pipeline"],
     },
     sitemap: `${SITE}/sitemap.xml`,
   };
